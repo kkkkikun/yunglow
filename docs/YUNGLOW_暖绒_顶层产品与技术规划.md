@@ -1,6 +1,6 @@
 # YUNGLOW 暖绒｜顶层产品与技术规划
 
-> V1.2 · 2026-12-16｜EAD 黑客松·鄂尔多斯站｜赛道三「绒都·一绒一世界」｜命题 #12
+> V1.3 · 2026-12-16｜EAD 黑客松·鄂尔多斯站｜赛道三「绒都·一绒一世界」｜命题 #12
 >
 > 比赛交付为移动端优先的响应式 Web App（H5），同一前端兼顾大屏试穿和独立 PC 商家后台。当前为规划，实测进度见[验收清单](03_测试验收.md)。
 
@@ -202,14 +202,14 @@ P0。用户点击一个按钮，系统结合当前商品、配色、工艺和可
 | 模块 | 推荐技术 |
 | --- | --- |
 | 前端 | React、TypeScript、Vite |
-| UI | Tailwind CSS、shadcn/ui |
-| 实时 CV | MediaPipe Tasks Vision |
+| UI | Tailwind CSS、按需使用 shadcn/ui |
+| 实时 CV | MediaPipe Tasks Vision 的 Pose Landmarker 轻量模型，按需启用前景掩码，另测 One Euro Filter |
 | 渲染 | Canvas 2D 优先；确有性能需求再考虑 PixiJS/WebGL |
-| 后端 | Python、FastAPI、Pydantic |
-| ORM | SQLAlchemy |
+| 后端 | Python 3.11、uv、FastAPI、Pydantic v2 |
+| ORM | SQLAlchemy 2、Alembic |
 | 数据库 | SQLite 优先，保留 PostgreSQL 迁移能力 |
-| 图像 | Pillow、OpenCV |
-| 部署 | Docker Compose |
+| 图像 | 素材预处理优先 Pillow，按需引入 OpenCV |
+| 部署 | 原生双进程优先，Docker Compose 后续验证 |
 | AI | 通过适配层接入 OpenDev 或其他经验证模型服务 |
 
 不要为了架构完整引入不必要的微服务、消息队列、Kubernetes 或向量数据库。
@@ -218,7 +218,7 @@ P0。用户点击一个按钮，系统结合当前商品、配色、工艺和可
 
 -   使用正面商品图。
 -   人工标定领口、肩部、躯干、袖部锚点。
--   使用三角网格或其他可控 2D 变形。
+-   先对领肩、躯干和袖子使用三角网格，TPS 留作对照实验。
 -   对关键点平滑。
 -   处理基础手臂遮挡。
 -   颜色和刺绣纹理同步。
@@ -273,11 +273,7 @@ AI Stylist
 
 ## 9. 开源与模型使用原则
 
-候选技术参考： -
-MediaPipe：<https://github.com/google-ai-edge/mediapipe> - FASHN VTON
-1.5：<https://github.com/fashn-AI/fashn-vton-1.5> -
-PixiJS：<https://github.com/pixijs/pixijs> - Virtual Fitting
-Room：<https://github.com/sudiksha-kathuria/virtual-fitting-room>
+详见[技术选型与开源项目参考](10_技术选型与开源项目参考.md)。Y02 先用 MediaPipe 验证设备和姿态点，Y06 再做网格、滤波和遮挡。只有绘制成为瓶颈时才评估 PixiJS。Virtual Fitting Room 仅参考设计思路。FASHN VTON 1.5 是 P1 静态试穿候选，在独立环境验证，不进入核心服务。
 
 这些项目是技术参考，不意味着必须直接集成。使用前分别审查源代码、模型权重、数据集、第三方依赖、图片、字体和图标素材的许可证。不得仅凭主仓库许可证推断模型权重和全部依赖都具有相同授权。非商业许可模型不得直接作为未来商业产品的默认依赖。
 
