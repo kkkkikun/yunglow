@@ -1,0 +1,37 @@
+{
+  "source": "隔离测试数据，不代表授权商品或真实场景",
+  "GET /feed": {
+    "items": [
+      {
+        "scene_id": "test-scene-blue-casual",
+        "image_url": "/test-assets/scene-blue-casual.png",
+        "image_kind": "ai_inspiration",
+        "tags": ["蓝色", "休闲"],
+        "version": 1,
+        "hotspots": [
+          {
+            "x": 0.5,
+            "y": 0.48,
+            "sku_id": "test-crewneck-blue-m",
+            "sku": {
+              "sku_id": "test-crewneck-blue-m",
+              "product_id": "test-cashmere-crewneck",
+              "color_name": "测试蓝",
+              "base_fen": 10000,
+              "photo_url": "/test-assets/crewneck-blue.png",
+              "image_kind": "real_photo"
+            }
+          }
+        ],
+        "reason": "测试灵感，按场景编号稳定排序"
+      }
+    ],
+    "next_cursor": null
+  },
+  "POST /events": {
+    "event_id": "test-like-001",
+    "type": "like",
+    "scene_id": "test-scene-blue-casual"
+  },
+  "201 event": {"event_id": "test-like-001", "revision": 1}
+}
