@@ -1,0 +1,13 @@
+{
+  "sku_id": "test-crewneck-blue-m",
+  "product_id": "test-cashmere-crewneck",
+  "color_name": "测试蓝",
+  "base_fen": 10000,
+  "photo_url": "/test-assets/crewneck-blue.png",
+  "image_kind": "real_photo",
+  "size": "M",
+  "swatch_hex": "#305A83",
+  "texture_url": "/test-assets/crewneck-blue-texture.png",
+  "stock": 1,
+  "allowed_craft_ids": ["test-leaf-embroidery"]
+}

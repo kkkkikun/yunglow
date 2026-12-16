@@ -1,0 +1,50 @@
+{
+  "items": [
+    {
+      "product_id": "test-cashmere-crewneck",
+      "name": "测试圆领羊绒衫",
+      "fabric": "测试羊绒混纺",
+      "version": 1,
+      "authorized": true,
+      "skus": [
+        {
+          "sku_id": "test-crewneck-blue-m",
+          "product_id": "test-cashmere-crewneck",
+          "color_name": "测试蓝",
+          "base_fen": 10000,
+          "photo_url": "/test-assets/crewneck-blue.png",
+          "image_kind": "real_photo",
+          "size": "M",
+          "swatch_hex": "#305A83",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": ["test-leaf-embroidery"]
+        },
+        {
+          "sku_id": "test-crewneck-camel-m",
+          "product_id": "test-cashmere-crewneck",
+          "color_name": "测试驼",
+          "base_fen": 10000,
+          "photo_url": "/test-assets/crewneck-camel.png",
+          "image_kind": "real_photo",
+          "size": "M",
+          "swatch_hex": "#A87952",
+          "texture_url": "/test-assets/crewneck-camel-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": ["test-leaf-embroidery"]
+        }
+      ],
+      "crafts": [
+        {
+          "craft_id": "test-leaf-embroidery",
+          "name": "测试叶纹刺绣",
+          "position": "左胸",
+          "overlay_url": "/test-assets/leaf-embroidery.png",
+          "extra_fen": 500,
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "next_cursor": null
+}
