@@ -34,7 +34,9 @@ def validate_selection(selection: SelectionInput) -> tuple[dict, dict, dict | No
     if not product["authorized"]:
         raise HTTPException(status_code=409, detail="REVIEW_REQUIRED")
     sku = next((item for item in product["skus"] if item["sku_id"] == selection.sku_id), None)
-    if sku is None or sku["stock"] <= 0:
+    if sku is None:
+        raise HTTPException(status_code=422, detail="INVALID_INPUT")
+    if sku["stock"] <= 0:
         raise HTTPException(status_code=409, detail="SOLD_OUT")
     if selection.craft_id is not None:
         craft = next(

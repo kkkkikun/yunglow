@@ -236,3 +236,11 @@ def test_invalid_selection_is_rejected_without_saving_design(tmp_path):
         )
         assert response.status_code == 422
         assert response.json()["code"] == "INVALID_INPUT"
+
+        unknown_sku = client.post(
+            "/api/v1/designs",
+            json={"sku_id": "missing-sku"},
+            headers={"Origin": "http://testserver"},
+        )
+        assert unknown_sku.status_code == 422
+        assert unknown_sku.json()["code"] == "INVALID_INPUT"
