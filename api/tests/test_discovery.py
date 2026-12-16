@@ -42,7 +42,8 @@ def test_feed_is_stable_explained_and_likes_reorder_candidates(tmp_path):
         repeated = client.post(
             "/api/v1/events", json=event, headers={"Origin": "http://testserver"}
         )
-        assert first.status_code == 200
+        assert first.status_code == 201
+        assert repeated.status_code == 200
         assert first.json() == repeated.json() == {"event_id": "like-1", "revision": 1}
 
         reordered = client.get("/api/v1/feed").json()
@@ -89,7 +90,7 @@ def test_event_conflict_cursor_invalidation_and_revoked_session(tmp_path):
             "scene_id": "test-scene-blue-casual",
         }
         headers = {"Origin": "http://testserver"}
-        assert client.post("/api/v1/events", json=event, headers=headers).status_code == 200
+        assert client.post("/api/v1/events", json=event, headers=headers).status_code == 201
         conflict = client.post(
             "/api/v1/events",
             json={**event, "scene_id": "test-scene-camel-formal"},

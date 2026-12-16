@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, select
 
@@ -67,7 +67,7 @@ def build_feed(request: Request, user_id: str) -> tuple[list[dict[str, Any]], in
 
     def score(scene: dict[str, Any]) -> tuple[int, str]:
         overlap = sum(len(set(scene["tags"]) & set(liked["tags"])) for liked in liked_scenes)
-        return -overlap, scene["scene_id"]
+        return -3 * overlap, scene["scene_id"]
 
     result = []
     for scene in sorted(candidates, key=score):
@@ -114,10 +114,11 @@ def get_feed(
     return {"items": page, "next_cursor": next_cursor}
 
 
-@router.post("/events")
+@router.post("/events", status_code=201)
 def create_event(
     body: EventInput,
     request: Request,
+    response: Response,
     user_id: str = Depends(require_user),
 ) -> dict[str, Any]:
     scenes = {scene["scene_id"] for scene in load_scenes()}
@@ -128,6 +129,7 @@ def create_event(
         if existing is not None:
             if existing.event_type != body.type or existing.scene_id != body.scene_id:
                 raise HTTPException(status_code=409, detail="IDEMPOTENCY_CONFLICT")
+            response.status_code = 200
             return {"event_id": existing.event_id, "revision": existing.revision}
         revision = (
             db.scalar(select(func.max(FeedEvent.revision)).where(FeedEvent.user_id == user_id)) or 0
