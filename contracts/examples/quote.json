@@ -1,0 +1,10 @@
+{
+  "quote_id": "test-quote-1",
+  "design_id": "test-design-1",
+  "product_version": 1,
+  "base_fen": 10000,
+  "extra_fen": 500,
+  "total_fen": 10500,
+  "currency": "CNY",
+  "expires_at": "2026-12-17T02:15:00Z"
+}

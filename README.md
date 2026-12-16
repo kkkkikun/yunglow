@@ -4,7 +4,7 @@
 
 暖绒是为鄂尔多斯羊绒企业设计的 AI 购物体验。我们想解决两个问题。顾客看到喜欢的穿搭，怎样知道哪一件真能买、换个颜色穿上好不好看？商家收到定制需求，怎样知道顾客最后确认的是哪一款、哪种工艺、多少钱？
 
-> **当前阶段**　这是比赛原型的设计和协作仓库。首版只有文档，尚无可运行应用。以下为计划体验，商品、模型与设备效果均待验证。
+> **当前阶段**　Y01 已交付 API 基础与隔离契约样例。商品、模型与设备效果仍待验证。
 
 ## 跟着一位顾客走一遍
 
@@ -62,3 +62,61 @@
 例如，顾客想给家人挑礼物，能否先试试并排比较两种配色？先用一款商品验证是否更容易选色，再决定要不要改定制页。
 
 15 个实现 PR 和 A/B/C 分工是起点。队伍可按实际发现拆卡、合卡、换人或调整顺序。当前安排看 Issue，已交付能力看合并结果和[验收记录](docs/03_测试验收.md)。涉及其他人正在做的内容时，先按[变更约定](docs/07_PR协作.md)对齐影响范围。
+
+## 后端开发环境
+
+需要 Python 3.11.x 和 [uv](https://docs.astral.sh/uv/)。在仓库根目录运行：
+
+```bash
+cd api
+uv sync --locked
+uv run --locked python --version
+cp -n .env.example .env
+uv run alembic upgrade head
+uv run uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+API 文档位于 `http://127.0.0.1:8000/docs`，健康检查为 `/health`。首次 `POST /api/v1/sessions` 建立匿名会话，`GET /api/v1/products` 返回两色隔离测试商品。SQLite 文件写入仓库外的 `var/dev.db`。
+
+联调检查在 `api/` 目录执行：
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+```
+
+## 局域网 HTTPS
+
+手机浏览器访问局域网服务时，相机等能力要求可信 HTTPS。开发机和手机应在同一局域网，手机也须信任证书签发者，且证书 SAN 包含开发机局域网 IP 或域名。证书与私钥保存在仓库外。以 Caddy 为例，创建仓库外配置文件：
+
+```caddyfile
+https://<开发机局域网域名> {
+    tls /path/outside/repo/lan.crt /path/outside/repo/lan.key
+    reverse_proxy /api/* 127.0.0.1:8000
+    reverse_proxy /health 127.0.0.1:8000
+}
+```
+
+先启动 API，再启动 Caddy。将 `<开发机局域网域名>` 和证书路径换成实际值，并在手机安装证书信任链。代理监听地址及防火墙只开放给可信局域网。API 进程只监听回环地址，Cookie 的 `Secure` 在 `APP_ENV` 不为 `dev` 时开启，写请求需携带匹配站点的 `Origin`。
+
+对外提供 HTTPS 联调前，在 `api/.env` 中设置演示环境及独立数据库：
+
+```dotenv
+APP_ENV=demo
+DATABASE_URL=sqlite:///../var/demo.db
+```
+
+```bash
+# API 终端，在 api/ 目录
+uv run --locked uvicorn main:app --host 127.0.0.1 --port 8000
+
+# Caddy 终端，配置文件位于仓库外
+caddy run --config /path/outside/repo/Caddyfile
+```
+
+浏览器可访问 `https://<开发机局域网域名>/health` 和 `/docs`。首次会话创建后，带 Cookie 调用 `/api/v1/products`。按 Ctrl+C 停止两个进程，再运行相同命令即可重启。开发和演示分别设置 `DATABASE_URL`，例如使用 `sqlite:///../var/dev.db` 与 `sqlite:///../var/demo.db`，避免共用数据库。
+
+本地桌面开发可直接使用 `http://127.0.0.1:8000`。`APP_ENV=dev` 时会话 Cookie 不设 `Secure`，部署环境将其设为其他值后 Cookie 自动启用 `Secure`。
+
+跨端 JSON 样例位于 `contracts/examples/`，字段依据 `docs/02_API与数据字典.md`。样例资源路径是占位符，不包含实际图片。开发库默认使用 `var/dev.db`，演示库配置独立 `DATABASE_URL`。迁移使用 Alembic，启动数据库前执行 `uv run alembic upgrade head`。若遇到 `no such table`，先确认当前 `DATABASE_URL`，再对该库执行迁移。若会话 Cookie 未保存，检查 HTTPS 证书信任、`APP_ENV` 和请求 `Origin`。若 SQLite 报数据库锁定，确认同一文件没有被多个开发或演示服务同时写入。不要将数据库或备份加入版本控制。

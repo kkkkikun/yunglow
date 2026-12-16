@@ -1,0 +1,14 @@
+{
+  "advice_id": "test-advice-1",
+  "selection": {
+    "sku_id": "test-crewneck-blue-m",
+    "craft_id": "test-leaf-embroidery",
+    "scene_id": null
+  },
+  "hair": "低马尾",
+  "makeup": "淡玫瑰色唇妆",
+  "accessories": "银色耳钉",
+  "reason": "低马尾露出圆领，银色呼应冷蓝色。",
+  "source": "rules",
+  "fallback": "disabled"
+}
