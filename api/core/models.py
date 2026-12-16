@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy import DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.database import Base
@@ -22,3 +22,28 @@ class SessionRevocation(Base):
         ForeignKey("user_sessions.token_hash"), primary_key=True
     )
     revoked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DesignRecord(Base):
+    __tablename__ = "designs"
+
+    design_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    sku_id: Mapped[str] = mapped_column(String(64), index=True)
+    craft_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    scene_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    product_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class QuoteRecord(Base):
+    __tablename__ = "quotes"
+
+    quote_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    design_id: Mapped[str] = mapped_column(ForeignKey("designs.design_id"), index=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    product_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    base_fen: Mapped[int] = mapped_column(Integer, nullable=False)
+    extra_fen: Mapped[int] = mapped_column(Integer, nullable=False)
+    total_fen: Mapped[int] = mapped_column(Integer, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
