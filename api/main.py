@@ -48,6 +48,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
         message = {
             "LOGIN_REQUIRED": "请先建立匿名会话",
             "NOT_FOUND": "请求的资源不存在",
+            "INVALID_INPUT": "请求字段或定制组合无效",
+            "REVIEW_REQUIRED": "商品尚未通过发布审核",
+            "REQUOTE": "商品信息已变化，请重新报价",
+            "SOLD_OUT": "商品当前不可购买",
         }.get(code, "请求无法完成")
         return error_response(
             exception.status_code,
