@@ -31,6 +31,8 @@ def not_found() -> HTTPException:
 
 def validate_selection(selection: SelectionInput) -> tuple[dict, dict, dict | None]:
     product = find_product("test-cashmere-crewneck")
+    if not product["authorized"]:
+        raise HTTPException(status_code=409, detail="REVIEW_REQUIRED")
     sku = next((item for item in product["skus"] if item["sku_id"] == selection.sku_id), None)
     if sku is None or sku["stock"] <= 0:
         raise HTTPException(status_code=409, detail="SOLD_OUT")
