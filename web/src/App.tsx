@@ -15,6 +15,7 @@ import CameraPreview from './CameraPreview'
 import GarmentOverlay from './tryon/GarmentOverlay'
 import type { PoseFrame } from './tryon/garment'
 import { DesignPanel } from './design/DesignPanel'
+import { matchingSavedDesignId, selectionFor } from './design/design'
 import type { Preview, SavedDesign } from './design/design'
 import type { Scene, Sku } from './types'
 
@@ -37,7 +38,7 @@ export default function App() {
   const [saved, setSaved] = useState<Scene[]>([])
   const [selectedSku, setSelectedSku] = useState('')
   const [tryOnSelection, setTryOnSelection] = useState<Preview | null>(null)
-  const [savedDesignId, setSavedDesignId] = useState('')
+  const [savedDesign, setSavedDesign] = useState<SavedDesign | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
@@ -96,7 +97,7 @@ export default function App() {
     setSaved([])
     setSelectedSku('')
     setTryOnSelection(null)
-    setSavedDesignId('')
+    setSavedDesign(null)
     setError('')
     setToast('')
     resetRequest.current = (async () => {
@@ -155,6 +156,12 @@ export default function App() {
     () => skus.find((sku) => sku.sku_id === selectedSku),
     [skus, selectedSku],
   )
+  const selectedDesign = useMemo(() => {
+    if (!selectedSku) return null
+    if (tryOnSelection?.sku.sku_id === selectedSku) return selectionFor(tryOnSelection)
+    return { sku_id: selectedSku, craft_id: null, scene_id: null }
+  }, [selectedSku, tryOnSelection])
+  const matchingSavedId = matchingSavedDesignId(savedDesign, selectedDesign)
 
   async function reactToScene(scene: Scene, type: 'like' | 'skip') {
     const generation = sessionGeneration.current
@@ -301,8 +308,8 @@ export default function App() {
           {activeTab === 'design' && (
             <DesignPanel
               initialSkuId={selectedSku || undefined}
-              savedDesignId={savedDesignId || undefined}
-              onSaved={(design: SavedDesign) => setSavedDesignId(design.design_id)}
+              savedDesignId={matchingSavedId}
+              onSaved={setSavedDesign}
               onTryOn={(preview: Preview) => {
                 setSelectedSku(preview.sku.sku_id)
                 setTryOnSelection(preview)
