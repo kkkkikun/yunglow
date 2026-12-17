@@ -4,8 +4,6 @@ from fastapi.testclient import TestClient
 
 from core.config import get_settings
 from main import create_app
-from merchant.routes import router
-from merchant.service import seed_catalog
 
 ORIGIN = {"Origin": "http://testserver"}
 
@@ -19,10 +17,7 @@ def setup_api(tmp_path, monkeypatch):
     monkeypatch.setenv("MERCHANT_DEMO_ID", "shop-a")
     get_settings.cache_clear()
     command.upgrade(Config("alembic.ini"), "head")
-    app = create_app(url)
-    app.include_router(router, prefix="/api/v1")
-    seed_catalog(app.state.session_factory)
-    return app
+    return create_app(url)
 
 
 def test_merchant_session_product_version_and_cross_store_order(tmp_path, monkeypatch):
@@ -140,7 +135,6 @@ def test_merchant_catalog_seed_survives_restart_and_orders_keep_snapshot(tmp_pat
 
     app.state.session_factory.kw["bind"].dispose()
     restarted = create_app(f"sqlite:///{tmp_path / 'merchant.db'}")
-    restarted.include_router(router, prefix="/api/v1")
     with TestClient(restarted) as client:
         client.cookies.set("yunglow_session", user_token)
         client.cookies.set("yunglow_merchant_session", merchant_token, path="/api/v1/merchant")

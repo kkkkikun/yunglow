@@ -1,10 +1,16 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App'
 import './styles.css'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+void (async () => {
+  const isMerchantRoute = /^\/merchant(?:\/|$)/.test(window.location.pathname)
+  const RootApp = isMerchantRoute
+    ? (await import('./merchant/MerchantConsole')).MerchantConsole
+    : (await import('./App')).default
+
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <RootApp />
+    </React.StrictMode>,
+  )
+})()

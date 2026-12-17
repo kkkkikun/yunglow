@@ -20,9 +20,11 @@ import { clearSavedAdvice } from './stylist/advice'
 import { DesignPanel } from './design/DesignPanel'
 import { matchingSavedDesignId, selectionFor } from './design/design'
 import type { Preview, SavedDesign } from './design/design'
+import { OrdersPanel } from './orders/OrdersPanel'
 import type { Scene, Sku } from './types'
 import { Discover } from './discover/Discover'
 import { useDiscovery } from './discover/useDiscovery'
+import { appearanceFromSelection, type GarmentAppearance } from './tryon/garment'
 
 type CatalogSku = Sku & { productName: string }
 type Tab = 'discover' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
@@ -348,7 +350,12 @@ export default function App() {
             </Stylist>
           )}
           {activeTab === 'saved' && <Saved saved={saved} skus={skus} onSelect={selectSku} />}
-          {activeTab === 'profile' && <Profile mockMode={mockMode} />}
+          {activeTab === 'profile' && (
+            <>
+              <Profile mockMode={mockMode} />
+              <OrdersPanel />
+            </>
+          )}
         </>
       )}
 
@@ -397,20 +404,41 @@ function TryOn({
   onFinishStage: () => void
 }) {
   const [cameraRunning, setCameraRunning] = useState(false)
-  const [leafCraft, setLeafCraft] = useState(false)
+  const [leafCraftOverride, setLeafCraftOverride] = useState<{
+    selectionKey: string
+    value: boolean
+  } | null>(null)
   const poseFrameRef = useRef<PoseFrame | null>(null)
   const activeDesignSelection =
     designSelection?.sku.sku_id === selected?.sku_id ? designSelection : null
   const color = activeDesignSelection?.sku.swatch_hex ?? selected?.swatch_hex ?? '#a8a18d'
-  const craft = leafCraft ? 'leaf' : 'none'
+  const selectionKey = activeDesignSelection
+    ? `${activeDesignSelection.sku.sku_id}:${activeDesignSelection.craft?.craft_id ?? ''}`
+    : ''
+  const baseAppearance = useMemo(
+    () => (activeDesignSelection ? appearanceFromSelection(activeDesignSelection) : null),
+    [activeDesignSelection],
+  )
+  const override =
+    leafCraftOverride?.selectionKey === selectionKey ? leafCraftOverride.value : null
+  const leafCraft = override ?? baseAppearance?.craft === 'leaf'
+  const appearance = useMemo<GarmentAppearance>(() => {
+    if (baseAppearance) {
+      return {
+        ...baseAppearance,
+        craft: leafCraft ? 'leaf' : 'none',
+      }
+    }
+    return { color, craft: leafCraft ? 'leaf' : 'none' }
+  }, [baseAppearance, color, leafCraft])
   const selectedCraft = activeDesignSelection?.craft?.name
   const craftName =
     (leafCraft ? '示意叶纹' : '无叠加') + (selectedCraft ? ` · 定制选择：${selectedCraft}` : '')
   const [garmentVisible, setGarmentVisible] = useState(false)
   const snapshotRef = useRef<SnapshotRef['current']>(null)
   const capture = useCallback(
-    (signal: AbortSignal) => requestSnapshot(snapshotRef, { color, craft }, signal),
-    [color, craft],
+    (signal: AbortSignal) => requestSnapshot(snapshotRef, appearance, signal),
+    [appearance],
   )
   const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
   const capturePose = useCallback((frame: PoseFrame | null) => {
@@ -460,7 +488,7 @@ function TryOn({
           overlay={
             <GarmentOverlay
               frameRef={poseFrameRef}
-              appearance={{ color, craft }}
+              appearance={appearance}
               onVisibleChange={setGarmentVisible}
             />
           }
@@ -534,7 +562,7 @@ function TryOn({
           className="button button-dark"
           type="button"
           aria-pressed={leafCraft}
-          onClick={() => setLeafCraft((current) => !current)}
+          onClick={() => setLeafCraftOverride({ selectionKey, value: !leafCraft })}
           style={{ marginTop: 8 }}
         >
           {leafCraft ? '取消叶片刺绣' : '添加叶片刺绣'}
@@ -651,7 +679,7 @@ function Profile({ mockMode }: { mockMode: boolean }) {
         <span>相机状态</span>
         <strong>离开试穿页时关闭</strong>
       </div>
-      <p className="profile-footnote">本页面未接入真实商品、订单或支付。</p>
+      <p className="profile-footnote">订单仅用于演示，不接入真实支付或履约。</p>
     </section>
   )
 }

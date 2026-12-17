@@ -15,14 +15,12 @@ type Props = {
 
 export default function GarmentOverlay({ frameRef, appearance, onVisibleChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const selectedColor = appearance.color
-  const selectedCraft = appearance.craft
 
   useEffect(() => {
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
     if (!canvas || !context) return
-    const texture = createKnitTexture(selectedColor)
+    const texture = createKnitTexture(appearance.color)
 
     let animationFrame = 0
     let lastTimestamp = -1
@@ -35,12 +33,7 @@ export default function GarmentOverlay({ frameRef, appearance, onVisibleChange }
         lastTimestamp = frame.timestamp
         if (canvas.width !== frame.width) canvas.width = frame.width
         if (canvas.height !== frame.height) canvas.height = frame.height
-        hadFrame = drawGarment(
-          context,
-          frame,
-          { color: selectedColor, craft: selectedCraft },
-          texture,
-        )
+        hadFrame = drawGarment(context, frame, appearance, texture)
       } else if (!frame && hadFrame) {
         context.clearRect(0, 0, canvas.width, canvas.height)
         hadFrame = false
@@ -56,7 +49,7 @@ export default function GarmentOverlay({ frameRef, appearance, onVisibleChange }
       if (hadFrame) onVisibleChange?.(false)
       context.clearRect(0, 0, canvas.width, canvas.height)
     }
-  }, [frameRef, selectedColor, selectedCraft, onVisibleChange])
+  }, [frameRef, appearance, onVisibleChange])
 
   return (
     <canvas

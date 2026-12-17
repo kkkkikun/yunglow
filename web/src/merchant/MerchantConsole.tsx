@@ -15,7 +15,7 @@ import {
 import { yuanToFen } from './money'
 import './merchant.css'
 
-type Section = 'catalog' | 'orders'
+type Section = 'overview' | 'catalog' | 'orders'
 type ProductDraft = {
   name: string
   fabric: string
@@ -130,7 +130,7 @@ export function MerchantConsole() {
   const [authenticated, setAuthenticated] = useState(false)
   const [checking, setChecking] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [section, setSection] = useState<Section>('catalog')
+  const [section, setSection] = useState<Section>('overview')
   const [products, setProducts] = useState<MerchantProduct[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [draft, setDraft] = useState<ProductDraft | null>(null)
@@ -286,7 +286,7 @@ export function MerchantConsole() {
 
   return (
     <main className="merchant-shell">
-      <header className="merchant-header">
+      <aside className="merchant-rail">
         <a className="merchant-brand" href="/" aria-label="返回暖绒">
           <span>Y</span>
           <span>
@@ -294,384 +294,427 @@ export function MerchantConsole() {
             <small>MERCHANT CONSOLE</small>
           </span>
         </a>
-        <div className="merchant-header-actions">
-          <span>
-            <i />
-            商家工作区
-          </span>
-          <button className="merchant-logout" disabled={busy} onClick={() => void logout()}>
-            退出登录
-          </button>
+        <p className="merchant-rail-title">WORKSPACE</p>
+        <nav className="merchant-rail-nav" aria-label="后台功能">
+          {(
+            [
+              ['overview', '经营概览'],
+              ['catalog', '商品与工艺'],
+              ['orders', '演示订单核查'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              aria-current={section === id ? 'page' : undefined}
+              onClick={() => setSection(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <p className="merchant-rail-note">
+          独立商家会话
+          <br />
+          数据按店铺隔离
+        </p>
+      </aside>
+      <section className="merchant-content">
+        <header className="merchant-header">
+          <p>INDEPENDENT PC CONSOLE</p>
+          <div className="merchant-header-actions">
+            <span>
+              <i />
+              商家工作区
+            </span>
+            <button className="merchant-logout" disabled={busy} onClick={() => void logout()}>
+              退出登录
+            </button>
+          </div>
+        </header>
+        <div className="merchant-page-heading">
+          <div>
+            <p className="merchant-eyebrow">STORE OPERATIONS</p>
+            <h1>
+              {section === 'overview'
+                ? '经营概览'
+                : section === 'catalog'
+                  ? '商品与工艺'
+                  : '演示订单核查'}
+            </h1>
+            <p>
+              {section === 'orders'
+                ? '输入顾客演示单号，核对下单时保存的不可变快照。'
+                : '维护当前可选资料，查看店铺演示订单数据。'}
+            </p>
+          </div>
+          <span className="merchant-private-note">独立商家会话 · 数据按店铺隔离</span>
         </div>
-      </header>
-      <div className="merchant-page-heading">
-        <div>
-          <p className="merchant-eyebrow">STORE OPERATIONS</p>
-          <h1>商品与订单</h1>
-          <p>维护当前可选资料，核对顾客提交的演示单快照。</p>
-        </div>
-        <span className="merchant-private-note">独立商家会话 · 数据按店铺隔离</span>
-      </div>
-      {error && (
-        <div className="merchant-alert" role="alert">
-          {error}
-        </div>
-      )}
-      {notice && (
-        <div className="merchant-success" role="status">
-          {notice}
-        </div>
-      )}
-      <section className="merchant-metrics" aria-label="店铺统计">
-        <article>
-          <span>已发布商品</span>
-          <strong>{stats?.published_count ?? '—'}</strong>
-          <small>当前店铺</small>
-        </article>
-        <article>
-          <span>演示订单</span>
-          <strong>{stats?.demo_order_count ?? '—'}</strong>
-          <small>历史累计</small>
-        </article>
-        <article>
-          <span>演示订单金额</span>
-          <strong>{money.format((stats?.demo_order_total_fen ?? 0) / 100)}</strong>
-          <small>不代表真实成交</small>
-        </article>
-      </section>
-      <nav className="merchant-tabs" aria-label="后台功能">
-        <button
-          aria-current={section === 'catalog' ? 'page' : undefined}
-          onClick={() => setSection('catalog')}
-        >
-          商品与工艺
-        </button>
-        <button
-          aria-current={section === 'orders' ? 'page' : undefined}
-          onClick={() => setSection('orders')}
-        >
-          演示订单核查
-        </button>
-      </nav>
-
-      {section === 'catalog' && (
-        <section className="merchant-workspace" aria-label="商品维护">
-          <aside className="merchant-product-list">
-            <div className="merchant-list-heading">
-              <span>商品目录</span>
-              <button onClick={() => void refresh()}>刷新</button>
+        {error && (
+          <div className="merchant-alert" role="alert">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="merchant-success" role="status">
+            {notice}
+          </div>
+        )}
+        <section className="merchant-metrics" aria-label="店铺统计">
+          <article>
+            <span>已发布商品</span>
+            <strong>{stats?.published_count ?? '—'}</strong>
+            <small>当前店铺</small>
+          </article>
+          <article>
+            <span>演示订单</span>
+            <strong>{stats?.demo_order_count ?? '—'}</strong>
+            <small>历史累计</small>
+          </article>
+          <article>
+            <span>演示订单金额</span>
+            <strong>{money.format((stats?.demo_order_total_fen ?? 0) / 100)}</strong>
+            <small>不代表真实成交</small>
+          </article>
+        </section>
+        {section === 'overview' && (
+          <section className="merchant-overview" aria-label="后台操作入口">
+            <div>
+              <p className="merchant-eyebrow">TODAY AT YOUR STORE</p>
+              <h2>目录和订单已按店铺分开展示</h2>
+              <p>商品修改只影响后续报价，已创建的演示订单保留原始快照。</p>
             </div>
-            {products.length === 0 && (
-              <p className="merchant-muted">当前店铺没有可维护的商品。</p>
-            )}
-            {products.map((product) => (
-              <button
-                className={`merchant-product-option${product.product_id === selectedId ? ' selected' : ''}`}
-                key={product.product_id}
-                onClick={() => {
-                  setSelectedId(product.product_id)
-                  setError('')
-                  setNotice('')
-                }}
-              >
-                <span className="merchant-product-dot" />
-                <span>
-                  <strong>{product.name}</strong>
-                  <small>
-                    版本 v{product.version} · {product.skus.length} 个 SKU
-                  </small>
-                </span>
-                <span className={`merchant-status status-${product.status}`}>
-                  {product.status === 'published'
-                    ? '已发布'
-                    : product.status === 'draft'
-                      ? '草稿'
-                      : '已驳回'}
-                </span>
+            <div className="merchant-overview-actions">
+              <button className="merchant-primary" onClick={() => setSection('catalog')}>
+                管理商品
               </button>
-            ))}
-          </aside>
-          {selectedProduct && draft ? (
-            <section className="merchant-editor">
-              <div className="merchant-editor-heading">
-                <div>
-                  <p className="merchant-eyebrow">PRODUCT DETAIL</p>
-                  <h2>商品资料</h2>
-                </div>
-                <span className="merchant-version">
-                  当前版本 <strong>v{selectedProduct.version}</strong>
-                </span>
+              <button className="merchant-secondary" onClick={() => setSection('orders')}>
+                核查演示订单
+              </button>
+            </div>
+          </section>
+        )}
+
+        {section === 'catalog' && (
+          <section className="merchant-workspace" aria-label="商品维护">
+            <aside className="merchant-product-list">
+              <div className="merchant-list-heading">
+                <span>商品目录</span>
+                <button onClick={() => void refresh()}>刷新</button>
               </div>
-              {selectedProduct.is_test_data && <p className="merchant-fixture">隔离测试商品</p>}
-              {!selectedProduct.authorized && (
-                <p className="merchant-alert">
-                  该商品尚未完成授权审核，修改后仍不可供用户选购。
-                </p>
+              {products.length === 0 && (
+                <p className="merchant-muted">当前店铺没有可维护的商品。</p>
               )}
-              <div className="merchant-field-grid">
-                <label>
-                  款式名称
-                  <input
-                    value={draft.name}
-                    onChange={(event) =>
-                      updateDraft((current) => ({ ...current, name: event.target.value }))
-                    }
-                  />
-                </label>
-                <label>
-                  面料
-                  <input
-                    value={draft.fabric}
-                    onChange={(event) =>
-                      updateDraft((current) => ({ ...current, fabric: event.target.value }))
-                    }
-                  />
-                </label>
-              </div>
-              <div className="merchant-subheading">
-                <h3>色卡与基础价</h3>
-                <span>价格按人民币填写，提交后转换为整数分</span>
-              </div>
-              <div className="merchant-table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>颜色 / SKU</th>
-                      <th>色卡</th>
-                      <th>颜色名称</th>
-                      <th>基础价（元）</th>
-                      <th>库存</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {draft.skus.map((sku, index) => {
-                      const source = selectedProduct.skus[index]
-                      return (
-                        <tr key={sku.sku_id}>
-                          <td>
-                            <strong>{sku.sku_id}</strong>
-                            <small>{source?.size ?? '—'}</small>
-                          </td>
-                          <td>
-                            <input
-                              aria-label={`${sku.color_name} 色卡`}
-                              className="merchant-color-input"
-                              type="color"
-                              value={sku.swatch_hex}
-                              onChange={(event) =>
-                                updateDraft((current) => ({
-                                  ...current,
-                                  skus: current.skus.map((item) =>
-                                    item.sku_id === sku.sku_id
-                                      ? { ...item, swatch_hex: event.target.value }
-                                      : item,
-                                  ),
-                                }))
-                              }
-                            />
-                          </td>
-                          <td>
-                            <input
-                              aria-label={`${sku.color_name} 颜色名称`}
-                              value={sku.color_name}
-                              onChange={(event) =>
-                                updateDraft((current) => ({
-                                  ...current,
-                                  skus: current.skus.map((item) =>
-                                    item.sku_id === sku.sku_id
-                                      ? { ...item, color_name: event.target.value }
-                                      : item,
-                                  ),
-                                }))
-                              }
-                            />
-                          </td>
-                          <td>
-                            <div className="merchant-price-input">
-                              <span>¥</span>
+              {products.map((product) => (
+                <button
+                  className={`merchant-product-option${product.product_id === selectedId ? ' selected' : ''}`}
+                  key={product.product_id}
+                  onClick={() => {
+                    setSelectedId(product.product_id)
+                    setError('')
+                    setNotice('')
+                  }}
+                >
+                  <span className="merchant-product-dot" />
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>
+                      版本 v{product.version} · {product.skus.length} 个 SKU
+                    </small>
+                  </span>
+                  <span className={`merchant-status status-${product.status}`}>
+                    {product.status === 'published'
+                      ? '已发布'
+                      : product.status === 'draft'
+                        ? '草稿'
+                        : '已驳回'}
+                  </span>
+                </button>
+              ))}
+            </aside>
+            {selectedProduct && draft ? (
+              <section className="merchant-editor">
+                <div className="merchant-editor-heading">
+                  <div>
+                    <p className="merchant-eyebrow">PRODUCT DETAIL</p>
+                    <h2>商品资料</h2>
+                  </div>
+                  <span className="merchant-version">
+                    当前版本 <strong>v{selectedProduct.version}</strong>
+                  </span>
+                </div>
+                {selectedProduct.is_test_data && (
+                  <p className="merchant-fixture">隔离测试商品</p>
+                )}
+                {!selectedProduct.authorized && (
+                  <p className="merchant-alert">
+                    该商品尚未完成授权审核，修改后仍不可供用户选购。
+                  </p>
+                )}
+                <div className="merchant-field-grid">
+                  <label>
+                    款式名称
+                    <input
+                      value={draft.name}
+                      onChange={(event) =>
+                        updateDraft((current) => ({ ...current, name: event.target.value }))
+                      }
+                    />
+                  </label>
+                  <label>
+                    面料
+                    <input
+                      value={draft.fabric}
+                      onChange={(event) =>
+                        updateDraft((current) => ({ ...current, fabric: event.target.value }))
+                      }
+                    />
+                  </label>
+                </div>
+                <div className="merchant-subheading">
+                  <h3>色卡与基础价</h3>
+                  <span>价格按人民币填写，提交后转换为整数分</span>
+                </div>
+                <div className="merchant-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>颜色 / SKU</th>
+                        <th>色卡</th>
+                        <th>颜色名称</th>
+                        <th>基础价（元）</th>
+                        <th>库存</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {draft.skus.map((sku, index) => {
+                        const source = selectedProduct.skus[index]
+                        return (
+                          <tr key={sku.sku_id}>
+                            <td>
+                              <strong>{sku.sku_id}</strong>
+                              <small>{source?.size ?? '—'}</small>
+                            </td>
+                            <td>
                               <input
-                                aria-label={`${sku.color_name} 基础价`}
-                                inputMode="decimal"
-                                value={sku.price_yuan}
+                                aria-label={`${sku.color_name} 色卡`}
+                                className="merchant-color-input"
+                                type="color"
+                                value={sku.swatch_hex}
                                 onChange={(event) =>
                                   updateDraft((current) => ({
                                     ...current,
                                     skus: current.skus.map((item) =>
                                       item.sku_id === sku.sku_id
-                                        ? { ...item, price_yuan: event.target.value }
+                                        ? { ...item, swatch_hex: event.target.value }
                                         : item,
                                     ),
                                   }))
                                 }
                               />
-                            </div>
-                          </td>
-                          <td>{source?.stock ?? '—'}</td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <div className="merchant-subheading">
-                <h3>定制工艺</h3>
-                <span>启用状态影响后续可选项</span>
-              </div>
-              {draft.crafts.length ? (
-                <div className="merchant-craft-list">
-                  {draft.crafts.map((craft) => (
-                    <div className="merchant-craft-row" key={craft.craft_id}>
-                      <div>
-                        <strong>
-                          {selectedProduct.crafts.find(
-                            (item) => item.craft_id === craft.craft_id,
-                          )?.name ?? craft.craft_id}
-                        </strong>
-                        <small>
-                          {craft.craft_id} ·{' '}
-                          {selectedProduct.crafts.find(
-                            (item) => item.craft_id === craft.craft_id,
-                          )?.position ?? '未标注位置'}
-                        </small>
+                            </td>
+                            <td>
+                              <input
+                                aria-label={`${sku.color_name} 颜色名称`}
+                                value={sku.color_name}
+                                onChange={(event) =>
+                                  updateDraft((current) => ({
+                                    ...current,
+                                    skus: current.skus.map((item) =>
+                                      item.sku_id === sku.sku_id
+                                        ? { ...item, color_name: event.target.value }
+                                        : item,
+                                    ),
+                                  }))
+                                }
+                              />
+                            </td>
+                            <td>
+                              <div className="merchant-price-input">
+                                <span>¥</span>
+                                <input
+                                  aria-label={`${sku.color_name} 基础价`}
+                                  inputMode="decimal"
+                                  value={sku.price_yuan}
+                                  onChange={(event) =>
+                                    updateDraft((current) => ({
+                                      ...current,
+                                      skus: current.skus.map((item) =>
+                                        item.sku_id === sku.sku_id
+                                          ? { ...item, price_yuan: event.target.value }
+                                          : item,
+                                      ),
+                                    }))
+                                  }
+                                />
+                              </div>
+                            </td>
+                            <td>{source?.stock ?? '—'}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="merchant-subheading">
+                  <h3>定制工艺</h3>
+                  <span>启用状态影响后续可选项</span>
+                </div>
+                {draft.crafts.length ? (
+                  <div className="merchant-craft-list">
+                    {draft.crafts.map((craft) => (
+                      <div className="merchant-craft-row" key={craft.craft_id}>
+                        <div>
+                          <strong>
+                            {selectedProduct.crafts.find(
+                              (item) => item.craft_id === craft.craft_id,
+                            )?.name ?? craft.craft_id}
+                          </strong>
+                          <small>
+                            {craft.craft_id} ·{' '}
+                            {selectedProduct.crafts.find(
+                              (item) => item.craft_id === craft.craft_id,
+                            )?.position ?? '未标注位置'}
+                          </small>
+                        </div>
+                        <label className="merchant-extra-price">
+                          加价（元）
+                          <input
+                            inputMode="decimal"
+                            value={craft.extra_yuan}
+                            onChange={(event) =>
+                              updateDraft((current) => ({
+                                ...current,
+                                crafts: current.crafts.map((item) =>
+                                  item.craft_id === craft.craft_id
+                                    ? { ...item, extra_yuan: event.target.value }
+                                    : item,
+                                ),
+                              }))
+                            }
+                          />
+                        </label>
+                        <label className="merchant-switch">
+                          <input
+                            type="checkbox"
+                            checked={craft.enabled}
+                            onChange={(event) =>
+                              updateDraft((current) => ({
+                                ...current,
+                                crafts: current.crafts.map((item) =>
+                                  item.craft_id === craft.craft_id
+                                    ? { ...item, enabled: event.target.checked }
+                                    : item,
+                                ),
+                              }))
+                            }
+                          />
+                          <span>{craft.enabled ? '已启用' : '已停用'}</span>
+                        </label>
                       </div>
-                      <label className="merchant-extra-price">
-                        加价（元）
-                        <input
-                          inputMode="decimal"
-                          value={craft.extra_yuan}
-                          onChange={(event) =>
-                            updateDraft((current) => ({
-                              ...current,
-                              crafts: current.crafts.map((item) =>
-                                item.craft_id === craft.craft_id
-                                  ? { ...item, extra_yuan: event.target.value }
-                                  : item,
-                              ),
-                            }))
-                          }
-                        />
-                      </label>
-                      <label className="merchant-switch">
-                        <input
-                          type="checkbox"
-                          checked={craft.enabled}
-                          onChange={(event) =>
-                            updateDraft((current) => ({
-                              ...current,
-                              crafts: current.crafts.map((item) =>
-                                item.craft_id === craft.craft_id
-                                  ? { ...item, enabled: event.target.checked }
-                                  : item,
-                              ),
-                            }))
-                          }
-                        />
-                        <span>{craft.enabled ? '已启用' : '已停用'}</span>
-                      </label>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="merchant-muted">当前商品没有定制工艺。</p>
-              )}
-              <footer className="merchant-editor-footer">
-                <p>保存时将提交版本 v{selectedProduct.version}，冲突时需重新载入。</p>
-                <button
-                  className="merchant-primary"
-                  disabled={busy}
-                  onClick={() => void saveProduct()}
-                >
-                  {busy ? '正在保存…' : '保存商品资料'}
-                </button>
-              </footer>
-            </section>
-          ) : (
-            <section className="merchant-editor merchant-empty">
-              <p>选择一个商品以查看详情。</p>
-            </section>
-          )}
-        </section>
-      )}
+                    ))}
+                  </div>
+                ) : (
+                  <p className="merchant-muted">当前商品没有定制工艺。</p>
+                )}
+                <footer className="merchant-editor-footer">
+                  <p>保存时将提交版本 v{selectedProduct.version}，冲突时需重新载入。</p>
+                  <button
+                    className="merchant-primary"
+                    disabled={busy}
+                    onClick={() => void saveProduct()}
+                  >
+                    {busy ? '正在保存…' : '保存商品资料'}
+                  </button>
+                </footer>
+              </section>
+            ) : (
+              <section className="merchant-editor merchant-empty">
+                <p>选择一个商品以查看详情。</p>
+              </section>
+            )}
+          </section>
+        )}
 
-      {section === 'orders' && (
-        <section className="merchant-orders" aria-label="订单查询">
-          <div className="merchant-order-search">
-            <div>
-              <p className="merchant-eyebrow">ORDER LOOKUP</p>
-              <h2>按演示单号核对快照</h2>
-              <p>输入手机端展示的 DEMO 单号，可查看顾客确认时的商品与成交价。</p>
-            </div>
-            <form onSubmit={(event) => void searchOrder(event)}>
-              <label className="sr-only" htmlFor="merchant-order-no">
-                演示订单号
-              </label>
-              <input
-                id="merchant-order-no"
-                placeholder="DEMO-…"
-                value={orderNo}
-                onChange={(event) => setOrderNo(event.target.value)}
-              />
-              <button className="merchant-primary" disabled={busy || !orderNo.trim()}>
-                {busy ? '查询中…' : '查询订单'}
-              </button>
-            </form>
-          </div>
-          {order && (
-            <article className="merchant-order-card">
-              <header>
-                <div>
-                  <span className="merchant-demo-tag">演示订单</span>
-                  <h3>{order.order_no}</h3>
-                  <p>{new Date(order.created_at).toLocaleString('zh-CN')}</p>
-                </div>
-                <span className="merchant-order-status">
-                  {order.status === 'demo_created' ? '已创建' : order.status}
-                </span>
-              </header>
-              <div className="merchant-order-content">
-                <div
-                  className="merchant-order-swatch"
-                  style={{
-                    backgroundColor: /^#[0-9a-fA-F]{6}$/.test(order.snapshot.swatch_hex)
-                      ? order.snapshot.swatch_hex
-                      : '#e9e5dc',
-                  }}
-                />
-                <div className="merchant-order-info">
-                  <h4>{order.snapshot.name}</h4>
-                  <p>
-                    {order.snapshot.fabric} · {order.snapshot.color_name} ·{' '}
-                    {order.snapshot.size}
-                  </p>
-                  <p>
-                    {order.snapshot.craft_name ?? '不加工艺'}
-                    {order.snapshot.position ? ` · ${order.snapshot.position}` : ''}
-                  </p>
-                  <small>订单商品版本 v{order.snapshot.product_version}</small>
-                </div>
-                <dl className="merchant-order-price">
-                  <div>
-                    <dt>商品价</dt>
-                    <dd>{money.format(order.snapshot.base_fen / 100)}</dd>
-                  </div>
-                  <div>
-                    <dt>工艺费</dt>
-                    <dd>{money.format(order.snapshot.extra_fen / 100)}</dd>
-                  </div>
-                  <div className="total">
-                    <dt>历史成交价</dt>
-                    <dd>{money.format(order.snapshot.total_fen / 100)}</dd>
-                  </div>
-                </dl>
+        {section === 'orders' && (
+          <section className="merchant-orders" aria-label="订单查询">
+            <div className="merchant-order-search">
+              <div>
+                <p className="merchant-eyebrow">ORDER LOOKUP</p>
+                <h2>按演示单号核对快照</h2>
+                <p>输入手机端展示的 DEMO 单号，可查看顾客确认时的商品与成交价。</p>
               </div>
-              <footer>演示订单，不触发真实支付 · 历史商品与价格为下单时快照</footer>
-            </article>
-          )}
-        </section>
-      )}
-      <footer className="merchant-page-footer">
-        暖绒商家工作台 <span>演示数据与真实成交分开统计</span>
-      </footer>
+              <form onSubmit={(event) => void searchOrder(event)}>
+                <label className="sr-only" htmlFor="merchant-order-no">
+                  演示订单号
+                </label>
+                <input
+                  id="merchant-order-no"
+                  placeholder="DEMO-…"
+                  value={orderNo}
+                  onChange={(event) => setOrderNo(event.target.value)}
+                />
+                <button className="merchant-primary" disabled={busy || !orderNo.trim()}>
+                  {busy ? '查询中…' : '查询订单'}
+                </button>
+              </form>
+            </div>
+            {order && (
+              <article className="merchant-order-card">
+                <header>
+                  <div>
+                    <span className="merchant-demo-tag">演示订单</span>
+                    <h3>{order.order_no}</h3>
+                    <p>{new Date(order.created_at).toLocaleString('zh-CN')}</p>
+                  </div>
+                  <span className="merchant-order-status">
+                    {order.status === 'demo_created' ? '已创建' : order.status}
+                  </span>
+                </header>
+                <div className="merchant-order-content">
+                  <div
+                    className="merchant-order-swatch"
+                    style={{
+                      backgroundColor: /^#[0-9a-fA-F]{6}$/.test(order.snapshot.swatch_hex)
+                        ? order.snapshot.swatch_hex
+                        : '#e9e5dc',
+                    }}
+                  />
+                  <div className="merchant-order-info">
+                    <h4>{order.snapshot.name}</h4>
+                    <p>
+                      {order.snapshot.fabric} · {order.snapshot.color_name} ·{' '}
+                      {order.snapshot.size}
+                    </p>
+                    <p>
+                      {order.snapshot.craft_name ?? '不加工艺'}
+                      {order.snapshot.position ? ` · ${order.snapshot.position}` : ''}
+                    </p>
+                    <small>订单商品版本 v{order.snapshot.product_version}</small>
+                  </div>
+                  <dl className="merchant-order-price">
+                    <div>
+                      <dt>商品价</dt>
+                      <dd>{money.format(order.snapshot.base_fen / 100)}</dd>
+                    </div>
+                    <div>
+                      <dt>工艺费</dt>
+                      <dd>{money.format(order.snapshot.extra_fen / 100)}</dd>
+                    </div>
+                    <div className="total">
+                      <dt>历史成交价</dt>
+                      <dd>{money.format(order.snapshot.total_fen / 100)}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <footer>演示订单，不触发真实支付 · 历史商品与价格为下单时快照</footer>
+              </article>
+            )}
+          </section>
+        )}
+        <footer className="merchant-page-footer">
+          暖绒商家工作台 <span>演示数据与真实成交分开统计</span>
+        </footer>
+      </section>
     </main>
   )
 }

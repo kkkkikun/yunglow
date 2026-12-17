@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from catalog.service import SAMPLE_DIR, load_items
 from core.config import get_settings
-from core.models import QuoteRecord
+from core.models import MerchantProduct, QuoteRecord
 from main import create_app
 from orders.models import OrderKey, OrderRecord
 
@@ -66,6 +66,14 @@ def order(client, quote_id, key="k"):
     return client.post(
         "/api/v1/orders", json={"quote_id": quote_id}, headers={**ORIGIN, "Idempotency-Key": key}
     )
+
+
+def persist_catalog_product(app, product):
+    with app.state.session_factory.begin() as db:
+        record = db.get(MerchantProduct, product["product_id"])
+        assert record is not None
+        record.data = json.loads(json.dumps(product))
+        record.version = product["version"]
 
 
 def test_configured_sku_drives_design_quote_and_order(app_db, catalog):
@@ -180,6 +188,7 @@ def test_invalid_quote_rejected_without_partial_writes(app_db, catalog, change):
             else:
                 product["skus"][0]["stock"] = 0
             save()
+            persist_catalog_product(app, product)
 
         response = order(client, quote_id)
         assert response.status_code == 409
@@ -201,6 +210,7 @@ def test_restart_and_price_change_keep_history(app_db, catalog):
     product["version"] += 1
     product["skus"][0]["base_fen"] += 1200
     save()
+    persist_catalog_product(app, product)
     app.state.session_factory.kw["bind"].dispose()
     with TestClient(create_app(url)) as restarted:
         restarted.cookies.set("yunglow_session", token)
