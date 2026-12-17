@@ -202,6 +202,27 @@ p {
   gap: 20px;
   padding: 25px 0 35px;
 }
+.discover-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid #ebe9e2;
+  border-radius: 5px;
+  padding: 16px 18px;
+  background: #fffefa;
+}
+.discover-toolbar > div {
+  display: grid;
+  gap: 5px;
+}
+.discover-toolbar .eyebrow {
+  margin: 0;
+}
+.discover-toolbar span {
+  color: #85877d;
+  font-size: 12px;
+}
 .inspiration-card {
   overflow: hidden;
   border: 1px solid #ebe9e2;
@@ -1042,6 +1063,15 @@ p {
     grid-template-columns: 1fr;
     gap: 14px;
     padding-top: 12px;
+  }
+  .discover-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+  }
+  .discover-toolbar .button {
+    width: 100%;
   }
   .scene-art {
     height: min(75vw, 330px);
