@@ -32,8 +32,8 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 | PUT · DELETE /me/favorites/{kind}/{id} | | PUT 返回 Favorite，删除 204，均幂等 |
 | POST /designs · GET /designs/{id} | POST 传 Selection | Design，服务端核可生产组合，GET 限本人 |
 | POST /quotes | {design_id} | Quote，校验当前授权、价格、库存、选项 |
-| POST /stylist | Selection，scene_id 可省略 | Advice，保存可收藏的建议，校验场景与款式 |
-| GET /stylist/{id} | | 本人 Advice |
+| POST /stylist | Selection，scene_id 可省略 | Advice，服务端校验当前商品、SKU、工艺和已发布场景后保存建议 |
+| GET /stylist/{id} | | 本人 Advice，其他用户不可读 |
 | POST /orders | {quote_id}，必传 Idempotency-Key | 新建 201 或重放 200，返回 Order |
 | GET /orders · GET /orders/{order_no} | | 本人 Order 列表或单条 |
 | GET /merchant/products · GET /merchant/scenes | | 本店 Product 列表（含授权状态）或 Scene 列表（含草稿、审核信息） |
@@ -72,7 +72,7 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 | Selection | sku_id:ID，craft_id:ID?（空表示无附加工艺），scene_id:ID?。场景若有须绑定同款，可切换该款真实颜色 |
 | Design | Selection 加 design_id:ID、product_version:int、created_at:time，保存后不可原地换色，修改生成新方案 |
 | Quote | quote_id、design_id:ID，product_version、base_fen、extra_fen、total_fen:int，currency 固定 CNY，expires_at:time，建议 15 分钟，合计为基础价加选中工艺费 |
-| Advice | advice_id:ID，selection:Selection，hair、makeup、accessories、reason:text，source:model/rules，fallback:disabled/timeout/upstream/invalid/null，仅模型成功为 null |
+| Advice | advice_id:ID，selection:Selection，hair、makeup、accessories、reason:text，source:model/rules，fallback:disabled/timeout/upstream/invalid/null，仅模型成功为 null，created_at:time |
 | Order | order_no:text 全局唯一，quote_id:ID 唯一，created_at:time，is_demo 固定 true，status 固定 demo_created，snapshot:Snapshot，内部保留 merchant_id、user_id、幂等键和请求摘要 |
 | Snapshot | product_id、sku_id、design_id:ID，name、fabric、size、color_name、swatch_hex、photo_url:text（不可覆盖资产地址），craft_id:ID?、craft_name、position:text?，product_version、base_fen、extra_fen、total_fen:int，currency:CNY。逐值复制，不动态回查 |
 
@@ -88,7 +88,7 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
   "POST /quotes": {"design_id":"d1"},
   "201 quote": {"quote_id":"q1","design_id":"d1","product_version":3,"base_fen":10000,"extra_fen":500,"total_fen":10500,"currency":"CNY","expires_at":"2026-12-17T02:15:00Z"},
   "POST /orders": {"quote_id":"q1"},
-  "200 stylist fallback": {"advice_id":"a1","selection":{"sku_id":"test-blue-M","craft_id":"test-leaf"},"hair":"低马尾","makeup":"淡玫瑰色唇妆","accessories":"银色耳钉","reason":"低马尾露出圆领，银色呼应冷蓝色。","source":"rules","fallback":"timeout"}
+  "201 stylist rules": {"advice_id":"a1","selection":{"sku_id":"test-blue-M","craft_id":"test-leaf","scene_id":null},"hair":"低马尾","makeup":"淡玫瑰色唇妆","accessories":"银色耳钉","reason":"低马尾露出领口线条，银色耳钉与测试蓝协调，测试叶纹刺绣作为局部点缀。","source":"rules","fallback":"disabled","created_at":"2026-12-17T02:00:00Z"}
 }
 ~~~
 
@@ -96,7 +96,7 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 
 1. 写单示例头 Idempotency-Key 为 test-k1。先按用户和键查旧结果，同键同载荷直接重放，异载荷拒绝。同用户同报价换键仍返回原单。新单在 SQLite 文件单事务内重查授权、归属、版本、库存、有效期和金额，失效返回 REQUOTE 或 SOLD_OUT。唯一约束兜底并发，提交后才响应，失败全回滚。演示库独立，不扣真实库存、不触发支付或履约。
 2. Feed 两视图共享候选和游标。固定测试中同标签点赞每项加 3 分，同分按 scene_id，已提交 like/skip 的场景从当前用户后续候选中移除，同款仅一款时仍展示不同场景。排序版本变化丢弃旧游标，reason 明示命中标签。仅为测试基线。
-3. 搭配由服务端解出商品、真色和工艺。存在 scene_id 时核验已发布且绑定同款，再使用场景标签。缺省时仅按商品方案给建议，不编造场景。建议上游限时 3 秒，无配置直接规则，超时、非成功、空字段或非法输出均回退。前端显示“规则建议”和原因，切换选择后忽略过期响应。不得用建议写回商品。
+3. 搭配由服务端解出商品、真色和工艺。存在 scene_id 时核验已发布且绑定同款，再使用场景标签。缺省时仅按商品方案给建议，不编造场景。建议上游限时 3 秒，无配置直接规则，超时、非成功、空字段或非法输出均回退。前端显示“规则建议”和原因，切换选择后忽略过期响应。不得用建议写回商品。`Advice` 按用户持久化，读取时校验所有权。
 4. 本地组件输入 Selection、Sku、Craft?、品牌和商品名。试穿组件按 sku_id 加载本地锚点与纹理，输出 ready/denied/lost/stopped 和用户主动生成的 PNG Blob。页面离开时调用 stop，释放轨道和临时 URL。海报渲染品牌、商品、色、工艺与“试穿效果示意”，附图按来源标注。手机由用户点击分享文件，桌面下载。无实时视频、海报或照片上传端点。手机轻量与门店大屏共用以上契约。推理设备、帧率和降级状态仅作本地诊断，不改 Selection 或订单。
 5. 大屏结束体验先停相机、清画布与内存中的选择、建议、海报和用户缓存，忽略迟到响应，再撤销 U。成功后才能开启新会话。网络失败保持遮挡、提示重试，刷新或后退仍须先检查未完成退出状态，不得恢复上一位内容。下载到本机的文件由现场人员另行清理。
 
