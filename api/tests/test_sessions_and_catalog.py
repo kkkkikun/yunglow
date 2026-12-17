@@ -164,3 +164,83 @@ def test_anonymous_session_survives_app_restart_after_migration(tmp_path):
         else:
             os.environ["DATABASE_URL"] = previous_database_url
         get_settings.cache_clear()
+
+
+def test_design_and_quote_use_server_catalog_prices_and_are_user_scoped(tmp_path):
+    database_url = f"sqlite:///{tmp_path / 'design-quote.db'}"
+    app = create_app(database_url)
+    Base.metadata.create_all(app.state.session_factory.kw["bind"])
+
+    with TestClient(app) as client:
+        assert (
+            client.post(
+                "/api/v1/sessions", json={}, headers={"Origin": "http://testserver"}
+            ).status_code
+            == 201
+        )
+
+        design_response = client.post(
+            "/api/v1/designs",
+            json={"sku_id": "test-crewneck-blue-m", "craft_id": "test-leaf-embroidery"},
+            headers={"Origin": "http://testserver"},
+        )
+        assert design_response.status_code == 201
+        design = design_response.json()
+        assert design["product_version"] == 1
+        assert design["created_at"].endswith("Z")
+        assert client.get(f"/api/v1/designs/{design['design_id']}").json() == design
+
+        quote_response = client.post(
+            "/api/v1/quotes",
+            json={"design_id": design["design_id"], "total_fen": 1},
+            headers={"Origin": "http://testserver"},
+        )
+        assert quote_response.status_code == 422
+
+        quote_response = client.post(
+            "/api/v1/quotes",
+            json={"design_id": design["design_id"]},
+            headers={"Origin": "http://testserver"},
+        )
+        quote = quote_response.json()
+        assert quote_response.status_code == 201
+        assert quote["base_fen"] == 10000
+        assert quote["extra_fen"] == 500
+        assert quote["total_fen"] == 10500
+        assert quote["currency"] == "CNY"
+        assert quote["expires_at"].endswith("Z")
+
+        assert (
+            client.delete("/api/v1/sessions", headers={"Origin": "http://testserver"}).status_code
+            == 204
+        )
+        assert (
+            client.post(
+                "/api/v1/sessions", json={}, headers={"Origin": "http://testserver"}
+            ).status_code
+            == 201
+        )
+        assert client.get(f"/api/v1/designs/{design['design_id']}").status_code == 404
+
+
+def test_invalid_selection_is_rejected_without_saving_design(tmp_path):
+    app = create_app(f"sqlite:///{tmp_path / 'invalid-design.db'}")
+    Base.metadata.create_all(app.state.session_factory.kw["bind"])
+
+    with TestClient(app) as client:
+        client.post("/api/v1/sessions", json={}, headers={"Origin": "http://testserver"})
+        response = client.post(
+            "/api/v1/designs",
+            json={"sku_id": "test-crewneck-blue-m", "craft_id": "not-allowed"},
+            headers={"Origin": "http://testserver"},
+        )
+        assert response.status_code == 422
+        assert response.json()["code"] == "INVALID_INPUT"
+
+        unknown_sku = client.post(
+            "/api/v1/designs",
+            json={"sku_id": "missing-sku"},
+            headers={"Origin": "http://testserver"},
+        )
+        assert unknown_sku.status_code == 422
+        assert unknown_sku.json()["code"] == "INVALID_INPUT"
