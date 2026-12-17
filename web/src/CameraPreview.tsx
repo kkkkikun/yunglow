@@ -1,17 +1,38 @@
 import { Camera, CameraOff, LoaderCircle, ShieldCheck } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
+import type { PoseFrame } from './tryon/garment'
 
-type Props = { onRunningChange?: (running: boolean) => void; onFinish?: () => void }
+export type SnapshotRef = {
+  current: ((frame: PoseFrame, video: HTMLVideoElement) => void) | null
+}
+
+type Props = {
+  onRunningChange?: (running: boolean) => void
+  onFinish?: () => void
+  onPoseFrame?: (frame: PoseFrame | null) => void
+  // 仅在用户请求合成时读取下一次识别所用的视频帧，不持续转交相机流。
+  snapshotRef?: SnapshotRef
+  overlay?: ReactNode
+}
 type Status = 'idle' | 'starting' | 'running' | 'denied' | 'error'
 
-export default function CameraPreview({ onRunningChange, onFinish }: Props) {
+export default function CameraPreview({
+  onRunningChange,
+  onFinish,
+  onPoseFrame,
+  snapshotRef,
+  overlay,
+}: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const landmarkerRef = useRef<PoseLandmarker | null>(null)
   const cameraGeneration = useRef(0)
   const frameRef = useRef<number | null>(null)
+  const onPoseFrameRef = useRef(onPoseFrame)
+  onPoseFrameRef.current = onPoseFrame
   const [status, setStatus] = useState<Status>('idle')
   const [fps, setFps] = useState(0)
   const [message, setMessage] = useState('')
@@ -39,6 +60,16 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
           context.clearRect(0, 0, canvas.width, canvas.height)
           const result = landmarker.detectForVideo(video, performance.now())
           const points = result.landmarks[0]
+          const timestamp = performance.now()
+          const frame: PoseFrame = {
+            timestamp,
+            width: video.videoWidth,
+            height: video.videoHeight,
+            mirrored: true,
+            landmarks: points?.map(({ x, y, visibility }) => ({ x, y, visibility })) ?? [],
+          }
+          onPoseFrameRef.current?.(frame)
+          snapshotRef?.current?.(frame, video)
           if (points) {
             context.fillStyle = '#f5c66a'
             for (const point of points) {
@@ -62,7 +93,7 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
     }
-  }, [status])
+  }, [status, snapshotRef])
 
   useEffect(() => {
     onRunningChange?.(status === 'running')
@@ -70,6 +101,7 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
 
   const releaseCamera = useCallback(() => {
     cameraGeneration.current += 1
+    onPoseFrameRef.current?.(null)
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
     frameRef.current = null
     landmarkerRef.current?.close()
@@ -154,6 +186,7 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
           muted
         />
         <canvas ref={canvasRef} className="pose-canvas" aria-label="本地姿态关键点" />
+        {overlay}
         {status !== 'running' && (
           <div className="camera-placeholder">
             <div className="camera-orbit">
