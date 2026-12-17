@@ -5,7 +5,7 @@ import refresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'public/mediapipe/**', 'public/models/**'] },
+  { ignores: ['dist', '.vite/**', 'node_modules', 'public/mediapipe/**', 'public/models/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

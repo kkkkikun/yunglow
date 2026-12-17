@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_USE_MOCK?: string
+  readonly VITE_DEMO_ORDERS?: string
+  readonly VITE_MOBILE_URL?: string
 }
 
 interface ImportMeta {

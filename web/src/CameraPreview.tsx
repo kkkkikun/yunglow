@@ -1,217 +1,325 @@
-import { Camera, CameraOff, LoaderCircle, ShieldCheck } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
+import {
+  CameraOff,
+  ChevronLeft,
+  ChevronRight,
+  ImagePlus,
+  LoaderCircle,
+  Maximize2,
+  Minimize2,
+  Minus,
+  Plus,
+  RotateCcw,
+  Share2,
+  Video,
+  X,
+} from 'lucide-react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { type Look, colorName, details, styleName } from './fitting/looks'
+import { neutral, type Adjust } from './fitting/fit'
+import { acceptedImages, frameBlob, localImage } from './fitting/media'
+import { usePreview, type Source } from './fitting/usePreview'
+import Recorder from './fitting/Recorder'
+import Dialog from './fitting/Dialog'
+import { TryOnPosterShare } from './share/TryOnPosterShare'
+import type { PosterInput } from './share/poster'
 
-type Props = { onRunningChange?: (running: boolean) => void; onFinish?: () => void }
-type Status = 'idle' | 'starting' | 'running' | 'denied' | 'error'
+type Props = {
+  look: Look
+  step: (delta: number) => void
+  notify: (text: string) => void
+  onFinish?: () => void
+}
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 
-export default function CameraPreview({ onRunningChange, onFinish }: Props) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const streamRef = useRef<MediaStream | null>(null)
-  const landmarkerRef = useRef<PoseLandmarker | null>(null)
-  const cameraGeneration = useRef(0)
-  const frameRef = useRef<number | null>(null)
-  const [status, setStatus] = useState<Status>('idle')
-  const [fps, setFps] = useState(0)
-  const [message, setMessage] = useState('')
+export default function CameraPreview({ look, step, notify, onFinish }: Props) {
+  const [source, setSource] = useState<Source>('sample')
+  const [adjust, setAdjust] = useState<Adjust>(neutral)
+  const [expanded, setExpanded] = useState(false)
+  const [poster, setPoster] = useState<PosterInput | null>(null)
+  const [pending, setPending] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const input = useRef<HTMLInputElement>(null)
+  const operation = useRef({ id: 0 })
+  const drag = useRef<{ id: number; x: number; y: number; start: Adjust } | null>(null)
+  const { ref, status, error, fps, updating, materialError } = usePreview(
+    look,
+    source,
+    adjust,
+    attempt,
+  )
+  const sample = source === 'sample'
+  const camera = source === 'camera'
+  const photo = !sample && !camera
+  const canArrange = photo && (status === 'align' || status === 'manual')
+  const loading = status === 'starting' || status === 'loading' || pending
+  const label = sample ? '样衣预览' : photo ? '照片试穿' : '实时试穿'
 
   useEffect(() => {
-    if (status !== 'running') return
-    let frames = 0
-    let lastReport = performance.now()
-    let lastVideoTime = -1
-    const draw = () => {
-      const video = videoRef.current
-      const canvas = canvasRef.current
-      const landmarker = landmarkerRef.current
-      if (!video || !canvas || !landmarker) return
-
-      if (
-        video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
-        video.currentTime !== lastVideoTime
-      ) {
-        lastVideoTime = video.currentTime
-        canvas.width = video.videoWidth
-        canvas.height = video.videoHeight
-        const context = canvas.getContext('2d')
-        if (context) {
-          context.clearRect(0, 0, canvas.width, canvas.height)
-          const result = landmarker.detectForVideo(video, performance.now())
-          const points = result.landmarks[0]
-          if (points) {
-            context.fillStyle = '#f5c66a'
-            for (const point of points) {
-              context.beginPath()
-              context.arc(point.x * canvas.width, point.y * canvas.height, 4, 0, Math.PI * 2)
-              context.fill()
-            }
-            frames += 1
-          }
-        }
-      }
-      const now = performance.now()
-      if (now - lastReport >= 1000) {
-        setFps(frames)
-        frames = 0
-        lastReport = now
-      }
-      frameRef.current = requestAnimationFrame(draw)
+    const work = operation.current
+    const leave = () => {
+      operation.current.id++
+      setSource('sample')
+      setPending(false)
+      setExpanded(false)
+      setPoster(null)
     }
-    frameRef.current = requestAnimationFrame(draw)
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setExpanded(false)
+    }
+    window.addEventListener('pagehide', leave)
+    document.addEventListener('keydown', escape)
     return () => {
-      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+      work.id++
+      window.removeEventListener('pagehide', leave)
+      document.removeEventListener('keydown', escape)
     }
-  }, [status])
-
-  useEffect(() => {
-    onRunningChange?.(status === 'running')
-  }, [onRunningChange, status])
-
-  const releaseCamera = useCallback(() => {
-    cameraGeneration.current += 1
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
-    frameRef.current = null
-    landmarkerRef.current?.close()
-    landmarkerRef.current = null
-    streamRef.current?.getTracks().forEach((track) => track.stop())
-    streamRef.current = null
-    if (videoRef.current) videoRef.current.srcObject = null
-    const canvas = canvasRef.current
-    if (canvas) canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
   }, [])
 
-  const stopCamera = useCallback(() => {
-    releaseCamera()
-    setFps(0)
-    setStatus('idle')
-  }, [releaseCamera])
-
-  async function startCamera() {
-    const generation = ++cameraGeneration.current
-    setMessage('')
-    setStatus('starting')
+  function changeSource(next: Source) {
+    operation.current.id++
+    setPoster(null)
+    setPending(false)
+    setSource(next)
+    setAdjust(neutral)
+    drag.current = null
+  }
+  async function choosePhoto(file: File) {
+    const id = ++operation.current.id
+    setPending(true)
     try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('当前页面无法访问相机，请使用 localhost 或可信 HTTPS 地址。')
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-      })
-      if (generation !== cameraGeneration.current) {
-        stream.getTracks().forEach((track) => track.stop())
-        return
-      }
-      streamRef.current = stream
-      const video = videoRef.current
-      if (!video) throw new Error('相机预览初始化失败。')
-      video.srcObject = stream
-      await video.play()
-      if (generation !== cameraGeneration.current) return
-      const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
-      if (generation !== cameraGeneration.current) return
-      const landmarker = await PoseLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: '/models/pose_landmarker_lite.task', delegate: 'CPU' },
-        runningMode: 'VIDEO',
-        numPoses: 1,
-      })
-      if (generation !== cameraGeneration.current) {
-        landmarker.close()
-        return
-      }
-      landmarkerRef.current = landmarker
-      setStatus('running')
-    } catch (error) {
-      if (generation !== cameraGeneration.current) return
-      stopCamera()
-      const text = error instanceof Error ? error.message : '相机启动失败，请检查权限后重试。'
-      if (error instanceof DOMException && error.name === 'NotAllowedError') {
-        setStatus('denied')
-        setMessage('相机权限未开启。你可以在浏览器设置中允许访问，再重新尝试。')
-      } else {
-        setStatus('error')
-        setMessage(text)
-      }
+      const image = await localImage(file)
+      if (operation.current.id === id) changeSource(image)
+    } catch (reason) {
+      if (operation.current.id === id)
+        notify(reason instanceof Error ? reason.message : '照片无法读取')
+    } finally {
+      if (operation.current.id === id) setPending(false)
     }
   }
-
-  useEffect(() => {
-    window.addEventListener('pagehide', stopCamera)
-    return () => {
-      window.removeEventListener('pagehide', stopCamera)
-      releaseCamera()
+  async function share() {
+    const canvas = ref.current
+    if (!canvas) return
+    const id = ++operation.current.id
+    setPending(true)
+    try {
+      const frame = await frameBlob(canvas)
+      if (id === operation.current.id)
+        setPoster({
+          frame,
+          productName: styleName(look),
+          colorName: colorName(look.color),
+          craftName: details(look),
+          brandLabel: 'YUNGLOW   暖绒',
+          testMaterial: true,
+        })
+    } catch {
+      if (id === operation.current.id) notify('本机生成图片失败，请重试')
+    } finally {
+      if (id === operation.current.id) setPending(false)
     }
-  }, [releaseCamera, stopCamera])
-
+  }
+  function move(e: PointerEvent<HTMLCanvasElement>) {
+    const action = drag.current
+    if (!action || action.id !== e.pointerId || !canArrange) return
+    const canvas = e.currentTarget
+    const scale = Math.min(
+      canvas.clientWidth / canvas.width,
+      canvas.clientHeight / canvas.height,
+    )
+    setAdjust({
+      ...action.start,
+      x: clamp(action.start.x + (e.clientX - action.x) / (canvas.width * scale), -0.8, 0.8),
+      y: clamp(action.start.y + (e.clientY - action.y) / (canvas.height * scale), -0.8, 0.8),
+    })
+  }
+  const zoom = (amount: number) =>
+    setAdjust((a) => ({ ...a, scale: clamp(a.scale + amount, 0.25, 2.6) }))
+  const upload = (
+    <button className="media-action" onClick={() => input.current?.click()}>
+      <ImagePlus />
+      {photo ? '更换照片' : '上传照片'}
+    </button>
+  )
+  const live = (
+    <button className="media-action" onClick={() => changeSource('camera')}>
+      <Video />
+      实时录像
+    </button>
+  )
   return (
-    <section className="camera-panel" aria-label="本地实时试穿相机">
-      <div className="camera-window">
-        <video
-          ref={videoRef}
-          className={status === 'running' ? 'camera-video visible' : 'camera-video'}
-          playsInline
-          muted
+    <section
+      aria-label="试穿预览"
+      className={'mirror ' + (expanded ? 'expanded ' : '') + (sample ? 'sample' : 'personal')}
+    >
+      <input
+        type="file"
+        ref={input}
+        aria-label="上传试穿照片"
+        hidden
+        accept={acceptedImages}
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (file) void choosePhoto(file)
+        }}
+      />
+      <div className="studio">
+        <canvas
+          ref={ref}
+          role="img"
+          aria-label={label + '，' + styleName(look) + '，' + colorName(look.color)}
+          className={canArrange ? 'adjustable' : ''}
+          onPointerDown={(e) => {
+            if (!canArrange) return
+            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, start: adjust }
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onLostPointerCapture={() => {
+            drag.current = null
+          }}
+          onPointerMove={move}
+          tabIndex={canArrange ? 0 : undefined}
+          onKeyDown={(e) => {
+            if (
+              !canArrange ||
+              !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)
+            )
+              return
+            e.preventDefault()
+            setAdjust((a) => ({
+              ...a,
+              x: clamp(
+                a.x + (e.key === 'ArrowLeft' ? -0.02 : e.key === 'ArrowRight' ? 0.02 : 0),
+                -0.8,
+                0.8,
+              ),
+              y: clamp(
+                a.y + (e.key === 'ArrowUp' ? -0.02 : e.key === 'ArrowDown' ? 0.02 : 0),
+                -0.8,
+                0.8,
+              ),
+            }))
+          }}
         />
-        <canvas ref={canvasRef} className="pose-canvas" aria-label="本地姿态关键点" />
-        {status !== 'running' && (
-          <div className="camera-placeholder">
-            <div className="camera-orbit">
-              <Camera size={28} strokeWidth={1.4} />
-            </div>
-            <span>
-              {status === 'starting' ? '正在准备本地试穿…' : '镜头只在你的设备上处理'}
-            </span>
+      </div>
+      <div className="view-bar">
+        <span className="view-label">
+          <i />
+          {label}
+          {status === 'tracking' && ' · ' + fps + ' FPS'}
+        </span>
+        <div className="tools">
+          <button
+            className="tool"
+            title="分享海报"
+            aria-label="分享海报"
+            disabled={
+              loading || updating || materialError || status === 'error' || status === 'waiting'
+            }
+            onClick={() => void share()}
+          >
+            <Share2 />
+          </button>
+          <button
+            className="tool"
+            aria-label={expanded ? '退出放大' : '放大预览'}
+            title={expanded ? '退出放大' : '放大预览'}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? <Minimize2 /> : <Maximize2 />}
+          </button>
+        </div>
+      </div>
+      {(sample || expanded) && (
+        <>
+          <button className="step prev" aria-label="上一款" onClick={() => step(-1)}>
+            <ChevronLeft />
+          </button>
+          <button className="step next" aria-label="下一款" onClick={() => step(1)}>
+            <ChevronRight />
+          </button>
+        </>
+      )}
+      {(loading || error || materialError) && (
+        <div className="mirror-message" role="status">
+          {loading && <LoaderCircle className="spin" />}
+          {materialError
+            ? '衣片读取失败，请刷新重试'
+            : error ||
+              (pending
+                ? '正在处理图片…'
+                : status === 'starting'
+                  ? '正在打开相机…'
+                  : '正在本机定位肩线…')}
+          {error && (
+            <button className="link" onClick={() => setAttempt((t) => t + 1)}>
+              重新开启
+            </button>
+          )}
+        </div>
+      )}
+      <div className="media-options">
+        {canArrange && (
+          <div className="tuning">
+            <span>{status === 'manual' ? '未识别到肩线，拖动对齐' : '拖动衣片调整'}</span>
+            <button className="tool" aria-label="缩小衣片" onClick={() => zoom(-0.08)}>
+              <Minus />
+            </button>
+            <button className="tool" aria-label="复位衣片" onClick={() => setAdjust(neutral)}>
+              <RotateCcw />
+            </button>
+            <button className="tool" aria-label="放大衣片" onClick={() => zoom(0.08)}>
+              <Plus />
+            </button>
           </div>
         )}
-        <div className="camera-topline">
-          <span className="live-dot" /> 本地实时模式
-        </div>
-        {status === 'running' && <div className="fps-pill">CPU · {fps} FPS</div>}
-        <div className="camera-guide">
-          <span />
-          站在镜头前，让肩部与上半身保持在圆形区域内
-          <span />
-        </div>
-      </div>
-      {message && (
-        <p className="camera-message" role="status">
-          {message}
-        </p>
-      )}
-      <div className="camera-controls">
-        <div className="privacy-note">
-          <ShieldCheck size={16} /> 视频仅在本机处理，不会上传
-        </div>
-        {status === 'running' ? (
-          <button
-            className="button button-dark"
-            onClick={() => {
-              stopCamera()
-              onFinish?.()
-            }}
-          >
-            <CameraOff size={17} /> 结束体验
-          </button>
-        ) : (
-          <button
-            className="button button-dark"
-            onClick={startCamera}
-            disabled={status === 'starting'}
-          >
-            {status === 'starting' ? (
-              <LoaderCircle className="spin" size={17} />
-            ) : (
-              <Camera size={17} />
-            )}
-            {status === 'starting'
-              ? '正在启动'
-              : status === 'denied'
-                ? '重新开启相机'
-                : '开启本地相机'}
-          </button>
+        {status === 'waiting' && (
+          <span role="status" className="tuning">
+            请面对镜头，让双肩和上身入镜
+          </span>
         )}
+        <div className="source-controls">
+          {camera ? (
+            <>
+              {status === 'tracking' || status === 'waiting' ? (
+                <Recorder canvas={ref} onError={notify} />
+              ) : (
+                upload
+              )}
+              <button
+                className="media-action"
+                onClick={() => {
+                  changeSource('sample')
+                  onFinish?.()
+                }}
+              >
+                <CameraOff />
+                {onFinish ? '结束体验' : '关闭相机'}
+              </button>
+            </>
+          ) : (
+            <>
+              {upload}
+              {live}
+              {photo && (
+                <button
+                  className="tool"
+                  aria-label="移除照片"
+                  title="移除照片"
+                  onClick={() => changeSource('sample')}
+                >
+                  <X />
+                </button>
+              )}
+            </>
+          )}
+        </div>
       </div>
+      {poster && (
+        <Dialog title="试穿海报" close={() => setPoster(null)}>
+          <TryOnPosterShare input={poster} />
+        </Dialog>
+      )}
     </section>
   )
 }
