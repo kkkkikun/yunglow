@@ -45,6 +45,7 @@ export default function App() {
   const [skus, setSkus] = useState<CatalogSku[]>([])
   const [saved, setSaved] = useState<Scene[]>([])
   const [selectedSku, setSelectedSku] = useState('')
+  const [selectedSceneId, setSelectedSceneId] = useState<string | undefined>()
   const [tryOnSelection, setTryOnSelection] = useState<Preview | null>(null)
   const [savedDesign, setSavedDesign] = useState<SavedDesign | null>(null)
   const [loading, setLoading] = useState(true)
@@ -124,6 +125,7 @@ export default function App() {
     setSkus([])
     setSaved([])
     setSelectedSku('')
+    setSelectedSceneId(undefined)
     setTryOnSelection(null)
     setSavedDesign(null)
     clearSavedAdvice()
@@ -195,6 +197,7 @@ export default function App() {
 
   function selectSku(sku: Sku) {
     setSelectedSku(sku.sku_id)
+    setSelectedSceneId(undefined)
     setTryOnSelection(null)
     setActiveTab('tryon')
   }
@@ -298,11 +301,12 @@ export default function App() {
             <Discover
               {...discovery}
               skus={skus}
-              onDesign={(skuId) => {
+              onDesign={(skuId, sceneId) => {
                 if (skuId) {
                   setSelectedSku(skuId)
                   setTryOnSelection(null)
                 }
+                setSelectedSceneId(sceneId)
                 setActiveTab('design')
               }}
             />
@@ -310,6 +314,7 @@ export default function App() {
           {activeTab === 'design' && (
             <DesignPanel
               initialSkuId={selectedSku || undefined}
+              initialSceneId={selectedSceneId}
               savedDesignId={matchingSavedId}
               onSaved={setSavedDesign}
               onTryOn={(preview: Preview) => {
@@ -416,7 +421,21 @@ function TryOn({
     ? `${activeDesignSelection.sku.sku_id}:${activeDesignSelection.craft?.craft_id ?? ''}`
     : ''
   const baseAppearance = useMemo(
-    () => (activeDesignSelection ? appearanceFromSelection(activeDesignSelection) : null),
+    () =>
+      activeDesignSelection
+        ? {
+            ...appearanceFromSelection(activeDesignSelection),
+            embroideryText: activeDesignSelection.embroidery_text ?? undefined,
+            embroideryPosition: activeDesignSelection.embroidery_position ?? undefined,
+            embroideryColor: activeDesignSelection.embroidery_color
+              ? {
+                  warm_gold: '#b18443',
+                  ivory: '#fff3d8',
+                  dark_brown: '#594133',
+                }[activeDesignSelection.embroidery_color]
+              : undefined,
+          }
+        : null,
     [activeDesignSelection],
   )
   const override =
@@ -506,6 +525,7 @@ function TryOn({
                     productName: activeDesignSelection?.product.name ?? selected.productName,
                     colorName: activeDesignSelection?.sku.color_name ?? selected.color_name,
                     craftName,
+                    embroideryText: activeDesignSelection?.embroidery_text ?? undefined,
                     brandLabel: 'YUNGLOW 暖绒',
                     testMaterial: true,
                   }
