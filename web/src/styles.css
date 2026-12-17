@@ -635,6 +635,24 @@ p {
   gap: 12px;
   padding: 13px 15px;
 }
+.camera-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px solid #efeee8;
+  padding: 9px 15px 12px;
+  color: #7b8177;
+  font-size: 10px;
+}
+.camera-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.camera-options input {
+  accent-color: #526a57;
+}
 .privacy-note {
   display: flex;
   align-items: center;

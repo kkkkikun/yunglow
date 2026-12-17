@@ -24,12 +24,40 @@ export type GarmentGeometry = {
   sleeves: Polygon[]
   body: Polygon
   motif: Point
+  leftChest: Point
+  leftCuff?: Point
+  shoulderAngle: number
+  shoulderSpan: number
   triangles: MeshTriangle[]
 }
+
+export type EmbroideryPosition = 'left_chest' | 'sleeve'
 
 export type GarmentAppearance = {
   color: string
   craft: 'none' | 'leaf'
+  textureUrl?: string
+  overlayUrl?: string
+  overlayImage?: CanvasImageSource
+  embroideryText?: string
+  embroideryPosition?: EmbroideryPosition
+  embroideryColor?: string
+}
+
+export type TryOnSelection = {
+  sku: { swatch_hex?: string; texture_url?: string }
+  craft: { craft_id: string; overlay_url?: string } | null
+}
+
+/** Converts the active design selection into the same appearance used by camera and poster. */
+export function appearanceFromSelection(selection: TryOnSelection): GarmentAppearance {
+  const craftId = selection.craft?.craft_id.toLowerCase() ?? ''
+  return {
+    color: selection.sku.swatch_hex ?? '#a8a18d',
+    craft: craftId.includes('leaf') ? 'leaf' : 'none',
+    textureUrl: selection.sku.texture_url,
+    overlayUrl: selection.craft?.overlay_url,
+  }
 }
 
 const MIN_VISIBILITY = 0.35
@@ -259,10 +287,17 @@ export function buildGarmentGeometry(frame: PoseFrame): GarmentGeometry | undefi
     sleeves,
     body,
     triangles: [...sleeveTriangles, ...triangles],
-    motif: {
-      x: hipCenter.x,
-      y: (midpoint(leftShoulder, rightShoulder).y + hipCenter.y) / 2,
+    motif: interpolate(leftShoulder, midpoint(leftShoulder, rightShoulder), 0.64),
+    leftChest: {
+      ...interpolate(leftShoulder, rightShoulder, 0.3),
+      y: interpolate(leftShoulder, leftHip, 0.34).y,
     },
+    leftCuff: leftWrist,
+    shoulderAngle: Math.atan2(
+      rightShoulder.y - leftShoulder.y,
+      rightShoulder.x - leftShoulder.x,
+    ),
+    shoulderSpan,
   }
 }
 
@@ -297,7 +332,7 @@ export function drawGarment(
   context: CanvasRenderingContext2D,
   frame: PoseFrame,
   appearance: GarmentAppearance,
-  texture: HTMLCanvasElement,
+  texture: HTMLCanvasElement | HTMLImageElement,
 ): boolean {
   const geometry = buildGarmentGeometry(frame)
   if (!geometry) {
@@ -311,8 +346,10 @@ export function drawGarment(
     context.translate(frame.width, 0)
     context.scale(-1, 1)
   }
-  const textureWidth = texture.width
-  const textureHeight = texture.height
+  const overlayTexture =
+    (appearance.textureUrl && loadLocalImage(appearance.textureUrl)) || texture
+  const textureWidth = imageWidth(overlayTexture)
+  const textureHeight = imageHeight(overlayTexture)
   for (const triangle of geometry.triangles) {
     const source = triangle.source.map((point) => ({
       x: point.x * textureWidth,
@@ -335,8 +372,190 @@ export function drawGarment(
     context.restore()
   }
   if (appearance.craft === 'leaf') drawLeafMotif(context, geometry.motif, frame.width * 0.035)
+  const craftImage =
+    appearance.overlayImage ?? (appearance.overlayUrl && loadLocalImage(appearance.overlayUrl))
+  if (craftImage) {
+    drawCraftImage(
+      context,
+      craftImage,
+      geometry.leftChest,
+      geometry.shoulderAngle,
+      geometry.shoulderSpan,
+    )
+  }
+  if (appearance.embroideryText) {
+    const anchor =
+      appearance.embroideryPosition === 'sleeve' && geometry.leftCuff
+        ? geometry.leftCuff
+        : geometry.leftChest
+    drawEmbroideryText(
+      context,
+      appearance.embroideryText,
+      anchor,
+      geometry.shoulderAngle,
+      geometry.shoulderSpan,
+      appearance.embroideryColor,
+    )
+  }
+  eraseForegroundArms(context, frame, geometry.body)
+  drawFabricShading(context, geometry.body, geometry.shoulderSpan)
+  cutNeckline(context, geometry.leftChest, geometry.shoulderSpan, geometry.shoulderAngle)
   context.restore()
   return true
+}
+
+const localImageCache = new Map<string, HTMLImageElement>()
+
+function loadLocalImage(url: string): HTMLImageElement | undefined {
+  if (!url.startsWith('/') || url.startsWith('//')) return undefined
+  let image = localImageCache.get(url)
+  if (!image) {
+    image = new Image()
+    image.src = url
+    localImageCache.set(url, image)
+  }
+  return image.complete && image.naturalWidth > 0 ? image : undefined
+}
+
+function imageWidth(image: HTMLCanvasElement | HTMLImageElement): number {
+  return 'naturalWidth' in image ? image.naturalWidth : image.width
+}
+
+function imageHeight(image: HTMLCanvasElement | HTMLImageElement): number {
+  return 'naturalHeight' in image ? image.naturalHeight : image.height
+}
+
+function drawCraftImage(
+  context: CanvasRenderingContext2D,
+  image: CanvasImageSource,
+  anchor: Point,
+  angle: number,
+  shoulderSpan: number,
+): void {
+  const size = shoulderSpan * 0.2
+  context.save()
+  context.translate(anchor.x, anchor.y)
+  context.rotate(angle)
+  context.drawImage(image, -size / 2, -size / 2, size, size)
+  context.restore()
+}
+
+function drawEmbroideryText(
+  context: CanvasRenderingContext2D,
+  text: string,
+  anchor: Point,
+  angle: number,
+  shoulderSpan: number,
+  color = '#e8d5a6',
+): void {
+  const safeText = [...text].slice(0, 8).join('')
+  if (!safeText) return
+  context.save()
+  context.translate(anchor.x, anchor.y)
+  context.rotate(angle)
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.font = `600 ${Math.max(10, shoulderSpan * 0.075)}px serif`
+  context.lineWidth = Math.max(1, shoulderSpan * 0.008)
+  context.strokeStyle = 'rgba(45, 35, 25, 0.48)'
+  context.fillStyle = color
+  context.strokeText(safeText, 0, 0)
+  context.fillText(safeText, 0, 0)
+  context.restore()
+}
+
+function cutNeckline(
+  context: CanvasRenderingContext2D,
+  chest: Point,
+  shoulderSpan: number,
+  angle: number,
+): void {
+  const center = { x: chest.x + shoulderSpan * 0.22, y: chest.y - shoulderSpan * 0.2 }
+  context.save()
+  context.translate(center.x, center.y)
+  context.rotate(angle)
+  context.globalCompositeOperation = 'destination-out'
+  context.beginPath()
+  context.ellipse(0, 0, shoulderSpan * 0.115, shoulderSpan * 0.082, 0, 0, Math.PI * 2)
+  context.fill()
+  context.restore()
+  context.globalCompositeOperation = 'source-over'
+}
+
+function drawFabricShading(
+  context: CanvasRenderingContext2D,
+  body: Polygon,
+  shoulderSpan: number,
+): void {
+  context.save()
+  tracePolygon(context, body)
+  context.clip()
+  const gradient = context.createLinearGradient(0, 0, shoulderSpan, 0)
+  gradient.addColorStop(0, 'rgba(24, 31, 26, 0.12)')
+  gradient.addColorStop(0.28, 'rgba(255, 255, 255, 0.06)')
+  gradient.addColorStop(0.52, 'rgba(35, 39, 33, 0.09)')
+  gradient.addColorStop(0.78, 'rgba(255, 255, 255, 0.05)')
+  gradient.addColorStop(1, 'rgba(24, 31, 26, 0.1)')
+  context.fillStyle = gradient
+  context.fillRect(
+    body[0].x,
+    body[0].y,
+    shoulderSpan,
+    Math.max(shoulderSpan, body[2].y - body[0].y),
+  )
+  context.strokeStyle = 'rgba(255, 255, 255, 0.09)'
+  context.lineWidth = Math.max(1, shoulderSpan * 0.012)
+  for (const offsetX of [-0.2, 0.18]) {
+    context.beginPath()
+    context.moveTo(body[0].x + shoulderSpan * (0.5 + offsetX), body[0].y + shoulderSpan * 0.2)
+    context.bezierCurveTo(
+      body[0].x + shoulderSpan * (0.42 + offsetX),
+      body[0].y + shoulderSpan * 0.65,
+      body[2].x + shoulderSpan * (0.45 + offsetX),
+      body[2].y - shoulderSpan * 0.3,
+      body[2].x + shoulderSpan * (0.5 + offsetX),
+      body[2].y,
+    )
+    context.stroke()
+  }
+  context.restore()
+}
+
+function eraseForegroundArms(
+  context: CanvasRenderingContext2D,
+  frame: PoseFrame,
+  body: Polygon,
+): void {
+  const arms = [
+    [landmark(frame, LEFT_ELBOW), landmark(frame, LEFT_WRIST)],
+    [landmark(frame, RIGHT_ELBOW), landmark(frame, RIGHT_WRIST)],
+  ]
+  context.save()
+  context.globalCompositeOperation = 'destination-out'
+  context.lineCap = 'round'
+  context.lineWidth = Math.max(12, frame.width * 0.055)
+  for (const [start, end] of arms) {
+    if (!start || !end) continue
+    if (!pointInPolygon(start, body) && !pointInPolygon(end, body)) continue
+    context.beginPath()
+    context.moveTo(start.x, start.y)
+    context.lineTo(end.x, end.y)
+    context.stroke()
+  }
+  context.restore()
+}
+
+function pointInPolygon(point: Point, polygon: Polygon): boolean {
+  let inside = false
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+    const a = polygon[i]
+    const b = polygon[j]
+    const crosses = a.y > point.y !== b.y > point.y
+    if (crosses && point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x) {
+      inside = !inside
+    }
+  }
+  return inside
 }
 
 export type AffineTransform = {
@@ -380,15 +599,20 @@ export function createKnitTexture(color: string): HTMLCanvasElement {
   canvas.height = 384
   const context = canvas.getContext('2d')
   if (!context) throw new Error('无法创建本地测试织物纹理。')
-  context.fillStyle = color
+  const base = context.createLinearGradient(0, 0, canvas.width, canvas.height)
+  base.addColorStop(0, color)
+  base.addColorStop(0.5, color)
+  base.addColorStop(1, color)
+  context.fillStyle = base
   context.fillRect(0, 0, canvas.width, canvas.height)
-  context.strokeStyle = 'rgba(255, 249, 228, 0.28)'
-  context.lineWidth = 2
-  for (let row = 8; row < canvas.height; row += 12) {
-    for (let column = 6; column < canvas.width; column += 10) {
-      const offsetX = row % 24 === 8 ? 0 : 5
+  for (let row = 4; row < canvas.height; row += 9) {
+    for (let column = 4; column < canvas.width; column += 8) {
+      const offsetX = row % 18 === 4 ? 0 : 4
+      const tone = ((row * 17 + column * 31) % 9) / 100
+      context.strokeStyle = tone > 0.04 ? 'rgba(28, 34, 29, 0.13)' : 'rgba(255, 249, 228, 0.24)'
+      context.lineWidth = 1.25
       context.beginPath()
-      context.ellipse(column + offsetX, row, 3, 4, 0, 0, Math.PI * 2)
+      context.ellipse(column + offsetX, row, 2.4, 3.5, -0.12, 0, Math.PI * 2)
       context.stroke()
     }
   }
