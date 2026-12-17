@@ -70,12 +70,8 @@ function DesignImage({ preview }: { preview: Preview }) {
 
 // 切换入口时不沿用上一次进入页面的异步请求或目录刷新状态。
 export function DesignPanel(props: Props) {
-  return (
-    <DesignExperience
-      key={JSON.stringify([props.initialSkuId, props.savedDesignId])}
-      {...props}
-    />
-  )
+  // 保存方案后父组件会更新 savedDesignId；重建这里会中断紧随其后的报价请求。
+  return <DesignExperience {...props} />
 }
 
 function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Props) {
@@ -91,7 +87,9 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
   const [refreshKey, setRefreshKey] = useState(0)
   const loadSlot = useRef(createRequestSlot()).current
   const writeSlot = useRef(createRequestSlot()).current
+  const savedDesignIdRef = useRef(savedDesignId)
   const lastChoice = useRef<{ sku?: string; craft?: string | null }>({})
+  savedDesignIdRef.current = savedDesignId
 
   function select(next: Preview | null) {
     writeSlot.cancel()
@@ -131,8 +129,9 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
           refreshKey > 0 ? lastChoice.current.craft : null,
         )
         setPreview(fallback)
-        if (!savedDesignId || refreshKey > 0) return
-        const existing = await reopenDesign(savedDesignId, request.signal)
+        const designIdToLoad = savedDesignIdRef.current
+        if (!designIdToLoad || refreshKey > 0) return
+        const existing = await reopenDesign(designIdToLoad, request.signal)
         if (!request.active()) return
         const selected = choose(catalog, existing.sku_id, existing.craft_id)
         if (!selected || !usableSavedDesign(existing, selected)) {
@@ -153,7 +152,7 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
       loadSlot.cancel()
       writeSlot.cancel()
     }
-  }, [initialSkuId, savedDesignId, refreshKey, loadSlot, writeSlot])
+  }, [initialSkuId, refreshKey, loadSlot, writeSlot])
 
   useEffect(() => {
     if (!quote || expired) return
