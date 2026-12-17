@@ -1,3 +1,4 @@
+import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
@@ -8,7 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-import design.routes
+from catalog.service import SAMPLE_DIR, load_items
 from core.config import get_settings
 from core.models import QuoteRecord
 from main import create_app
@@ -30,14 +31,29 @@ def app_db(tmp_path, monkeypatch):
         get_settings.cache_clear()
 
 
+@pytest.fixture
+def catalog(tmp_path, monkeypatch):
+    # 用隔离的合成数据走正式目录读取路径，避免模拟选款或报价逻辑。
+    product = load_items(SAMPLE_DIR / "products.json")[0]
+    product.update(is_test_data=False, rights_ref="synthetic-product-evidence")
+    monkeypatch.setenv("YUNGLOW_CATALOG_DIR", str(tmp_path))
+    (tmp_path / "scenes.json").write_text('{"items":[]}', encoding="utf-8")
+
+    def save():
+        (tmp_path / "products.json").write_text(json.dumps({"items": [product]}), encoding="utf-8")
+
+    save()
+    return product, save
+
+
 def login(client):
     response = client.post("/api/v1/sessions", headers=ORIGIN)
     assert response.status_code == 201
     return response.cookies["yunglow_session"]
 
 
-def quote(client):
-    design = client.post("/api/v1/designs", headers=ORIGIN, json=SELECTION)
+def quote(client, selection=SELECTION):
+    design = client.post("/api/v1/designs", headers=ORIGIN, json=selection)
     assert design.status_code == 201
     response = client.post(
         "/api/v1/quotes", headers=ORIGIN, json={"design_id": design.json()["design_id"]}
@@ -50,6 +66,37 @@ def order(client, quote_id, key="k"):
     return client.post(
         "/api/v1/orders", json={"quote_id": quote_id}, headers={**ORIGIN, "Idempotency-Key": key}
     )
+
+
+def test_configured_sku_drives_design_quote_and_order(app_db, catalog):
+    app, _ = app_db
+    product, save = catalog
+    product.update(product_id="synthetic-pullover", version=7)
+    for index, sku in enumerate(product["skus"]):
+        sku["product_id"] = product["product_id"]
+        sku["sku_id"] = f"synthetic-sku-{index}"
+    selected = product["skus"][1]
+    selected["base_fen"] = 12300
+    craft = product["crafts"][0]
+    craft["extra_fen"] = 600
+    save()
+
+    with TestClient(app) as client:
+        login(client)
+        visible = client.get("/api/v1/products").json()["items"][0]
+        assert visible["product_id"] == product["product_id"]
+        selection = {"sku_id": visible["skus"][1]["sku_id"], "craft_id": craft["craft_id"]}
+        quoted = quote(client, selection)
+        assert quoted["product_version"] == 7
+        assert (quoted["base_fen"], quoted["extra_fen"], quoted["total_fen"]) == (12300, 600, 12900)
+        created = order(client, quoted["quote_id"])
+        assert created.status_code == 201
+        snapshot = created.json()["snapshot"]
+        assert snapshot["product_id"] == product["product_id"]
+        assert snapshot["sku_id"] == selected["sku_id"]
+        assert snapshot["craft_id"] == craft["craft_id"]
+        assert snapshot["product_version"] == 7
+        assert snapshot["total_fen"] == 12900
 
 
 def test_create_replay_alias_conflict_and_pagination(app_db):
@@ -104,8 +151,11 @@ def test_owner_boundary_and_request_validation(app_db):
         assert response.status_code == 422
 
 
-@pytest.mark.parametrize("change", ["expired", "version", "price", "stock", "tampered_quote"])
-def test_invalid_quote_rejected_without_partial_writes(app_db, monkeypatch, change):
+@pytest.mark.parametrize(
+    "change",
+    ["expired", "version", "price", "stock", "withdrawn", "disabled_craft", "tampered_quote"],
+)
+def test_invalid_quote_rejected_without_partial_writes(app_db, catalog, change):
     app, _ = app_db
     with TestClient(app) as client:
         login(client)
@@ -118,14 +168,18 @@ def test_invalid_quote_rejected_without_partial_writes(app_db, monkeypatch, chan
                 else:
                     record.total_fen += 1
         else:
-            product = design.routes.find_product("test-cashmere-crewneck")
+            product, save = catalog
             if change == "version":
                 product["version"] += 1
             elif change == "price":
                 product["skus"][0]["base_fen"] += 100
+            elif change == "withdrawn":
+                product["authorized"] = False
+            elif change == "disabled_craft":
+                product["crafts"][0]["enabled"] = False
             else:
                 product["skus"][0]["stock"] = 0
-            monkeypatch.setattr(design.routes, "find_product", lambda _: product)
+            save()
 
         response = order(client, quote_id)
         assert response.status_code == 409
@@ -135,7 +189,7 @@ def test_invalid_quote_rejected_without_partial_writes(app_db, monkeypatch, chan
             assert db.scalar(select(func.count()).select_from(OrderKey)) == 0
 
 
-def test_restart_and_price_change_keep_history(app_db, monkeypatch):
+def test_restart_and_price_change_keep_history(app_db, catalog):
     app, url = app_db
     with TestClient(app) as client:
         token = login(client)
@@ -143,10 +197,10 @@ def test_restart_and_price_change_keep_history(app_db, monkeypatch):
         created = order(client, quote_id)
         assert created.status_code == 201
         previous = created.json()
-    product = design.routes.find_product("test-cashmere-crewneck")
+    product, save = catalog
     product["version"] += 1
     product["skus"][0]["base_fen"] += 1200
-    monkeypatch.setattr(design.routes, "find_product", lambda _: product)
+    save()
     app.state.session_factory.kw["bind"].dispose()
     with TestClient(create_app(url)) as restarted:
         restarted.cookies.set("yunglow_session", token)
