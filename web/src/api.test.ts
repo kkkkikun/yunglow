@@ -5,12 +5,12 @@ describe('本地体验数据', () => {
   it('只在显式开发开关打开时读取隔离样例', async () => {
     vi.stubEnv('VITE_USE_MOCK', 'true')
     const result = await loadExperience()
-    expect(result.products).toHaveLength(7)
+    expect(result.products).toHaveLength(83)
     expect(
       result.products.filter((product) => product.product_id.startsWith('demo-')),
-    ).toHaveLength(6)
+    ).toHaveLength(82)
     expect(result.scenes.length).toBeGreaterThan(0)
-    expect(productSkus(result.products)).toHaveLength(8)
+    expect(productSkus(result.products)).toHaveLength(84)
     vi.unstubAllEnvs()
   })
 })

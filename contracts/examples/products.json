@@ -1,5 +1,5 @@
 {
-  "source": "隔离演示数据。新增商品图片由项目使用者提供，仅用于演示展示；价格、库存、尺码和材质均为虚构或待核信息，不代表真实销售资料。",
+  "source": "隔离演示数据。原有商品图与用户授权的本机商品图库封面仅用于演示展示；新增款号为图片资产编号，价格、库存、规格、材质和颜色均为虚构或待核信息，不代表真实销售资料。",
   "items": [
     {
       "product_id": "test-cashmere-crewneck",
@@ -21,7 +21,9 @@
           "swatch_hex": "#305A83",
           "texture_url": "/test-assets/crewneck-blue-texture.png",
           "stock": 1,
-          "allowed_craft_ids": ["test-leaf-embroidery"]
+          "allowed_craft_ids": [
+            "test-leaf-embroidery"
+          ]
         },
         {
           "sku_id": "test-crewneck-camel-m",
@@ -34,7 +36,9 @@
           "swatch_hex": "#A87952",
           "texture_url": "/test-assets/crewneck-camel-texture.png",
           "stock": 1,
-          "allowed_craft_ids": ["test-leaf-embroidery"]
+          "allowed_craft_ids": [
+            "test-leaf-embroidery"
+          ]
         }
       ],
       "crafts": [
@@ -191,6 +195,1906 @@
           "image_kind": "real_photo",
           "size": "演示规格",
           "swatch_hex": "#34445C",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0001",
+      "name": "图库款 ED-0001（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0001-sku",
+          "product_id": "demo-gallery-ed-0001",
+          "color_name": "演示色",
+          "base_fen": 12900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0001.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0002",
+      "name": "图库款 ED-0002（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0002-sku",
+          "product_id": "demo-gallery-ed-0002",
+          "color_name": "演示色",
+          "base_fen": 14400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0002.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0003",
+      "name": "图库款 ED-0003（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0003-sku",
+          "product_id": "demo-gallery-ed-0003",
+          "color_name": "演示色",
+          "base_fen": 15900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0003.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0004",
+      "name": "图库款 ED-0004（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0004-sku",
+          "product_id": "demo-gallery-ed-0004",
+          "color_name": "演示色",
+          "base_fen": 17400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0004.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0005",
+      "name": "图库款 ED-0005（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0005-sku",
+          "product_id": "demo-gallery-ed-0005",
+          "color_name": "演示色",
+          "base_fen": 18900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0005.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0006",
+      "name": "图库款 ED-0006（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0006-sku",
+          "product_id": "demo-gallery-ed-0006",
+          "color_name": "演示色",
+          "base_fen": 20400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0006.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0007",
+      "name": "图库款 ED-0007（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0007-sku",
+          "product_id": "demo-gallery-ed-0007",
+          "color_name": "演示色",
+          "base_fen": 21900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0007.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0008",
+      "name": "图库款 ED-0008（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0008-sku",
+          "product_id": "demo-gallery-ed-0008",
+          "color_name": "演示色",
+          "base_fen": 23400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0008.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0009",
+      "name": "图库款 ED-0009（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0009-sku",
+          "product_id": "demo-gallery-ed-0009",
+          "color_name": "演示色",
+          "base_fen": 24900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0009.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0010",
+      "name": "图库款 ED-0010（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0010-sku",
+          "product_id": "demo-gallery-ed-0010",
+          "color_name": "演示色",
+          "base_fen": 26400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0010.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0011",
+      "name": "图库款 ED-0011（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0011-sku",
+          "product_id": "demo-gallery-ed-0011",
+          "color_name": "演示色",
+          "base_fen": 27900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0011.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0012",
+      "name": "图库款 ED-0012（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0012-sku",
+          "product_id": "demo-gallery-ed-0012",
+          "color_name": "演示色",
+          "base_fen": 29400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0012.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0013",
+      "name": "图库款 ED-0013（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0013-sku",
+          "product_id": "demo-gallery-ed-0013",
+          "color_name": "演示色",
+          "base_fen": 12900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0013.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0014",
+      "name": "图库款 ED-0014（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0014-sku",
+          "product_id": "demo-gallery-ed-0014",
+          "color_name": "演示色",
+          "base_fen": 14400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0014.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0015",
+      "name": "图库款 ED-0015（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0015-sku",
+          "product_id": "demo-gallery-ed-0015",
+          "color_name": "演示色",
+          "base_fen": 15900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0015.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0016",
+      "name": "图库款 ED-0016（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0016-sku",
+          "product_id": "demo-gallery-ed-0016",
+          "color_name": "演示色",
+          "base_fen": 17400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0016.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0017",
+      "name": "图库款 ED-0017（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0017-sku",
+          "product_id": "demo-gallery-ed-0017",
+          "color_name": "演示色",
+          "base_fen": 18900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0017.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0018",
+      "name": "图库款 ED-0018（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0018-sku",
+          "product_id": "demo-gallery-ed-0018",
+          "color_name": "演示色",
+          "base_fen": 20400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0018.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0019",
+      "name": "图库款 ED-0019（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0019-sku",
+          "product_id": "demo-gallery-ed-0019",
+          "color_name": "演示色",
+          "base_fen": 21900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0019.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0020",
+      "name": "图库款 ED-0020（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0020-sku",
+          "product_id": "demo-gallery-ed-0020",
+          "color_name": "演示色",
+          "base_fen": 23400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0020.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0021",
+      "name": "图库款 ED-0021（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0021-sku",
+          "product_id": "demo-gallery-ed-0021",
+          "color_name": "演示色",
+          "base_fen": 24900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0021.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0022",
+      "name": "图库款 ED-0022（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0022-sku",
+          "product_id": "demo-gallery-ed-0022",
+          "color_name": "演示色",
+          "base_fen": 26400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0022.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0023",
+      "name": "图库款 ED-0023（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0023-sku",
+          "product_id": "demo-gallery-ed-0023",
+          "color_name": "演示色",
+          "base_fen": 27900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0023.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0024",
+      "name": "图库款 ED-0024（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0024-sku",
+          "product_id": "demo-gallery-ed-0024",
+          "color_name": "演示色",
+          "base_fen": 29400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0024.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0025",
+      "name": "图库款 ED-0025（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0025-sku",
+          "product_id": "demo-gallery-ed-0025",
+          "color_name": "演示色",
+          "base_fen": 12900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0025.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0026",
+      "name": "图库款 ED-0026（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0026-sku",
+          "product_id": "demo-gallery-ed-0026",
+          "color_name": "演示色",
+          "base_fen": 14400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0026.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0027",
+      "name": "图库款 ED-0027（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0027-sku",
+          "product_id": "demo-gallery-ed-0027",
+          "color_name": "演示色",
+          "base_fen": 15900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0027.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0028",
+      "name": "图库款 ED-0028（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0028-sku",
+          "product_id": "demo-gallery-ed-0028",
+          "color_name": "演示色",
+          "base_fen": 17400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0028.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0029",
+      "name": "图库款 ED-0029（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0029-sku",
+          "product_id": "demo-gallery-ed-0029",
+          "color_name": "演示色",
+          "base_fen": 18900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0029.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0030",
+      "name": "图库款 ED-0030（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0030-sku",
+          "product_id": "demo-gallery-ed-0030",
+          "color_name": "演示色",
+          "base_fen": 20400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0030.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0031",
+      "name": "图库款 ED-0031（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0031-sku",
+          "product_id": "demo-gallery-ed-0031",
+          "color_name": "演示色",
+          "base_fen": 21900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0031.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0032",
+      "name": "图库款 ED-0032（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0032-sku",
+          "product_id": "demo-gallery-ed-0032",
+          "color_name": "演示色",
+          "base_fen": 23400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0032.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0033",
+      "name": "图库款 ED-0033（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0033-sku",
+          "product_id": "demo-gallery-ed-0033",
+          "color_name": "演示色",
+          "base_fen": 24900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0033.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0034",
+      "name": "图库款 ED-0034（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0034-sku",
+          "product_id": "demo-gallery-ed-0034",
+          "color_name": "演示色",
+          "base_fen": 26400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0034.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0035",
+      "name": "图库款 ED-0035（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0035-sku",
+          "product_id": "demo-gallery-ed-0035",
+          "color_name": "演示色",
+          "base_fen": 27900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0035.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0036",
+      "name": "图库款 ED-0036（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0036-sku",
+          "product_id": "demo-gallery-ed-0036",
+          "color_name": "演示色",
+          "base_fen": 29400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0036.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0037",
+      "name": "图库款 ED-0037（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0037-sku",
+          "product_id": "demo-gallery-ed-0037",
+          "color_name": "演示色",
+          "base_fen": 12900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0037.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0038",
+      "name": "图库款 ED-0038（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0038-sku",
+          "product_id": "demo-gallery-ed-0038",
+          "color_name": "演示色",
+          "base_fen": 14400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0038.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0039",
+      "name": "图库款 ED-0039（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0039-sku",
+          "product_id": "demo-gallery-ed-0039",
+          "color_name": "演示色",
+          "base_fen": 15900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0039.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0040",
+      "name": "图库款 ED-0040（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0040-sku",
+          "product_id": "demo-gallery-ed-0040",
+          "color_name": "演示色",
+          "base_fen": 17400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0040.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0041",
+      "name": "图库款 ED-0041（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0041-sku",
+          "product_id": "demo-gallery-ed-0041",
+          "color_name": "演示色",
+          "base_fen": 18900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0041.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0042",
+      "name": "图库款 ED-0042（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0042-sku",
+          "product_id": "demo-gallery-ed-0042",
+          "color_name": "演示色",
+          "base_fen": 20400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0042.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0043",
+      "name": "图库款 ED-0043（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0043-sku",
+          "product_id": "demo-gallery-ed-0043",
+          "color_name": "演示色",
+          "base_fen": 21900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0043.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0044",
+      "name": "图库款 ED-0044（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0044-sku",
+          "product_id": "demo-gallery-ed-0044",
+          "color_name": "演示色",
+          "base_fen": 23400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0044.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0045",
+      "name": "图库款 ED-0045（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0045-sku",
+          "product_id": "demo-gallery-ed-0045",
+          "color_name": "演示色",
+          "base_fen": 24900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0045.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0046",
+      "name": "图库款 ED-0046（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0046-sku",
+          "product_id": "demo-gallery-ed-0046",
+          "color_name": "演示色",
+          "base_fen": 26400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0046.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0047",
+      "name": "图库款 ED-0047（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0047-sku",
+          "product_id": "demo-gallery-ed-0047",
+          "color_name": "演示色",
+          "base_fen": 27900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0047.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0048",
+      "name": "图库款 ED-0048（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0048-sku",
+          "product_id": "demo-gallery-ed-0048",
+          "color_name": "演示色",
+          "base_fen": 29400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0048.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0049",
+      "name": "图库款 ED-0049（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0049-sku",
+          "product_id": "demo-gallery-ed-0049",
+          "color_name": "演示色",
+          "base_fen": 12900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0049.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0050",
+      "name": "图库款 ED-0050（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0050-sku",
+          "product_id": "demo-gallery-ed-0050",
+          "color_name": "演示色",
+          "base_fen": 14400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0050.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0051",
+      "name": "图库款 ED-0051（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0051-sku",
+          "product_id": "demo-gallery-ed-0051",
+          "color_name": "演示色",
+          "base_fen": 15900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0051.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0052",
+      "name": "图库款 ED-0052（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0052-sku",
+          "product_id": "demo-gallery-ed-0052",
+          "color_name": "演示色",
+          "base_fen": 17400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0052.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0053",
+      "name": "图库款 ED-0053（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0053-sku",
+          "product_id": "demo-gallery-ed-0053",
+          "color_name": "演示色",
+          "base_fen": 18900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0053.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0054",
+      "name": "图库款 ED-0054（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0054-sku",
+          "product_id": "demo-gallery-ed-0054",
+          "color_name": "演示色",
+          "base_fen": 20400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0054.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0055",
+      "name": "图库款 ED-0055（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0055-sku",
+          "product_id": "demo-gallery-ed-0055",
+          "color_name": "演示色",
+          "base_fen": 21900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0055.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0056",
+      "name": "图库款 ED-0056（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0056-sku",
+          "product_id": "demo-gallery-ed-0056",
+          "color_name": "演示色",
+          "base_fen": 23400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0056.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0057",
+      "name": "图库款 ED-0057（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0057-sku",
+          "product_id": "demo-gallery-ed-0057",
+          "color_name": "演示色",
+          "base_fen": 24900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0057.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0058",
+      "name": "图库款 ED-0058（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0058-sku",
+          "product_id": "demo-gallery-ed-0058",
+          "color_name": "演示色",
+          "base_fen": 26400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0058.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0059",
+      "name": "图库款 ED-0059（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0059-sku",
+          "product_id": "demo-gallery-ed-0059",
+          "color_name": "演示色",
+          "base_fen": 27900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0059.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0060",
+      "name": "图库款 ED-0060（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0060-sku",
+          "product_id": "demo-gallery-ed-0060",
+          "color_name": "演示色",
+          "base_fen": 29400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0060.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0061",
+      "name": "图库款 ED-0061（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0061-sku",
+          "product_id": "demo-gallery-ed-0061",
+          "color_name": "演示色",
+          "base_fen": 12900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0061.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0062",
+      "name": "图库款 ED-0062（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0062-sku",
+          "product_id": "demo-gallery-ed-0062",
+          "color_name": "演示色",
+          "base_fen": 14400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0062.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0063",
+      "name": "图库款 ED-0063（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0063-sku",
+          "product_id": "demo-gallery-ed-0063",
+          "color_name": "演示色",
+          "base_fen": 15900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0063.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0064",
+      "name": "图库款 ED-0064（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0064-sku",
+          "product_id": "demo-gallery-ed-0064",
+          "color_name": "演示色",
+          "base_fen": 17400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0064.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0065",
+      "name": "图库款 ED-0065（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0065-sku",
+          "product_id": "demo-gallery-ed-0065",
+          "color_name": "演示色",
+          "base_fen": 18900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0065.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0066",
+      "name": "图库款 ED-0066（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0066-sku",
+          "product_id": "demo-gallery-ed-0066",
+          "color_name": "演示色",
+          "base_fen": 20400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0066.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0067",
+      "name": "图库款 ED-0067（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0067-sku",
+          "product_id": "demo-gallery-ed-0067",
+          "color_name": "演示色",
+          "base_fen": 21900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0067.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0068",
+      "name": "图库款 ED-0068（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0068-sku",
+          "product_id": "demo-gallery-ed-0068",
+          "color_name": "演示色",
+          "base_fen": 23400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0068.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0069",
+      "name": "图库款 ED-0069（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0069-sku",
+          "product_id": "demo-gallery-ed-0069",
+          "color_name": "演示色",
+          "base_fen": 24900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0069.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0070",
+      "name": "图库款 ED-0070（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0070-sku",
+          "product_id": "demo-gallery-ed-0070",
+          "color_name": "演示色",
+          "base_fen": 26400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0070.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0071",
+      "name": "图库款 ED-0071（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0071-sku",
+          "product_id": "demo-gallery-ed-0071",
+          "color_name": "演示色",
+          "base_fen": 27900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0071.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#786A88",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0072",
+      "name": "图库款 ED-0072（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0072-sku",
+          "product_id": "demo-gallery-ed-0072",
+          "color_name": "演示色",
+          "base_fen": 29400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0072.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#59616A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0073",
+      "name": "图库款 ED-0073（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0073-sku",
+          "product_id": "demo-gallery-ed-0073",
+          "color_name": "演示色",
+          "base_fen": 12900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0073.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#36546F",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0074",
+      "name": "图库款 ED-0074（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0074-sku",
+          "product_id": "demo-gallery-ed-0074",
+          "color_name": "演示色",
+          "base_fen": 14400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0074.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#7C5960",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0075",
+      "name": "图库款 ED-0075（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0075-sku",
+          "product_id": "demo-gallery-ed-0075",
+          "color_name": "演示色",
+          "base_fen": 15900,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0075.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8A7858",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-gallery-ed-0076",
+      "name": "图库款 ED-0076（待核演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-gallery-ed-0076-sku",
+          "product_id": "demo-gallery-ed-0076",
+          "color_name": "演示色",
+          "base_fen": 17400,
+          "photo_url": "/test-assets/demo-products/catalog/ed-0076.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#526B5A",
           "texture_url": "/test-assets/crewneck-blue-texture.png",
           "stock": 1,
           "allowed_craft_ids": []
