@@ -23,6 +23,7 @@ export const palette = [
 ] as const
 
 export type Look = {
+  photoId?: number
   shape: Shape
   cut: (typeof cuts)[number]
   color: string
@@ -46,8 +47,20 @@ export function styleName(look: Look) {
   return look.name || styles[look.shape].name
 }
 
+const photoColors: Record<string, string> = {
+  '#182e29': '松绿',
+  '#a2bdce': '雾蓝',
+  '#39393b': '炭灰',
+  '#c3af91': '燕麦色',
+  '#573b32': '咖色拼条',
+  '#f3ecd8': '象牙白',
+}
 export function colorName(color: string) {
-  return palette.find((p) => p[1] === color.toLowerCase())?.[0] ?? color.toUpperCase()
+  return (
+    photoColors[color] ??
+    palette.find((p) => p[1] === color.toLowerCase())?.[0] ??
+    color.toUpperCase()
+  )
 }
 
 export function details(look: Look) {
@@ -66,6 +79,7 @@ export function signature(look: Look) {
     look.leaf,
     look.embroidery,
     look.name,
+    ...(look.photoId ? [look.photoId] : []),
   ])
 }
 

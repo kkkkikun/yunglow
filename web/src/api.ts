@@ -1,5 +1,5 @@
-import productExample from '../../contracts/examples/products.json'
-import feedExample from '../../contracts/examples/feed.json'
+import productExample from './examples/products.json'
+import feedExample from './examples/feed.json'
 import type { Scene, Sku } from './types'
 import { loadDesignCatalog } from './design/api'
 import { readFeed } from './discover/feed'

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import productsExample from '../../../contracts/examples/products.json'
+import productsExample from '../examples/products.json'
 import { loadDesignCatalog, quoteDesign, reopenDesign, saveAndQuote } from './api'
 import { choose, createRequestSlot, selectionFor, type Quote, type SavedDesign } from './design'
 

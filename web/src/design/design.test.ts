@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import productsExample from '../../../contracts/examples/products.json'
+import productsExample from '../examples/products.json'
 import {
   allowedCrafts,
   choose,

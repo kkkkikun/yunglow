@@ -1,0 +1,15 @@
+{
+  "GET /feed": {
+    "items": [
+      {
+        "scene_id": "test-blue",
+        "image_url": "/test-assets/look.webp",
+        "image_kind": "ai_inspiration",
+        "tags": ["\u6e56\u84dd"],
+        "reason": "",
+        "hotspots": [{ "x": 0.5, "y": 0.4, "sku_id": "test-crewneck-blue-m" }]
+      }
+    ],
+    "next_cursor": null
+  }
+}

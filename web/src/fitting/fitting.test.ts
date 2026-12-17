@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import products from '../../../contracts/examples/products.json'
+import products from '../examples/products.json'
 import { defaultFit, estimate, smooth, type Joint } from './fit'
 import {
   initialLook,

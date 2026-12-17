@@ -1,0 +1,306 @@
+.edition:has(.fittingRoom) {
+  padding: 0;
+}
+.liveView[hidden] {
+  display: none;
+}
+.fittingRoom {
+  display: grid;
+  grid-template-columns: min(56vw, calc(100dvh - var(--height))) 1fr;
+  min-height: calc(100dvh - var(--height));
+  background: #fbfaf6;
+  color: #112f26;
+}
+.portrait {
+  position: relative;
+  overflow: hidden;
+  background: #92745b;
+  color: white;
+}
+.portrait > img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+  animation: unveil 0.58s ease-out;
+}
+@keyframes unveil {
+  from {
+    opacity: 0.65;
+    transform: scale(1.045);
+  }
+}
+.goHome,
+.photoSwitch,
+.moves {
+  position: absolute;
+  display: flex;
+}
+.goHome,
+.moves button,
+.photoSwitch {
+  background: #291b1354;
+  backdrop-filter: blur(16px);
+  border: 1px solid #fff6;
+  border-radius: 40px;
+}
+.goHome,
+.moves button {
+  width: 42px;
+  min-height: 42px;
+}
+.goHome {
+  top: 4%;
+  left: 4%;
+}
+.photoSwitch {
+  bottom: 4%;
+  left: 4%;
+  padding: 3px;
+  font-size: 13px;
+}
+.photoSwitch button {
+  border-radius: 22px;
+  padding: 0 19px;
+  min-height: 34px;
+}
+.photoSwitch [aria-pressed='true'] {
+  background: #fffcf6;
+  color: #21261f;
+}
+.moves {
+  bottom: 4%;
+  right: 4%;
+  gap: 9px;
+}
+.studioPaper {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 30px 5vw;
+}
+.studioPaper > div {
+  width: 100%;
+  max-width: 530px;
+  min-width: 0;
+}
+.folio,
+.chosen,
+.extras {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.folio small {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+.studioPaper h1 {
+  font:
+    normal min(6.45vw, 11vh)/1.2 'Times New Roman',
+    serif;
+  letter-spacing: -0.063em;
+  white-space: nowrap;
+  margin: 1.6vh 0 4vh;
+}
+.studioPaper i {
+  font-style: italic;
+}
+.chosen {
+  border-top: 1px solid #18322835;
+  padding-top: 2.8vh;
+}
+.chosen strong {
+  display: block;
+  font-size: clamp(18px, 1.45vw, 26px);
+  font-weight: 500;
+  letter-spacing: 0.045em;
+}
+.chosen span {
+  display: block;
+  color: #796955;
+  font-size: 12px;
+  letter-spacing: 0.075em;
+  margin-top: 6px;
+}
+.chosen button {
+  width: 44px;
+}
+.photoRail {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(4px, 0.5vw, 10px);
+  margin: 2.4vh 0 5vh;
+}
+.photoRail button {
+  aspect-ratio: 4/5;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.photoRail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photoRail [aria-pressed='true'] {
+  outline: 1.5px solid;
+  outline-offset: 3px;
+}
+.startHere {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 12px;
+}
+.startHere button {
+  border: 1px solid #123d30;
+  min-height: 52px;
+  border-radius: 3px;
+  font-size: 15px;
+  letter-spacing: 0.07em;
+}
+.startHere button:first-child,
+.startHere button:hover {
+  background: #073f2d;
+  color: white;
+}
+.studioPaper svg {
+  width: 19px;
+}
+.studioPaper p {
+  font-size: 12px;
+  color: #726f67;
+  margin: 14px 0 3.8vh;
+}
+.extras {
+  border-top: 1px solid #18322835;
+  padding-top: 1vh;
+  font-size: 13px;
+}
+.extras button:hover {
+  text-decoration: underline;
+}
+.liveView .photoRail {
+  margin: 7px 0;
+  gap: 6px;
+}
+.liveChoice {
+  font-size: 14px;
+}
+.liveBack img.fabric {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: contain;
+}
+img.fabric {
+  object-fit: cover;
+  filter: none;
+}
+.edit-preview img.fabric {
+  max-height: 40vh;
+  object-fit: contain;
+}
+@media (min-width: 761px) and (max-aspect-ratio: 6/5) {
+  .fittingRoom {
+    grid-template-columns: 1fr 1fr;
+  }
+  .portrait {
+    align-self: center;
+    aspect-ratio: 1;
+  }
+}
+@media (max-width: 760px) {
+  .fittingRoom {
+    display: block;
+    min-height: 100dvh;
+  }
+  .portrait {
+    height: clamp(92vw, calc(100dvh - 343px), 118vw);
+  }
+  .studioPaper {
+    padding: 21px 6vw max(8px, env(safe-area-inset-bottom));
+  }
+  .studioPaper h1 {
+    font-size: clamp(38px, 11vw, 52px);
+    margin: 0 0 12px;
+  }
+  .folio {
+    float: right;
+    margin-top: 21px;
+  }
+  .folio small:first-child {
+    display: none;
+  }
+  .folio small {
+    font-size: 9px;
+  }
+  .chosen {
+    padding-top: 12px;
+  }
+  .chosen strong {
+    font-size: 17px;
+  }
+  .chosen span {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+  .photoRail {
+    margin: 14px 0 20px;
+    gap: 7px;
+  }
+  .startHere button {
+    min-height: 46px;
+    font-size: 14px;
+  }
+  .studioPaper p {
+    margin: 10px 0 12px;
+    font-size: 11px;
+  }
+  .extras {
+    padding-top: 0;
+  }
+  .moves button,
+  .goHome {
+    min-height: 36px;
+    width: 36px;
+  }
+  .portrait svg {
+    width: 18px;
+  }
+  .photoSwitch button {
+    min-height: 28px;
+    font-size: 12px;
+    padding: 0 14px;
+  }
+  .liveView .liveStatus {
+    bottom: 32%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait > img {
+    animation: none;
+  }
+}
+.liveChoice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.liveChoice button {
+  font-size: 12px;
+  min-height: 32px;
+}
+@media (min-width: 761px) {
+  .studioPaper h1 {
+    font-size: min(6.45vw, 11vh, 102px);
+  }
+}
+@media (max-height: 760px) and (max-width: 760px) {
+  .portrait {
+    height: max(90vw, calc(100dvh - 365px));
+  }
+  .studioPaper {
+    padding-top: 14px;
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>暖绒手机端预览</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 24px;
+        background: #ece9e3;
+        color: #292b26;
+        font: 14px/1.5 system-ui, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin: 0 auto 18px;
+      }
+      h1 { margin: 0; font-size: 16px; font-weight: 600; }
+      button {
+        border: 1px solid #c9c4ba;
+        border-radius: 999px;
+        padding: 8px 14px;
+        background: #fffdf8;
+        color: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] { background: #164b37; border-color: #164b37; color: white; }
+      main {
+        width: min(390px, calc(100vw - 32px));
+        height: min(844px, calc(100vh - 106px));
+        min-height: 500px;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 8px solid #282923;
+        border-radius: 28px;
+        background: white;
+        box-shadow: 0 16px 44px #28292330;
+      }
+      iframe { display: block; width: 100%; height: 100%; border: 0; background: white; }
+      @media (max-width: 500px) {
+        body { padding: 10px 8px; }
+        header { gap: 6px; margin-bottom: 8px; }
+        h1 { display: none; }
+        button { padding: 7px 11px; }
+        main { width: min(390px, calc(100vw - 16px)); height: calc(100vh - 58px); border-width: 5px; border-radius: 22px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>暖绒手机端预览</h1>
+      <button type="button" data-page="home" aria-pressed="true">手机首页</button>
+      <button type="button" data-page="try-on" aria-pressed="false">手机试穿</button>
+    </header>
+    <main><iframe title="暖绒手机端界面" src="/"></iframe></main>
+    <script>
+      const frame = document.querySelector('iframe')
+      const buttons = [...document.querySelectorAll('button[data-page]')]
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const hash = button.dataset.page === 'home' ? '' : '#try-on'
+          frame.contentWindow.location.replace('/' + hash)
+          for (const item of buttons) item.setAttribute('aria-pressed', String(item === button))
+        })
+      }
+    </script>
+  </body>
+</html>

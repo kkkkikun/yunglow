@@ -12,7 +12,7 @@ import {
 } from './looks'
 import { acceptedImages, localImage, pickColor } from './media'
 import Dialog from './Dialog'
-import GarmentPhoto from './GarmentPhoto'
+import { Knit } from '../Pieces'
 
 type EditProps = { value: Look; change: (next: Look) => void }
 
@@ -96,13 +96,9 @@ export default function Editor({
       <div className="edit-grid">
         <div className="edit-images">
           <div className="edit-preview">
-            <GarmentPhoto
-              shape={draft.shape}
-              color={draft.color}
-              className="edit-garment-photo"
-            />
+            <Knit look={draft} />
             <span>
-              {colorName(draft.color)} · {draft.knit} · 商品实拍待接入
+              {colorName(draft.color)} · {draft.knit} · 参考图
             </span>
           </div>
           <div className="reference">
@@ -184,9 +180,7 @@ export default function Editor({
             )
           }}
         >
-          <p className="muted">
-            参考图目前用于取色和人工确认款式，自动识别接口待接入。图片仅在本机处理。
-          </p>
+          <p className="muted">导入参考图后点选取色，图片仅在本机处理。</p>
           {error && <p role="alert">{error}</p>}
           <div className="pair">
             <label>
@@ -234,6 +228,10 @@ export default function Editor({
                   aria-pressed={k === draft.knit}
                   onClick={() => patch({ knit: k })}
                 >
+                  <i
+                    className={'weave w' + knits.indexOf(k)}
+                    style={{ backgroundColor: draft.color }}
+                  />
                   {k}
                 </button>
               ))}

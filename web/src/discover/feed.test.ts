@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import feedExample from '../../../contracts/examples/feed.json'
-import products from '../../../contracts/examples/products.json'
+import feedExample from '../examples/feed.json'
+import products from '../examples/products.json'
 import { loadExperience, productSkus } from '../api'
 import type { Scene } from '../types'
 import { newReaction, readFeed, sceneHotspots, sendReaction, testScene } from './feed'

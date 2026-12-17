@@ -42,7 +42,7 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 | GET /merchant/orders · GET /merchant/orders/{order_no} | 列表可按 order_no 精确过滤 | 本店 Order 列表或详情，读取同一历史快照 |
 | GET /merchant/stats | | {published_count,demo_order_count}，本店累计整数，不计真实销量 |
 
-当前开发分支支持 `/designs`、`/quotes` 与用户侧 `/orders`，均按当前目录中的 SKU 校验商品、库存及可选工艺，价格由服务端计算。订单不代表企业定价、真实库存预留、支付或履约。请求与响应可对照 [order-request.json](../contracts/examples/order-request.json) 和 [order.json](../contracts/examples/order.json)。
+当前开发分支支持 `/designs`、`/quotes`、用户侧 `/orders`、`/me/profile` 与 `/me/favorites`。设计和报价按当前目录中的 SKU 校验商品、库存及可选工艺，价格由服务端计算。偏好和收藏都按匿名用户会话隔离，删除偏好会重置推荐行为，同时保留收藏与订单。订单不代表企业定价、真实库存预留、支付或履约。请求与响应可对照 [order-request.json](../contracts/examples/order-request.json) 和 [order.json](../contracts/examples/order-request.json)。
 
 演示订单接受 1–128 字符的非空白 `Idempotency-Key`；换键重放也登记这个键，之后不可配另一张报价。已写入订单不受报价过期或目录改价影响。新建时库存不足为 `SOLD_OUT`，报价过期、授权或工艺变化、商品版本或金额不符为 `REQUOTE`。订单列表按创建顺序倒序，`next_cursor` 为最后一项的订单号，非本人或未知游标报 `BAD_CURSOR`（400）；详情越权仍为 404。
 

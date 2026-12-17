@@ -5,10 +5,11 @@ import { createRequestSlot, selectionFor, type Product, type Quote } from '../de
 import { submitDemoOrder, type DemoOrder } from './integrations'
 import { colorName, details, styleName, matchSku, styles, type Look } from './looks'
 import Dialog from './Dialog'
-import GarmentPhoto from './GarmentPhoto'
+import { Knit } from '../Pieces'
 
 export default function Checkout({
   look,
+  size,
   products,
   close,
   mock,
@@ -16,13 +17,14 @@ export default function Checkout({
   retry,
 }: {
   look: Look
+  size?: string
   products: Product[]
   close: () => void
   mock: boolean
   apiError: string
   retry: () => void
 }) {
-  const preview = matchSku(look, products)
+  const preview = size && size !== 'M' ? null : matchSku(look, products)
   const [quote, setQuote] = useState<Quote | null>(null)
   const [order, setOrder] = useState<DemoOrder | null>(null)
   const [busy, setBusy] = useState(false)
@@ -87,8 +89,9 @@ export default function Checkout({
   }
   const copy = [
     styleName(look),
-    styles[look.shape].short,
+    [2781, 2769, 2796].includes(look.photoId ?? 0) ? '翻领' : styles[look.shape].short,
     look.cut,
+    size,
     colorName(look.color),
     look.color,
     details(look),
@@ -96,20 +99,22 @@ export default function Checkout({
   const plan =
     'data:text/plain;charset=utf-8,' +
     encodeURIComponent(
-      'YUNGLOW 暖绒 · 定制意向清单\n' +
+      'ERDOS CASHMERE · 定制意向清单\n' +
         copy +
-        '\n界面演示，仅供确认需求。商品实拍与试穿效果待接入。本清单不代表订单或成交。',
+        '\n界面演示，仅供确认需求。实拍图仅供参考。本清单不代表订单或成交。',
     )
   return (
     <Dialog title={order ? '演示订单已创建' : '确认购买方案'} close={close}>
       <div className="product-row">
         <div className="thumb">
-          <GarmentPhoto shape={look.shape} color={look.color} />
+          <Knit look={look} />
         </div>
         <div>
           <h3>{styleName(look)}</h3>
           <p>
-            {look.cut} · {styles[look.shape].short} · {colorName(look.color)}
+            {look.cut} ·{' '}
+            {[2781, 2769, 2796].includes(look.photoId ?? 0) ? '翻领' : styles[look.shape].short}{' '}
+            · {colorName(look.color)}
           </p>
           <p>{details(look)}</p>
         </div>
@@ -160,7 +165,7 @@ export default function Checkout({
             <a
               className={mock || !preview || (quote && !enabled) ? 'primary' : 'outline'}
               href={plan}
-              download="YUNGLOW-定制清单.txt"
+              download="ERDOS-定制清单.txt"
             >
               <ClipboardList /> 下载清单
             </a>

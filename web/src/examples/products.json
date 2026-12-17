@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "product_id": "test-cashmere-crewneck",
+      "name": "\u7ecf\u5178\u5706\u9886\u7f8a\u7ed2\u886b",
+      "version": 1,
+      "authorized": true,
+      "crafts": [
+        { "craft_id": "test-leaf-embroidery", "name": "\u53f6\u7eb9", "enabled": true }
+      ],
+      "skus": [
+        {
+          "sku_id": "test-crewneck-blue-m",
+          "product_id": "test-cashmere-crewneck",
+          "color_name": "\u6e56\u84dd",
+          "swatch_hex": "#305a83",
+          "size": "M",
+          "base_fen": 100000,
+          "stock": 3,
+          "photo_url": "/test-assets/blue.webp",
+          "image_kind": "real_photo",
+          "allowed_craft_ids": ["test-leaf-embroidery"]
+        },
+        {
+          "sku_id": "test-crewneck-camel-m",
+          "product_id": "test-cashmere-crewneck",
+          "color_name": "\u7ecf\u5178\u9a7c",
+          "swatch_hex": "#a87952",
+          "size": "M",
+          "base_fen": 100000,
+          "stock": 3,
+          "photo_url": "/test-assets/camel.webp",
+          "image_kind": "real_photo",
+          "allowed_craft_ids": ["test-leaf-embroidery"]
+        }
+      ]
+    }
+  ],
+  "next_cursor": null
+}

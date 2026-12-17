@@ -1,5 +1,6 @@
+import * as k from './knit'
 import { useEffect, useRef, useState } from 'react'
-import { estimate, smooth, type Fit } from './fit'
+import { drawFit, neutral, estimate, smooth, type Fit } from './fit'
 import type { localTracker } from './pose'
 
 export type Source = 'sample' | 'camera' | HTMLCanvasElement
@@ -25,7 +26,29 @@ async function getTracker(mode: 'VIDEO' | 'IMAGE', signal: AbortSignal) {
   }
 }
 
-export function usePreview(source: Source, attempt: number) {
+export function usePreview(
+  source: Source,
+  attempt: number,
+  look?: import('./looks').Look,
+  rear = false,
+) {
+  const overlay = useRef<{ layers: import('./knit').Layers; width: number } | null>(null)
+  const refresh = useRef<() => void>(() => {})
+  useEffect(() => {
+    let alive = true
+    overlay.current = null
+    if (look)
+      void (async () => {
+        const layers = await k.makeLayers(look, 800)
+        if (alive) {
+          overlay.current = { layers, width: k.fitWidth(look) }
+          refresh.current()
+        }
+      })().catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [look])
   const ref = useRef<HTMLCanvasElement>(null)
   const [status, setStatus] = useState<View>('idle')
   const [fps, setFps] = useState(0)
@@ -86,14 +109,17 @@ export function usePreview(source: Source, attempt: number) {
       if (source === 'camera') {
         if (!video || video.readyState < 2) return
         ctx.save()
-        ctx.translate(canvas.width, 0)
-        ctx.scale(-1, 1)
+        if (!rear) ctx.translate(canvas.width, 0)
+        if (!rear) ctx.scale(-1, 1)
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
         ctx.restore()
       } else {
         ctx.drawImage(source, 0, 0, canvas.width, canvas.height)
       }
+      if (fit && overlay.current)
+        drawFit(ctx, overlay.current.layers, fit, neutral, overlay.current.width)
     }
+    refresh.current = paint
 
     async function photo(img: HTMLCanvasElement) {
       canvas.width = img.width
@@ -125,7 +151,11 @@ export function usePreview(source: Source, attempt: number) {
       }
       try {
         const input = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } },
+          video: {
+            facingMode: rear ? 'environment' : 'user',
+            width: { ideal: 960 },
+            height: { ideal: 720 },
+          },
           audio: false,
         })
         if (signal.aborted) {
@@ -170,7 +200,7 @@ export function usePreview(source: Source, attempt: number) {
                   model.detectForVideo(player, now).landmarks[0],
                   canvas.width,
                   canvas.height,
-                  true,
+                  !rear,
                 )
                 if (pose) {
                   fit = smooth(fit, pose)
@@ -222,7 +252,7 @@ export function usePreview(source: Source, attempt: number) {
     else if (source === 'camera') void open()
     else void photo(source)
     return stop
-  }, [source, attempt])
+  }, [source, attempt, rear])
 
   return { ref, status, fps, error }
 }

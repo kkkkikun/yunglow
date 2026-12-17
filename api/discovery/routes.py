@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 
 from catalog.routes import require_user
 from catalog.service import load_catalog
-from core.models import FeedEvent
+from core.models import FeedEvent, UserProfile
 
 router = APIRouter(tags=["discovery"], dependencies=[Depends(require_user)])
 
@@ -51,7 +51,10 @@ def decode_cursor(cursor: str) -> tuple[int, int]:
 
 def build_feed(request: Request, user_id: str) -> tuple[list[dict[str, Any]], int]:
     with request.app.state.session_factory() as db:
-        events = list(db.scalars(select(FeedEvent).where(FeedEvent.user_id == user_id)).all())
+        all_events = list(db.scalars(select(FeedEvent).where(FeedEvent.user_id == user_id)).all())
+        profile = db.get(UserProfile, user_id)
+        reset_revision = profile.feed_reset_revision if profile is not None else 0
+        events = [event for event in all_events if event.revision > reset_revision]
 
     all_scenes = load_scenes()
     liked_ids = [event.scene_id for event in events if event.event_type == "like"]
@@ -75,7 +78,7 @@ def build_feed(request: Request, user_id: str) -> tuple[list[dict[str, Any]], in
             else ("测试灵感，按场景编号稳定排序" if scene["is_test_data"] else "按场景编号稳定排序")
         )
         result.append({**scene, "reason": reason})
-    revision = max((event.revision for event in events), default=0)
+    revision = max(reset_revision, max((event.revision for event in all_events), default=0))
     return result, revision
 
 
@@ -115,9 +118,12 @@ def create_event(
                 raise HTTPException(status_code=409, detail="IDEMPOTENCY_CONFLICT")
             response.status_code = 200
             return {"event_id": existing.event_id, "revision": existing.revision}
-        revision = (
+        latest_event_revision = (
             db.scalar(select(func.max(FeedEvent.revision)).where(FeedEvent.user_id == user_id)) or 0
-        ) + 1
+        )
+        profile = db.get(UserProfile, user_id)
+        reset_revision = profile.feed_reset_revision if profile is not None else 0
+        revision = max(latest_event_revision, reset_revision) + 1
         db.add(
             FeedEvent(
                 user_id=user_id,

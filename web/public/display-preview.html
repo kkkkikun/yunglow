@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>暖绒大屏预览</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 18px;
+        background: #ece9e3;
+        color: #292b26;
+        font: 14px/1.5 system-ui, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 0 auto 14px;
+      }
+      h1 { margin: 0 8px 0 0; font-size: 16px; font-weight: 600; }
+      button {
+        border: 1px solid #c9c4ba;
+        border-radius: 999px;
+        padding: 8px 14px;
+        background: #fffdf8;
+        color: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] { background: #164b37; border-color: #164b37; color: white; }
+      .stage {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: calc(100vh - 76px);
+        min-height: 360px;
+      }
+      iframe {
+        display: block;
+        width: min(100%, calc((100vh - 100px) * 16 / 9));
+        aspect-ratio: 16 / 9;
+        max-height: 100%;
+        border: 0;
+        background: white;
+        box-shadow: 0 16px 44px #28292330;
+      }
+      .stage.portrait iframe {
+        width: min(100%, calc((100vh - 100px) * 9 / 16));
+        aspect-ratio: 9 / 16;
+      }
+      @media (max-width: 600px) {
+        body { padding: 8px; }
+        h1 { width: 100%; text-align: center; }
+        .stage { height: calc(100vh - 92px); }
+        iframe { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>暖绒大屏预览</h1>
+      <button type="button" data-orientation="landscape" aria-pressed="true">横屏 16:9</button>
+      <button type="button" data-orientation="portrait" aria-pressed="false">竖屏 9:16</button>
+    </header>
+    <main class="stage">
+      <iframe title="暖绒大屏展示" src="/#display"></iframe>
+    </main>
+    <script>
+      const stage = document.querySelector('.stage')
+      const buttons = [...document.querySelectorAll('button[data-orientation]')]
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          stage.classList.toggle('portrait', button.dataset.orientation === 'portrait')
+          for (const item of buttons) item.setAttribute('aria-pressed', String(item === button))
+        })
+      }
+    </script>
+  </body>
+</html>
