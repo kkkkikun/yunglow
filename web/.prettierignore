@@ -1,0 +1,4 @@
+public/mediapipe/**
+public/models/**
+node_modules/**
+dist/**

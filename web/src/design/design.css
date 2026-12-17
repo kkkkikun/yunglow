@@ -1,0 +1,80 @@
+.yd {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.yd-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+.yd-controls,
+.yd-preview {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--line, #e8e6df);
+  border-radius: 1.25rem;
+  background: var(--paper, #fffefa);
+}
+
+.yd-image,
+.yd-image-empty {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 0.75rem;
+  background: #f1efe8;
+}
+
+.yd-image-empty {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+}
+
+.yd-controls label {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.yd-controls select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  border: 1px solid var(--line, #e8e6df);
+  border-radius: 0.5rem;
+  background: var(--paper, #fffefa);
+  color: inherit;
+  padding-inline: 0.6rem;
+}
+
+.yd-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.yd-quote small {
+  display: block;
+}
+
+.yd-reference code {
+  overflow-wrap: anywhere;
+}
+
+.yd-swatch {
+  display: inline-block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-inline-end: 0.4rem;
+  border: 1px solid var(--line, #e8e6df);
+  border-radius: 50%;
+  vertical-align: -0.14rem;
+}
