@@ -8,6 +8,8 @@
         "image_kind": "ai_inspiration",
         "tags": ["蓝色", "休闲"],
         "version": 1,
+        "status": "published",
+        "is_test_data": true,
         "hotspots": [
           {
             "x": 0.5,

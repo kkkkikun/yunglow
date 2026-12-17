@@ -1,16 +1,15 @@
 import base64
 import json
-from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, select
 
-from catalog.routes import load_products, require_user
+from catalog.routes import require_user
+from catalog.service import load_catalog
 from core.models import FeedEvent
 
-SCENE_PATH = Path(__file__).parents[1] / "../contracts/examples/scenes.json"
 router = APIRouter(tags=["discovery"], dependencies=[Depends(require_user)])
 
 
@@ -30,8 +29,7 @@ class EventInput(BaseModel):
 
 
 def load_scenes() -> list[dict[str, Any]]:
-    with SCENE_PATH.resolve().open(encoding="utf-8") as source:
-        return json.load(source)["items"]
+    return list(load_catalog().scenes.values())
 
 
 def encode_cursor(revision: int, offset: int) -> str:
@@ -63,7 +61,6 @@ def build_feed(request: Request, user_id: str) -> tuple[list[dict[str, Any]], in
         set().union(*(set(scene["tags"]) for scene in liked_scenes)) if liked_scenes else set()
     )
     candidates = [scene for scene in all_scenes if scene["scene_id"] not in seen_ids]
-    products = {sku["sku_id"]: sku for product in load_products() for sku in product["skus"]}
 
     def score(scene: dict[str, Any]) -> tuple[int, str]:
         overlap = sum(len(set(scene["tags"]) & set(liked["tags"])) for liked in liked_scenes)
@@ -75,22 +72,9 @@ def build_feed(request: Request, user_id: str) -> tuple[list[dict[str, Any]], in
         reason = (
             f"与你喜欢的「{'、'.join(matching_tags)}」灵感相关"
             if matching_tags
-            else "测试灵感，按场景编号稳定排序"
+            else ("测试灵感，按场景编号稳定排序" if scene["is_test_data"] else "按场景编号稳定排序")
         )
-        hotspots = []
-        for hotspot in scene["hotspots"]:
-            sku = products.get(hotspot["sku_id"])
-            if sku is not None:
-                fields = (
-                    "sku_id",
-                    "product_id",
-                    "color_name",
-                    "base_fen",
-                    "photo_url",
-                    "image_kind",
-                )
-                hotspots.append({**hotspot, "sku": {key: sku[key] for key in fields}})
-        result.append({**scene, "hotspots": hotspots, "reason": reason})
+        result.append({**scene, "reason": reason})
     revision = max((event.revision for event in events), default=0)
     return result, revision
 
