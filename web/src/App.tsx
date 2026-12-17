@@ -1,5 +1,4 @@
 import {
-  ArrowDownRight,
   ArrowUpRight,
   Check,
   ChevronRight,
@@ -20,6 +19,8 @@ import { DesignPanel } from './design/DesignPanel'
 import { matchingSavedDesignId, selectionFor } from './design/design'
 import type { Preview, SavedDesign } from './design/design'
 import type { Scene, Sku } from './types'
+import { Discover } from './discover/Discover'
+import { useDiscovery } from './discover/useDiscovery'
 
 type CatalogSku = Sku & { productName: string }
 type Tab = 'discover' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
@@ -52,11 +53,23 @@ export default function App() {
   const [resetFailed, setResetFailed] = useState(false)
   const readRequest = useRef<AbortController | null>(null)
   const resetRequest = useRef<Promise<void> | null>(null)
-  const sessionGeneration = useRef(0)
+  const { resetFeed, ...discovery } = useDiscovery(scenes, setScenes, (scene, type) => {
+    if (type === 'like') {
+      setSaved((current) =>
+        current.some((item) => item.scene_id === scene.scene_id)
+          ? current
+          : [...current, scene],
+      )
+      setToast('已记下你的灵感偏好')
+    } else {
+      setToast('已为你跳过这组灵感')
+    }
+  })
 
   const applyExperience = useCallback(
     (experience: Awaited<ReturnType<typeof loadExperience>>) => {
       const availableSkus = productSkus(experience.products)
+      resetFeed(experience.nextCursor)
       setScenes(experience.scenes)
       const names = new Map(
         experience.products.map((product) => [product.product_id, product.name]),
@@ -73,7 +86,7 @@ export default function App() {
           : (availableSkus[0]?.sku_id ?? ''),
       )
     },
-    [],
+    [resetFeed],
   )
 
   const refresh = useCallback(async () => {
@@ -97,7 +110,7 @@ export default function App() {
   const resetSession = useCallback(() => {
     if (resetRequest.current) return
     localStorage.setItem(stageSessionKey, 'pending')
-    sessionGeneration.current += 1
+    resetFeed()
     readRequest.current?.abort()
     setLocked(true)
     setResetFailed(false)
@@ -125,7 +138,7 @@ export default function App() {
         resetRequest.current = null
       }
     })()
-  }, [applyExperience])
+  }, [applyExperience, resetFeed])
 
   useEffect(() => {
     if (localStorage.getItem(stageSessionKey) !== null) resetSession()
@@ -173,39 +186,6 @@ export default function App() {
     return { sku_id: selectedSku, craft_id: null, scene_id: null }
   }, [selectedSku, tryOnSelection])
   const matchingSavedId = matchingSavedDesignId(savedDesign, selectedDesign)
-
-  async function reactToScene(scene: Scene, type: 'like' | 'skip') {
-    const generation = sessionGeneration.current
-    if (!mockMode) {
-      try {
-        const response = await fetch('/api/v1/events', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            event_id: crypto.randomUUID(),
-            type,
-            scene_id: scene.scene_id,
-          }),
-        })
-        if (!response.ok) throw new Error()
-      } catch {
-        if (generation === sessionGeneration.current) setToast('操作没有保存，请稍后重试')
-        return
-      }
-    }
-    if (generation !== sessionGeneration.current) return
-    setScenes((current) => current.filter((item) => item.scene_id !== scene.scene_id))
-    if (type === 'like') {
-      setSaved((current) =>
-        current.some((item) => item.scene_id === scene.scene_id)
-          ? current
-          : [...current, scene],
-      )
-      setToast('已记下你的灵感偏好')
-    } else {
-      setToast('已为你跳过这组灵感')
-    }
-  }
 
   function selectSku(sku: Sku) {
     setSelectedSku(sku.sku_id)
@@ -310,10 +290,15 @@ export default function App() {
         <>
           {activeTab === 'discover' && (
             <Discover
-              scenes={scenes}
-              onReact={reactToScene}
-              onSelect={selectSku}
-              onDesign={() => setActiveTab('design')}
+              {...discovery}
+              skus={skus}
+              onDesign={(skuId) => {
+                if (skuId) {
+                  setSelectedSku(skuId)
+                  setTryOnSelection(null)
+                }
+                setActiveTab('design')
+              }}
             />
           )}
           {activeTab === 'design' && (
@@ -373,94 +358,6 @@ export default function App() {
         </div>
       )}
     </main>
-  )
-}
-
-function Discover({
-  scenes,
-  onReact,
-  onSelect,
-  onDesign,
-}: {
-  scenes: Scene[]
-  onReact: (scene: Scene, type: 'like' | 'skip') => void
-  onSelect: (sku: Sku) => void
-  onDesign: () => void
-}) {
-  return (
-    <section className="discover-content">
-      <div className="discover-toolbar">
-        <div>
-          <p className="eyebrow">从商品开始</p>
-          <span>已经有喜欢的款式？直接选款并查看服务端报价。</span>
-        </div>
-        <button className="button button-dark" onClick={onDesign}>
-          直接选款
-        </button>
-      </div>
-      {!scenes.length ? (
-        <Empty title="今天的灵感看完啦" copy="换个颜色，继续发现新的可能。" />
-      ) : (
-        <div className="discover-grid">
-          {scenes.map((scene, index) => {
-            const sku = scene.hotspots[0]?.sku
-            return (
-              <article
-                className={`inspiration-card inspiration-${index % 3}`}
-                key={scene.scene_id}
-              >
-                <div className="scene-art" aria-label="AI 搭配灵感图测试素材">
-                  <span className="art-orb" />
-                  <span className="art-sun" />
-                  <div className={`art-knit knit-${index % 3}`}>
-                    <span className="knit-neck" />
-                    <span className="knit-sleeve left" />
-                    <span className="knit-sleeve right" />
-                  </div>
-                  <div className="scene-label">
-                    <span>AI 搭配灵感图</span>
-                    <span>测试素材</span>
-                  </div>
-                  <span className="scene-number">0{index + 1}</span>
-                </div>
-                <div className="scene-meta">
-                  <div className="scene-title">
-                    <div>
-                      <p className="scene-tags">{scene.tags.join(' · ')}</p>
-                      <h2>
-                        {index === 0 ? '柔软日常' : index === 1 ? '温暖通勤' : '自在时刻'}
-                      </h2>
-                    </div>
-                    <button
-                      className="round-icon"
-                      aria-label="跳过这组灵感"
-                      onClick={() => void onReact(scene, 'skip')}
-                    >
-                      <ArrowDownRight size={17} />
-                    </button>
-                  </div>
-                  <p className="reason-line">
-                    <Sparkles size={14} />
-                    {scene.reason}
-                  </p>
-                  <div className="scene-actions">
-                    <button className="text-action" onClick={() => void onReact(scene, 'like')}>
-                      <Heart size={16} />
-                      喜欢这组
-                    </button>
-                    {sku && (
-                      <button className="link-action" onClick={() => onSelect(sku)}>
-                        看看同款 <ChevronRight size={15} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </article>
-            )
-          })}
-        </div>
-      )}
-    </section>
   )
 }
 

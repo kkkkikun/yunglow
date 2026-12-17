@@ -1,0 +1,206 @@
+import { Grid2X2, Heart, Plus, RectangleVertical, Sparkles, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { Sku } from '../types'
+import { sceneHotspots, testScene } from './feed'
+import type { useDiscovery } from './useDiscovery'
+import './discover.css'
+
+type Props = Omit<ReturnType<typeof useDiscovery>, 'resetFeed'> & {
+  skus: Sku[]
+  onDesign: (skuId?: string) => void
+}
+
+const currency = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' })
+
+function Photo({ src, alt, children }: { src: string; alt: string; children: ReactNode }) {
+  const [failed, setFailed] = useState(false)
+  if (failed || !/^\/(?![/\\])[A-Za-z0-9_./%-]+$/.test(src)) return <>{children}</>
+  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
+}
+
+function ProductDetail({
+  sku,
+  sample,
+  onClose,
+  onDesign,
+}: {
+  sku: Sku & { stock?: number }
+  sample: boolean
+  onClose: () => void
+  onDesign: Props['onDesign']
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const element = dialog.current!
+    element.showModal()
+    return () => element.close()
+  }, [])
+  const soldOut = sku.stock === 0
+  return (
+    <dialog
+      className="discovery-product"
+      aria-label="商品实拍与选款"
+      ref={dialog}
+      onCancel={onClose}
+    >
+      <header>
+        <h2>商品实拍</h2>
+        <button aria-label="关闭商品详情" onClick={onClose}>
+          <X size={20} />
+        </button>
+      </header>
+      {sample && <p>隔离测试素材 · 非真实报价</p>}
+      <Photo src={sku.photo_url} alt={sku.color_name + ' 商品实拍'}>
+        <div className="discovery-placeholder">暂无商品实拍图</div>
+      </Photo>
+      <p>
+        {sku.color_name} {sku.size} · 商家基础价 {currency.format(sku.base_fen / 100)}
+      </p>
+      <button
+        className="button button-dark"
+        disabled={soldOut}
+        onClick={() => onDesign(sku.sku_id)}
+      >
+        {soldOut ? '当前款式已售罄' : '定制这款'}
+      </button>
+    </dialog>
+  )
+}
+
+export function Discover({
+  scenes,
+  nextCursor,
+  skus,
+  busy,
+  error,
+  retry,
+  react,
+  more,
+  onDesign,
+}: Props) {
+  const [compact, setCompact] = useState(false)
+  const [detail, setDetail] = useState<{ sku: Sku; sample: boolean } | null>(null)
+  const cards = scenes
+    .map((scene) => ({ scene, points: sceneHotspots(scene, skus) }))
+    .filter((card) => card.points.length)
+  const disabled = busy || Boolean(error)
+  return (
+    <section className="discover-content" aria-label="搭配灵感">
+      <div className="discover-toolbar">
+        <div>
+          <p className="eyebrow">从商品开始</p>
+          <span>已经有喜欢的款式？直接选款并查看服务端报价。</span>
+        </div>
+        <button className="button button-dark" onClick={() => onDesign()}>
+          直接选款
+        </button>
+      </div>
+      <div className="discovery-switch" role="group" aria-label="灵感视图">
+        <button aria-pressed={!compact} onClick={() => setCompact(false)}>
+          <RectangleVertical size={16} />
+          大图
+        </button>
+        <button aria-pressed={compact} onClick={() => setCompact(true)}>
+          <Grid2X2 size={16} />
+          双列
+        </button>
+      </div>
+      {error && (
+        <div className="discovery-error" role="alert">
+          {error} <button onClick={retry}>重试</button>
+        </div>
+      )}
+      {busy && <p role="status">正在更新灵感…</p>}
+      {!cards.length && (
+        <div className="empty-state">
+          <h2>今天的灵感看完啦</h2>
+          <p>也可以直接选款，试试喜欢的颜色。</p>
+        </div>
+      )}
+      <div className="discover-grid" data-columns={compact ? 2 : 1} aria-busy={busy}>
+        {cards.map(({ scene, points }, index) => {
+          const sample = testScene(scene)
+          const label = scene.tags.join(' · ')
+          return (
+            <article
+              key={scene.scene_id}
+              data-scene-id={scene.scene_id}
+              className={'inspiration-card inspiration-' + (index % 3)}
+            >
+              <div className="scene-art">
+                <Photo
+                  key={scene.image_url}
+                  src={scene.image_url}
+                  alt={'AI 搭配灵感图：' + label}
+                >
+                  {sample ? (
+                    <div className="discovery-fixture">
+                      <span className="art-orb" />
+                      <span className="art-sun" />
+                      <div
+                        className="art-knit"
+                        style={{
+                          backgroundColor: points[0].sku.swatch_hex,
+                          backgroundImage: 'none',
+                        }}
+                      >
+                        <span className="knit-neck" />
+                        <span className="knit-sleeve left" />
+                        <span className="knit-sleeve right" />
+                      </div>
+                      <span className="discovery-caption">款式示意</span>
+                    </div>
+                  ) : (
+                    <div className="discovery-placeholder">暂无灵感图</div>
+                  )}
+                </Photo>
+                {points.map(({ sku, x, y }) => (
+                  <button
+                    key={sku.sku_id}
+                    className="discovery-point"
+                    style={{ left: x * 100 + '%', top: y * 100 + '%' }}
+                    aria-label={'查看商品实拍：' + sku.color_name + ' ' + (sku.size ?? '')}
+                    onClick={() => setDetail({ sku, sample })}
+                  >
+                    <Plus size={16} />
+                  </button>
+                ))}
+              </div>
+              <div className="scene-meta">
+                <p className="discovery-label">
+                  AI 搭配灵感图{sample && <span>隔离测试素材</span>}
+                </p>
+                <h2>{label}</h2>
+                <p className="reason-line">
+                  <Sparkles size={14} />
+                  {scene.reason}
+                </p>
+                <div className="scene-actions">
+                  <button disabled={disabled} onClick={() => react(scene, 'like')}>
+                    <Heart size={15} />
+                    喜欢这组
+                  </button>
+                  <button
+                    disabled={disabled}
+                    aria-label="跳过这组灵感"
+                    onClick={() => react(scene, 'skip')}
+                  >
+                    跳过
+                  </button>
+                </div>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+      {nextCursor && (
+        <button className="button" disabled={disabled} onClick={more}>
+          更多灵感
+        </button>
+      )}
+      {detail && (
+        <ProductDetail {...detail} onClose={() => setDetail(null)} onDesign={onDesign} />
+      )}
+    </section>
+  )
+}

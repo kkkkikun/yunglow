@@ -1,34 +1,28 @@
 import productExample from '../../contracts/examples/products.json'
 import feedExample from '../../contracts/examples/feed.json'
 import type { Scene, Sku } from './types'
+import { loadDesignCatalog } from './design/api'
+import { readFeed } from './discover/feed'
 
 type Product = (typeof productExample.items)[number]
 
 export async function loadExperience(
-  signal?: AbortSignal,
-): Promise<{ products: Product[]; scenes: Scene[] }> {
+  signal: AbortSignal = new AbortController().signal,
+): Promise<{ products: Product[]; scenes: Scene[]; nextCursor: string | null }> {
   if (import.meta.env.VITE_USE_MOCK === 'true') {
-    return { products: productExample.items, scenes: feedExample['GET /feed'].items as Scene[] }
+    return {
+      products: productExample.items,
+      scenes: feedExample['GET /feed'].items as Scene[],
+      nextCursor: null,
+    }
   }
 
-  const session = await fetch('/api/v1/sessions', {
-    signal,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: '{}',
+  // 复用直接选款的会话与分页读取，避免后续页的 SKU 在发现页丢失。
+  const products = await loadDesignCatalog(signal).catch(() => {
+    throw new Error('暂时无法读取商品，请检查会话后重试。')
   })
-  if (!session.ok) throw new Error('无法建立体验会话，请检查 API 服务。')
-
-  const [productsResponse, feedResponse] = await Promise.all([
-    fetch('/api/v1/products', { signal }),
-    fetch('/api/v1/feed', { signal }),
-  ])
-  if (!productsResponse.ok || !feedResponse.ok) {
-    throw new Error('暂时无法读取商品与灵感，请重试。')
-  }
-  const products = (await productsResponse.json()) as { items: Product[] }
-  const feed = (await feedResponse.json()) as { items: Scene[] }
-  return { products: products.items, scenes: feed.items }
+  const feed = await readFeed(signal)
+  return { products: products as Product[], scenes: feed.items, nextCursor: feed.next_cursor }
 }
 
 export function productSkus(products: Product[]): Sku[] {
