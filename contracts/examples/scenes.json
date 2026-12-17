@@ -1,0 +1,29 @@
+{
+  "source": "隔离测试数据，不代表授权商品或真实场景",
+  "items": [
+    {
+      "scene_id": "test-scene-a-blue-casual",
+      "image_url": "/test-assets/scene-blue-casual.png",
+      "image_kind": "ai_inspiration",
+      "tags": ["蓝色", "休闲"],
+      "version": 1,
+      "hotspots": [{"x": 0.5, "y": 0.48, "sku_id": "test-crewneck-blue-m"}]
+    },
+    {
+      "scene_id": "test-scene-b-camel-formal",
+      "image_url": "/test-assets/scene-camel-formal.png",
+      "image_kind": "ai_inspiration",
+      "tags": ["驼色", "通勤"],
+      "version": 1,
+      "hotspots": [{"x": 0.5, "y": 0.48, "sku_id": "test-crewneck-camel-m"}]
+    },
+    {
+      "scene_id": "test-scene-z-blue-formal",
+      "image_url": "/test-assets/scene-blue-formal.png",
+      "image_kind": "ai_inspiration",
+      "tags": ["蓝色", "通勤"],
+      "version": 1,
+      "hotspots": [{"x": 0.5, "y": 0.48, "sku_id": "test-crewneck-blue-m"}]
+    }
+  ]
+}

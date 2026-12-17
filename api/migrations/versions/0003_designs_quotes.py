@@ -1,14 +1,14 @@
 """增加用户定制方案与报价表。
 
-Revision ID: 0002_designs_quotes
-Revises: 0001_sessions
+Revision ID: 0003_designs_quotes
+Revises: 0002_feed_events
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0002_designs_quotes"
-down_revision = "0001_sessions"
+revision = "0003_designs_quotes"
+down_revision = "0002_feed_events"
 branch_labels = None
 depends_on = None
 
