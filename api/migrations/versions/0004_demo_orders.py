@@ -1,14 +1,14 @@
 """增加演示订单快照和请求键。
 
-Revision ID: 0003_demo_orders
-Revises: 0002_designs_quotes
+Revision ID: 0004_demo_orders
+Revises: 0003_designs_quotes
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0003_demo_orders"
-down_revision = "0002_designs_quotes"
+revision = "0004_demo_orders"
+down_revision = "0003_designs_quotes"
 branch_labels = None
 depends_on = None
 
