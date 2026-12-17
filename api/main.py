@@ -9,6 +9,7 @@ from catalog.routes import router as catalog_router
 from core.config import get_settings
 from core.database import build_session_factory
 from core.sessions import COOKIE_NAME, create_or_reuse_session, revoke_session
+from design.routes import router as design_router
 from discovery.routes import router as discovery_router
 
 
@@ -23,6 +24,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app = FastAPI(title="YUNGLOW API", version="0.1.0", lifespan=lifespan)
     app.state.session_factory = session_factory
     app.include_router(catalog_router, prefix="/api/v1")
+    app.include_router(design_router, prefix="/api/v1")
     app.include_router(discovery_router, prefix="/api/v1")
 
     @app.middleware("http")
@@ -48,6 +50,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
         message = {
             "LOGIN_REQUIRED": "请先建立匿名会话",
             "NOT_FOUND": "请求的资源不存在",
+            "INVALID_INPUT": "请求字段或定制组合无效",
+            "REVIEW_REQUIRED": "商品尚未通过发布审核",
+            "REQUOTE": "商品信息已变化，请重新报价",
+            "SOLD_OUT": "商品当前不可购买",
         }.get(code, "请求无法完成")
         return error_response(
             exception.status_code,

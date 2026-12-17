@@ -42,6 +42,8 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 | GET /merchant/orders · GET /merchant/orders/{order_no} | 列表可按 order_no 精确过滤 | 本店 Order 列表或详情，读取同一历史快照 |
 | GET /merchant/stats | | {published_count,demo_order_count}，本店累计整数，不计真实销量 |
 
+当前开发分支已实现 `/designs` 保存与本人读取，以及 `/quotes` 服务端报价。它们仅使用 Y01 隔离测试目录中的商品样例，完成后端接口联调，不代表 Y05 的授权商品目录或企业定价，也不提供库存预留和订单创建。
+
 Y17 认领人首次按授权清单导入商品和场景草稿。changes 仅允许非空子集 name（已授权款式展示名）、fabric、skus（按 sku_id 指定 color_name、swatch_hex、base_fen 的变更）、crafts（按 craft_id 指定 extra_fen、enabled 的变更），ID 必须属于本款。色卡校正必须与获授权的实拍及试穿纹理一致。更换实物颜色需另备对应 SKU 和素材，不允许仅修改色值代替。整单元事务更新，product.version 加一。更名、影响外观或绑定时关联场景退回 draft，重审前隐藏。改价从当前 SKU 重新投影，禁改历史。Feed 仅读取已发布视图，服务端校验发布条件。
 
 ## 字段字典

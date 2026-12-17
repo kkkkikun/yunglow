@@ -4,7 +4,7 @@
 
 暖绒是为鄂尔多斯羊绒企业设计的 AI 购物体验。我们想解决两个问题。顾客看到喜欢的穿搭，怎样知道哪一件真能买、换个颜色穿上好不好看？商家收到定制需求，怎样知道顾客最后确认的是哪一款、哪种工艺、多少钱？
 
-> **当前阶段**　Y01 已交付 API 基础与隔离契约样例。商品、模型与设备效果仍待验证。
+> **当前阶段**　后端 API 已有匿名会话、隔离双色商品、定制方案保存和样例报价流程。商品授权、前端体验、模型与设备效果仍待验证。
 
 ## 跟着一位顾客走一遍
 
@@ -77,6 +77,34 @@ uv run uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 API 文档位于 `http://127.0.0.1:8000/docs`，健康检查为 `/health`。首次 `POST /api/v1/sessions` 建立匿名会话，`GET /api/v1/products` 返回两色隔离测试商品。SQLite 文件写入仓库外的 `var/dev.db`。
+
+### 演示定制报价闭环
+
+在 API 已启动后，用隔离测试商品完成选色、保存方案和服务端计价。金额字段由服务端根据商品样例计算，输入中不接受客户端价格。
+
+```bash
+api_base=http://127.0.0.1:8000
+cookie_jar=$(mktemp)
+curl -i -c "$cookie_jar" -H 'Origin: http://127.0.0.1:8000' \
+  -H 'Content-Type: application/json' -d '{}' "$api_base/api/v1/sessions"
+curl -b "$cookie_jar" "$api_base/api/v1/products"
+curl -i -b "$cookie_jar" -H 'Origin: http://127.0.0.1:8000' \
+  -H 'Content-Type: application/json' \
+  -d '{"sku_id":"test-crewneck-blue-m","craft_id":"test-leaf-embroidery"}' \
+  "$api_base/api/v1/designs"
+```
+
+从方案响应复制 `design_id`，然后请求报价：
+
+```bash
+curl -i -b "$cookie_jar" -H 'Origin: http://127.0.0.1:8000' \
+  -H 'Content-Type: application/json' \
+  -d '{"design_id":"<上一步返回的design_id>"}' \
+  "$api_base/api/v1/quotes"
+rm -f "$cookie_jar"
+```
+
+测试款的蓝色 M 码加叶纹样例报价为 10000 + 500 = 10500 分，报价有效 15 分钟。此闭环使用隔离样例，不能代表授权商品、企业价格、下单或真实库存预留。
 
 联调检查在 `api/` 目录执行：
 
