@@ -14,9 +14,11 @@ import { loadExperience, productSkus, revokeExperience } from './api'
 import CameraPreview from './CameraPreview'
 import GarmentOverlay from './tryon/GarmentOverlay'
 import type { PoseFrame } from './tryon/garment'
+import { DesignPanel } from './design/DesignPanel'
+import type { Preview, SavedDesign } from './design/design'
 import type { Scene, Sku } from './types'
 
-type Tab = 'discover' | 'tryon' | 'stylist' | 'saved' | 'profile'
+type Tab = 'discover' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
 
 const tabs: { id: Tab; label: string; icon: typeof Sparkles }[] = [
   { id: 'discover', label: '灵感', icon: Sparkles },
@@ -34,6 +36,8 @@ export default function App() {
   const [skus, setSkus] = useState<Sku[]>([])
   const [saved, setSaved] = useState<Scene[]>([])
   const [selectedSku, setSelectedSku] = useState('')
+  const [tryOnSelection, setTryOnSelection] = useState<Preview | null>(null)
+  const [savedDesignId, setSavedDesignId] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
@@ -91,6 +95,8 @@ export default function App() {
     setSkus([])
     setSaved([])
     setSelectedSku('')
+    setTryOnSelection(null)
+    setSavedDesignId('')
     setError('')
     setToast('')
     resetRequest.current = (async () => {
@@ -185,6 +191,7 @@ export default function App() {
 
   function selectSku(sku: Sku) {
     setSelectedSku(sku.sku_id)
+    setTryOnSelection(null)
     setActiveTab('tryon')
   }
 
@@ -241,6 +248,8 @@ export default function App() {
                 <br className="mobile-break" />
                 松弛一点吗？
               </>
+            ) : activeTab === 'design' ? (
+              '直接选款与定制'
             ) : (
               tabs.find((tab) => tab.id === activeTab)?.label
             )}
@@ -274,7 +283,7 @@ export default function App() {
           </button>
         </div>
       )}
-      {loading ? (
+      {activeTab !== 'design' && loading ? (
         <div className="loading-state">
           <span className="loader" />
           正在为你准备灵感
@@ -282,13 +291,34 @@ export default function App() {
       ) : (
         <>
           {activeTab === 'discover' && (
-            <Discover scenes={scenes} onReact={reactToScene} onSelect={selectSku} />
+            <Discover
+              scenes={scenes}
+              onReact={reactToScene}
+              onSelect={selectSku}
+              onDesign={() => setActiveTab('design')}
+            />
+          )}
+          {activeTab === 'design' && (
+            <DesignPanel
+              initialSkuId={selectedSku || undefined}
+              savedDesignId={savedDesignId || undefined}
+              onSaved={(design: SavedDesign) => setSavedDesignId(design.design_id)}
+              onTryOn={(preview: Preview) => {
+                setSelectedSku(preview.sku.sku_id)
+                setTryOnSelection(preview)
+                setActiveTab('tryon')
+              }}
+            />
           )}
           {activeTab === 'tryon' && (
             <TryOn
               skus={skus}
               selected={selected}
-              onSelect={setSelectedSku}
+              designSelection={tryOnSelection}
+              onSelect={(skuId) => {
+                setSelectedSku(skuId)
+                setTryOnSelection(null)
+              }}
               onToast={setToast}
               stageMode={stageMode}
               onToggleStage={toggleStageMode}
@@ -332,66 +362,86 @@ function Discover({
   scenes,
   onReact,
   onSelect,
+  onDesign,
 }: {
   scenes: Scene[]
   onReact: (scene: Scene, type: 'like' | 'skip') => void
   onSelect: (sku: Sku) => void
+  onDesign: () => void
 }) {
-  if (!scenes.length)
-    return <Empty title="今天的灵感看完啦" copy="换个颜色，继续发现新的可能。" />
   return (
-    <section className="discover-grid">
-      {scenes.map((scene, index) => {
-        const sku = scene.hotspots[0]?.sku
-        return (
-          <article className={`inspiration-card inspiration-${index % 3}`} key={scene.scene_id}>
-            <div className="scene-art" aria-label="AI 搭配灵感图测试素材">
-              <span className="art-orb" />
-              <span className="art-sun" />
-              <div className={`art-knit knit-${index % 3}`}>
-                <span className="knit-neck" />
-                <span className="knit-sleeve left" />
-                <span className="knit-sleeve right" />
-              </div>
-              <div className="scene-label">
-                <span>AI 搭配灵感图</span>
-                <span>测试素材</span>
-              </div>
-              <span className="scene-number">0{index + 1}</span>
-            </div>
-            <div className="scene-meta">
-              <div className="scene-title">
-                <div>
-                  <p className="scene-tags">{scene.tags.join(' · ')}</p>
-                  <h2>{index === 0 ? '柔软日常' : index === 1 ? '温暖通勤' : '自在时刻'}</h2>
+    <section className="discover-content">
+      <div className="discover-toolbar">
+        <div>
+          <p className="eyebrow">从商品开始</p>
+          <span>已经有喜欢的款式？直接选款并查看服务端报价。</span>
+        </div>
+        <button className="button button-dark" onClick={onDesign}>
+          直接选款
+        </button>
+      </div>
+      {!scenes.length ? (
+        <Empty title="今天的灵感看完啦" copy="换个颜色，继续发现新的可能。" />
+      ) : (
+        <div className="discover-grid">
+          {scenes.map((scene, index) => {
+            const sku = scene.hotspots[0]?.sku
+            return (
+              <article
+                className={`inspiration-card inspiration-${index % 3}`}
+                key={scene.scene_id}
+              >
+                <div className="scene-art" aria-label="AI 搭配灵感图测试素材">
+                  <span className="art-orb" />
+                  <span className="art-sun" />
+                  <div className={`art-knit knit-${index % 3}`}>
+                    <span className="knit-neck" />
+                    <span className="knit-sleeve left" />
+                    <span className="knit-sleeve right" />
+                  </div>
+                  <div className="scene-label">
+                    <span>AI 搭配灵感图</span>
+                    <span>测试素材</span>
+                  </div>
+                  <span className="scene-number">0{index + 1}</span>
                 </div>
-                <button
-                  className="round-icon"
-                  aria-label="跳过这组灵感"
-                  onClick={() => void onReact(scene, 'skip')}
-                >
-                  <ArrowDownRight size={17} />
-                </button>
-              </div>
-              <p className="reason-line">
-                <Sparkles size={14} />
-                {scene.reason}
-              </p>
-              <div className="scene-actions">
-                <button className="text-action" onClick={() => void onReact(scene, 'like')}>
-                  <Heart size={16} />
-                  喜欢这组
-                </button>
-                {sku && (
-                  <button className="link-action" onClick={() => onSelect(sku)}>
-                    看看同款 <ChevronRight size={15} />
-                  </button>
-                )}
-              </div>
-            </div>
-          </article>
-        )
-      })}
+                <div className="scene-meta">
+                  <div className="scene-title">
+                    <div>
+                      <p className="scene-tags">{scene.tags.join(' · ')}</p>
+                      <h2>
+                        {index === 0 ? '柔软日常' : index === 1 ? '温暖通勤' : '自在时刻'}
+                      </h2>
+                    </div>
+                    <button
+                      className="round-icon"
+                      aria-label="跳过这组灵感"
+                      onClick={() => void onReact(scene, 'skip')}
+                    >
+                      <ArrowDownRight size={17} />
+                    </button>
+                  </div>
+                  <p className="reason-line">
+                    <Sparkles size={14} />
+                    {scene.reason}
+                  </p>
+                  <div className="scene-actions">
+                    <button className="text-action" onClick={() => void onReact(scene, 'like')}>
+                      <Heart size={16} />
+                      喜欢这组
+                    </button>
+                    {sku && (
+                      <button className="link-action" onClick={() => onSelect(sku)}>
+                        看看同款 <ChevronRight size={15} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )}
     </section>
   )
 }
@@ -399,6 +449,7 @@ function Discover({
 function TryOn({
   skus,
   selected,
+  designSelection,
   onSelect,
   onToast,
   stageMode,
@@ -407,6 +458,7 @@ function TryOn({
 }: {
   skus: Sku[]
   selected?: Sku
+  designSelection: Preview | null
   onSelect: (id: string) => void
   onToast: (message: string) => void
   stageMode: boolean
@@ -416,13 +468,15 @@ function TryOn({
   const [cameraRunning, setCameraRunning] = useState(false)
   const [leafCraft, setLeafCraft] = useState(false)
   const poseFrameRef = useRef<PoseFrame | null>(null)
+  const activeDesignSelection =
+    designSelection?.sku.sku_id === selected?.sku_id ? designSelection : null
   const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
   const capturePose = useCallback((frame: PoseFrame | null) => {
     poseFrameRef.current = frame
   }, [])
   useLayoutEffect(() => {
     poseFrameRef.current = null
-  }, [selected?.sku_id, leafCraft])
+  }, [selected?.sku_id, activeDesignSelection, leafCraft])
 
   return (
     <section className={stageMode ? 'tryon-layout stage-mode' : 'tryon-layout'}>
@@ -463,7 +517,8 @@ function TryOn({
             <GarmentOverlay
               frameRef={poseFrameRef}
               appearance={{
-                color: selected?.swatch_hex ?? '#a8a18d',
+                color:
+                  activeDesignSelection?.sku.swatch_hex ?? selected?.swatch_hex ?? '#a8a18d',
                 craft: leafCraft ? 'leaf' : 'none',
               }}
             />
@@ -497,11 +552,23 @@ function TryOn({
             </button>
           ))}
         </div>
-        {selected && (
+        {activeDesignSelection ? (
+          <>
+            <p className="selected-note">
+              当前选择：{activeDesignSelection.product.name} ·{' '}
+              {activeDesignSelection.sku.color_name}
+              {' · '}
+              {activeDesignSelection.craft?.name ?? '不加工艺'}
+            </p>
+            <p className="selected-note">
+              定制选择已传入。当前叠加层使用隔离测试织纹，不代表真实商品纹理或工艺。
+            </p>
+          </>
+        ) : selected ? (
           <p className="selected-note">
             当前选择：{selected.color_name} · 演示价格 ¥{(selected.base_fen / 100).toFixed(2)}
           </p>
-        )}
+        ) : null}
         <button
           className="button button-dark"
           type="button"
