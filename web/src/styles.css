@@ -486,6 +486,21 @@ p {
 .tryon-stage {
   min-width: 0;
 }
+.poster-entry {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  border: 1px solid #e9e7df;
+  border-radius: 5px;
+  padding: 14px;
+  background: #fffefa;
+}
+.poster-entry-note {
+  margin: 0;
+  color: #8a887c;
+  font-size: 11px;
+  line-height: 1.6;
+}
 .camera-panel {
   overflow: hidden;
   border: 1px solid #e9e7df;

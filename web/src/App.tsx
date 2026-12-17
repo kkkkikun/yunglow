@@ -12,6 +12,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadExperience, productSkus, revokeExperience } from './api'
 import CameraPreview from './CameraPreview'
+import { TryOnPosterShare } from './share/TryOnPosterShare'
 import type { Scene, Sku } from './types'
 
 type Tab = 'discover' | 'tryon' | 'stylist' | 'saved' | 'profile'
@@ -449,6 +450,12 @@ function TryOn({
           onRunningChange={cameraState}
           onFinish={stageMode ? onFinishStage : undefined}
         />
+        <div className="poster-entry">
+          <p className="poster-entry-note">
+            当前相机只显示姿态点。接入衣片叠加并取得本地合成画面后，才能生成试穿海报。
+          </p>
+          <TryOnPosterShare input={null} />
+        </div>
       </div>
       <div className="tryon-picker">
         <div className="section-heading">
