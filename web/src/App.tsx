@@ -12,6 +12,8 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadExperience, productSkus, revokeExperience } from './api'
 import CameraPreview from './CameraPreview'
+import GarmentOverlay from './tryon/GarmentOverlay'
+import type { PoseFrame } from './tryon/garment'
 import type { Scene, Sku } from './types'
 
 type Tab = 'discover' | 'tryon' | 'stylist' | 'saved' | 'profile'
@@ -412,7 +414,12 @@ function TryOn({
   onFinishStage: () => void
 }) {
   const [cameraRunning, setCameraRunning] = useState(false)
+  const [leafCraft, setLeafCraft] = useState(false)
+  const poseFrameRef = useRef<PoseFrame | null>(null)
   const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
+  const capturePose = useCallback((frame: PoseFrame | null) => {
+    poseFrameRef.current = frame
+  }, [])
 
   return (
     <section className={stageMode ? 'tryon-layout stage-mode' : 'tryon-layout'}>
@@ -447,7 +454,17 @@ function TryOn({
         <CameraPreview
           key={stageMode ? 'stage' : 'personal'}
           onRunningChange={cameraState}
+          onPoseFrame={capturePose}
           onFinish={stageMode ? onFinishStage : undefined}
+          overlay={
+            <GarmentOverlay
+              frameRef={poseFrameRef}
+              appearance={{
+                color: selected?.swatch_hex ?? '#a8a18d',
+                craft: leafCraft ? 'leaf' : 'none',
+              }}
+            />
+          }
         />
       </div>
       <div className="tryon-picker">
@@ -482,6 +499,16 @@ function TryOn({
             当前选择：{selected.color_name} · 演示价格 ¥{(selected.base_fen / 100).toFixed(2)}
           </p>
         )}
+        <button
+          className="button button-dark"
+          type="button"
+          aria-pressed={leafCraft}
+          onClick={() => setLeafCraft((current) => !current)}
+          style={{ marginTop: 8 }}
+        >
+          {leafCraft ? '取消叶片刺绣' : '添加叶片刺绣'}
+          <span className="tiny-tag">测试工艺</span>
+        </button>
       </div>
       <div className="tryon-status">
         <span className={cameraRunning ? 'status-indicator on' : 'status-indicator'} />
