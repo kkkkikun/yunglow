@@ -88,7 +88,7 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
   "POST /quotes": {"design_id":"d1"},
   "201 quote": {"quote_id":"q1","design_id":"d1","product_version":3,"base_fen":10000,"extra_fen":500,"total_fen":10500,"currency":"CNY","expires_at":"2026-12-17T02:15:00Z"},
   "POST /orders": {"quote_id":"q1"},
-  "200 stylist fallback": {"advice_id":"a1","selection":{"sku_id":"test-blue-M","craft_id":"test-leaf"},"hair":"低马尾","makeup":"淡玫瑰色唇妆","accessories":"银色耳钉","reason":"低马尾露出圆领，银色呼应冷蓝色。","source":"rules","fallback":"timeout"}
+  "201 stylist rules": {"advice_id":"a1","selection":{"sku_id":"test-blue-M","craft_id":"test-leaf","scene_id":null},"hair":"低马尾","makeup":"淡玫瑰色唇妆","accessories":"银色耳钉","reason":"低马尾露出领口线条，银色耳钉与测试蓝协调，测试叶纹刺绣作为局部点缀。","source":"rules","fallback":"disabled","created_at":"2026-12-17T02:00:00Z"}
 }
 ~~~
 
