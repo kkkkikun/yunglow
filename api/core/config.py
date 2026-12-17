@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     llm_api_key: str | None = None
     llm_model: str | None = None
     stylist_timeout_sec: float = Field(default=3.0, gt=0, le=15)
+    merchant_demo_account: str = ""
+    merchant_demo_password: str = ""
+    merchant_demo_id: str = "demo-merchant"
+    merchant_session_ttl_hours: int = 12
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

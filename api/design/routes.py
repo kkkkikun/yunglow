@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from catalog.routes import find_sku, require_user
 from core.models import DesignRecord, QuoteRecord
@@ -29,8 +30,10 @@ def not_found() -> HTTPException:
     return HTTPException(status_code=404, detail="NOT_FOUND")
 
 
-def validate_selection(selection: SelectionInput) -> tuple[dict, dict, dict | None]:
-    match = find_sku(selection.sku_id)
+def validate_selection(
+    selection: SelectionInput, db: Session | None = None
+) -> tuple[dict, dict, dict | None]:
+    match = find_sku(selection.sku_id, db)
     if match is None:
         raise HTTPException(status_code=422, detail="INVALID_INPUT")
     product, sku = match
@@ -69,9 +72,9 @@ def create_design(
     response: Response,
     user_id: str = Depends(require_user),
 ) -> dict:
-    product, _, _ = validate_selection(selection)
     design_id = f"d_{secrets.token_urlsafe(12)}"
     with request.app.state.session_factory() as db:
+        product, _, _ = validate_selection(selection, db)
         record = DesignRecord(
             design_id=design_id,
             user_id=user_id,
@@ -139,7 +142,7 @@ def create_quote(
             craft_id=design.craft_id,
             scene_id=design.scene_id,
         )
-        product, sku, craft = validate_selection(selection)
+        product, sku, craft = validate_selection(selection, db)
         if product["version"] != design.product_version:
             raise HTTPException(status_code=409, detail="REQUOTE")
         base_fen = sku["base_fen"]

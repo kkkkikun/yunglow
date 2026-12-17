@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from catalog.routes import require_user
 from catalog.service import load_catalog
@@ -28,8 +29,8 @@ class EventInput(BaseModel):
         return value
 
 
-def load_scenes() -> list[dict[str, Any]]:
-    return list(load_catalog().scenes.values())
+def load_scenes(db: Session | None = None) -> list[dict[str, Any]]:
+    return list(load_catalog(db).scenes.values())
 
 
 def encode_cursor(revision: int, offset: int) -> str:
@@ -53,7 +54,8 @@ def build_feed(request: Request, user_id: str) -> tuple[list[dict[str, Any]], in
     with request.app.state.session_factory() as db:
         events = list(db.scalars(select(FeedEvent).where(FeedEvent.user_id == user_id)).all())
 
-    all_scenes = load_scenes()
+    with request.app.state.session_factory() as db:
+        all_scenes = load_scenes(db)
     liked_ids = [event.scene_id for event in events if event.event_type == "like"]
     seen_ids = {event.scene_id for event in events}
     liked_scenes = [scene for scene in all_scenes if scene["scene_id"] in liked_ids]
@@ -105,10 +107,10 @@ def create_event(
     response: Response,
     user_id: str = Depends(require_user),
 ) -> dict[str, Any]:
-    scenes = {scene["scene_id"] for scene in load_scenes()}
-    if body.scene_id not in scenes:
-        raise HTTPException(status_code=422, detail="INVALID_INPUT")
     with request.app.state.session_factory() as db:
+        scenes = {scene["scene_id"] for scene in load_scenes(db)}
+        if body.scene_id not in scenes:
+            raise HTTPException(status_code=422, detail="INVALID_INPUT")
         existing = db.get(FeedEvent, (user_id, body.event_id))
         if existing is not None:
             if existing.event_type != body.type or existing.scene_id != body.scene_id:

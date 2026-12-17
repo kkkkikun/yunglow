@@ -8,6 +8,8 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from catalog.routes import require_user
+from catalog.service import load_catalog
+from core.config import get_settings
 from core.models import DesignRecord, QuoteRecord
 from design.routes import SelectionInput, not_found, utc_iso, validate_selection
 from orders.models import OrderKey, OrderRecord
@@ -51,7 +53,12 @@ def build_snapshot(db: Session, quote: QuoteRecord, user_id: str) -> dict:
         raise requote()
     try:
         product, sku, craft = validate_selection(
-            SelectionInput(sku_id=design.sku_id, craft_id=design.craft_id, scene_id=design.scene_id)
+            SelectionInput(
+                sku_id=design.sku_id,
+                craft_id=design.craft_id,
+                scene_id=design.scene_id,
+            ),
+            db,
         )
     except HTTPException as error:
         if error.detail == "SOLD_OUT":
@@ -129,11 +136,14 @@ def create_order(
             )
             if quote is None:
                 raise not_found()
+            snapshot = build_snapshot(db, quote, user_id)
+            product = load_catalog(db).products.get(snapshot["product_id"], {})
             order = OrderRecord(
                 order_no=f"DEMO-{uuid4().hex}",
                 quote_id=quote.quote_id,
                 user_id=user_id,
-                snapshot=build_snapshot(db, quote, user_id),
+                merchant_id=product.get("merchant_id") or get_settings().merchant_demo_id,
+                snapshot=snapshot,
             )
             db.add(order)
             db.flush()

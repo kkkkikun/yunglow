@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from catalog.routes import load_products, require_user
 from core.config import get_settings
@@ -25,11 +26,12 @@ class SelectionInput(BaseModel):
 
 def resolve_selection(
     selection: SelectionInput,
+    db: Session | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], dict | None]:
     product = next(
         (
             item
-            for item in load_products()
+            for item in load_products(db)
             if any(sku["sku_id"] == selection.sku_id for sku in item["skus"])
         ),
         None,
@@ -58,7 +60,7 @@ def resolve_selection(
 
     if selection.scene_id is not None:
         scene = next(
-            (item for item in load_scenes() if item["scene_id"] == selection.scene_id),
+            (item for item in load_scenes(db) if item["scene_id"] == selection.scene_id),
             None,
         )
         if scene is None or scene.get("status") != "published":
@@ -71,10 +73,10 @@ def resolve_selection(
     return product, sku, craft
 
 
-def load_scene_context(scene_id: str | None) -> dict[str, Any] | None:
+def load_scene_context(scene_id: str | None, db: Session | None = None) -> dict[str, Any] | None:
     if scene_id is None:
         return None
-    return next((item for item in load_scenes() if item["scene_id"] == scene_id), None)
+    return next((item for item in load_scenes(db) if item["scene_id"] == scene_id), None)
 
 
 def make_rule_advice(sku: dict[str, Any], craft: dict | None, scene: dict | None) -> dict[str, str]:
@@ -137,8 +139,9 @@ def create_advice(
     request: Request,
     user_id: str = Depends(require_user),
 ) -> dict[str, Any]:
-    product, sku, craft = resolve_selection(selection)
-    scene = load_scene_context(selection.scene_id)
+    with request.app.state.session_factory() as db:
+        product, sku, craft = resolve_selection(selection, db)
+        scene = load_scene_context(selection.scene_id, db)
     settings = get_settings()
     source = "rules"
     fallback = "disabled"

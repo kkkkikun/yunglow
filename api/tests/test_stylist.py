@@ -78,7 +78,7 @@ def test_published_scene_must_match_selected_sku(tmp_path, monkeypatch):
 
         monkeypatch.setattr(
             "stylist.routes.load_scenes",
-            lambda: [
+            lambda db=None: [
                 {
                     "scene_id": "test-scene-a-blue-casual",
                     "status": "draft",
