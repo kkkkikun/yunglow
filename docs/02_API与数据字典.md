@@ -32,8 +32,8 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 | PUT · DELETE /me/favorites/{kind}/{id} | | PUT 返回 Favorite，删除 204，均幂等 |
 | POST /designs · GET /designs/{id} | POST 传 Selection | Design，服务端核可生产组合，GET 限本人 |
 | POST /quotes | {design_id} | Quote，校验当前授权、价格、库存、选项 |
-| POST /stylist | Selection，scene_id 可省略 | Advice，保存可收藏的建议，校验场景与款式 |
-| GET /stylist/{id} | | 本人 Advice |
+| POST /stylist | Selection，scene_id 可省略 | Advice，服务端校验当前商品、SKU、工艺和已发布场景后保存建议 |
+| GET /stylist/{id} | | 本人 Advice，其他用户不可读 |
 | POST /orders | {quote_id}，必传 Idempotency-Key | 新建 201 或重放 200，返回 Order |
 | GET /orders · GET /orders/{order_no} | | 本人 Order 列表或单条 |
 | GET /merchant/products · GET /merchant/scenes | | 本店 Product 列表（含授权状态）或 Scene 列表（含草稿、审核信息） |
@@ -42,9 +42,17 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 | GET /merchant/orders · GET /merchant/orders/{order_no} | 列表可按 order_no 精确过滤 | 本店 Order 列表或详情，读取同一历史快照 |
 | GET /merchant/stats | | {published_count,demo_order_count}，本店累计整数，不计真实销量 |
 
-当前开发分支已实现 `/designs` 保存与本人读取，以及 `/quotes` 服务端报价。它们仅使用 Y01 隔离测试目录中的商品样例，完成后端接口联调，不代表 Y05 的授权商品目录或企业定价，也不提供库存预留和订单创建。
+当前开发分支支持 `/designs`、`/quotes` 与用户侧 `/orders`，均按当前目录中的 SKU 校验商品、库存及可选工艺，价格由服务端计算。订单不代表企业定价、真实库存预留、支付或履约。请求与响应可对照 [order-request.json](../contracts/examples/order-request.json) 和 [order.json](../contracts/examples/order.json)。
+
+演示订单接受 1–128 字符的非空白 `Idempotency-Key`；换键重放也登记这个键，之后不可配另一张报价。已写入订单不受报价过期或目录改价影响。新建时库存不足为 `SOLD_OUT`，报价过期、授权或工艺变化、商品版本或金额不符为 `REQUOTE`。订单列表按创建顺序倒序，`next_cursor` 为最后一项的订单号，非本人或未知游标报 `BAD_CURSOR`（400）；详情越权仍为 404。
 
 Y17 认领人首次按授权清单导入商品和场景草稿。changes 仅允许非空子集 name（已授权款式展示名）、fabric、skus（按 sku_id 指定 color_name、swatch_hex、base_fen 的变更）、crafts（按 craft_id 指定 extra_fen、enabled 的变更），ID 必须属于本款。色卡校正必须与获授权的实拍及试穿纹理一致。更换实物颜色需另备对应 SKU 和素材，不允许仅修改色值代替。整单元事务更新，product.version 加一。更名、影响外观或绑定时关联场景退回 draft，重审前隐藏。改价从当前 SKU 重新投影，禁改历史。Feed 仅读取已发布视图，服务端校验发布条件。
+
+Y05 目录只读：列表和详情仅展示授权已发布的商品，列表按 `product_id` 升序，`limit` 默认 20（最大 50），非空 `next_cursor` 指向本页最后一个商品；游标对应商品不再可见时返回 `BAD_CURSOR`，从第一页重读。目录内 `find_sku(sku_id)` 返回同次目录读取的 (Product, Sku) 或空，供定制、报价和新建演示订单共用。
+
+目录可用服务端环境变量 `YUNGLOW_CATALOG_DIR` 指向受控只读目录，文件为 `products.json` 与 `scenes.json`，均含 `items` 数组。真实商品须有明确的 `authorized: true`、`status: published` 和内部授权编号；真实场景须有内部授权编号、发布审核人及带时区的审核时间。审核和授权凭据编号不出现在读接口。服务端不从上传内容产生授权状态，也不从热点采信价格。场景只有全部热点合法且引用同一目录当前可展示 SKU 才进 Feed，重复 SKU 或重复坐标均视为无效。未确认企业商品清单、素材授权、场景审核前，不向该目录导入真实数据。
+
+不配置目录时，只有 `APP_ENV=dev/demo/test` 会使用仓内隔离样例，公开响应的商品与场景含 `is_test_data: true`；其他环境无目录即返回空目录。明确配置的目录读取失败时不回退样例。本卡不引入第二套数据库或商家写接口；后续 Y17 写路径应复用同一发布校验。
 
 ## 字段字典
 
@@ -52,11 +60,11 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 
 | 对象 | 字段与约束 |
 |---|---|
-| Product | product_id:ID，name、fabric:text，version:int≥1，authorized:bool，rights_ref:ID（内部授权凭据），skus、crafts 见接口表 |
+| Product | product_id:ID，name、fabric:text，version:int≥1，authorized:bool，status:draft/published/rejected，is_test_data:bool，rights_ref:ID（内部授权凭据），skus、crafts 见接口表 |
 | SkuSummary | sku_id、product_id:ID，color_name:text，base_fen:int，photo_url:text（授权实拍），image_kind 固定 real_photo |
 | Sku | SkuSummary 加 size、swatch_hex（#RRGGBB）、texture_url:text，stock:int≥0，allowed_craft_ids:ID[]。颜色规格由 SKU 唯一确定，纹理仅供预览 |
 | Craft | craft_id:ID，name、position、overlay_url:text，extra_fen:int，enabled:bool。仅允许 SKU 白名单内已启用项。overlay_url 表示预设纹样或刺绣图，未开放自填文字 |
-| Scene | scene_id:ID，image_url:text，image_kind 固定 ai_inspiration，tags:text[]，hotspots:Hotspot[]，status:draft/published/rejected，version:int，reason:text?（动态），内部 rights_ref:ID、reviewer_id:ID?、reviewed_at:time? |
+| Scene | scene_id:ID，image_url:text，image_kind 固定 ai_inspiration，tags:text[]，hotspots:Hotspot[]，status:draft/published/rejected，is_test_data:bool，version:int，reason:text?（动态），内部 rights_ref:ID、reviewer_id:ID?、reviewed_at:time? |
 | Hotspot | x、y 为原图左上起算的 0–1 小数，sku_id:ID。读时附 sku:SkuSummary，写时不得附价格、属性或实拍。至少一个有效热点才可发布 |
 | Preferences | colors、styles、occasions:text[]，budget_max_fen:int?。空数组代表不限 |
 | Event | event_id:ID，type:like/skip/dwell/save/product_click/cart/purchase，scene_id:ID，sku_id:ID?，dwell_ms:int? 仅停留必填且非负。服务端附 created_at:time、revision:int，purchase 只允许订单服务在有场景时产生，同一订单只记一次。无场景订单不写场景事件，商家计数按订单表统计。演示购买不强化个人喜好 |
@@ -64,7 +72,7 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 | Selection | sku_id:ID，craft_id:ID?（空表示无附加工艺），scene_id:ID?。场景若有须绑定同款，可切换该款真实颜色 |
 | Design | Selection 加 design_id:ID、product_version:int、created_at:time，保存后不可原地换色，修改生成新方案 |
 | Quote | quote_id、design_id:ID，product_version、base_fen、extra_fen、total_fen:int，currency 固定 CNY，expires_at:time，建议 15 分钟，合计为基础价加选中工艺费 |
-| Advice | advice_id:ID，selection:Selection，hair、makeup、accessories、reason:text，source:model/rules，fallback:disabled/timeout/upstream/invalid/null，仅模型成功为 null |
+| Advice | advice_id:ID，selection:Selection，hair、makeup、accessories、reason:text，source:model/rules，fallback:disabled/timeout/upstream/invalid/null，仅模型成功为 null，created_at:time |
 | Order | order_no:text 全局唯一，quote_id:ID 唯一，created_at:time，is_demo 固定 true，status 固定 demo_created，snapshot:Snapshot，内部保留 merchant_id、user_id、幂等键和请求摘要 |
 | Snapshot | product_id、sku_id、design_id:ID，name、fabric、size、color_name、swatch_hex、photo_url:text（不可覆盖资产地址），craft_id:ID?、craft_name、position:text?，product_version、base_fen、extra_fen、total_fen:int，currency:CNY。逐值复制，不动态回查 |
 
@@ -80,7 +88,7 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
   "POST /quotes": {"design_id":"d1"},
   "201 quote": {"quote_id":"q1","design_id":"d1","product_version":3,"base_fen":10000,"extra_fen":500,"total_fen":10500,"currency":"CNY","expires_at":"2026-12-17T02:15:00Z"},
   "POST /orders": {"quote_id":"q1"},
-  "200 stylist fallback": {"advice_id":"a1","selection":{"sku_id":"test-blue-M","craft_id":"test-leaf"},"hair":"低马尾","makeup":"淡玫瑰色唇妆","accessories":"银色耳钉","reason":"低马尾露出圆领，银色呼应冷蓝色。","source":"rules","fallback":"timeout"}
+  "201 stylist rules": {"advice_id":"a1","selection":{"sku_id":"test-blue-M","craft_id":"test-leaf","scene_id":null},"hair":"低马尾","makeup":"淡玫瑰色唇妆","accessories":"银色耳钉","reason":"低马尾露出领口线条，银色耳钉与测试蓝协调，测试叶纹刺绣作为局部点缀。","source":"rules","fallback":"disabled","created_at":"2026-12-17T02:00:00Z"}
 }
 ~~~
 
@@ -88,7 +96,7 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 
 1. 写单示例头 Idempotency-Key 为 test-k1。先按用户和键查旧结果，同键同载荷直接重放，异载荷拒绝。同用户同报价换键仍返回原单。新单在 SQLite 文件单事务内重查授权、归属、版本、库存、有效期和金额，失效返回 REQUOTE 或 SOLD_OUT。唯一约束兜底并发，提交后才响应，失败全回滚。演示库独立，不扣真实库存、不触发支付或履约。
 2. Feed 两视图共享候选和游标。固定测试中同标签点赞每项加 3 分，同分按 scene_id，已提交 like/skip 的场景从当前用户后续候选中移除，同款仅一款时仍展示不同场景。排序版本变化丢弃旧游标，reason 明示命中标签。仅为测试基线。
-3. 搭配由服务端解出商品、真色和工艺。存在 scene_id 时核验已发布且绑定同款，再使用场景标签。缺省时仅按商品方案给建议，不编造场景。建议上游限时 3 秒，无配置直接规则，超时、非成功、空字段或非法输出均回退。前端显示“规则建议”和原因，切换选择后忽略过期响应。不得用建议写回商品。
+3. 搭配由服务端解出商品、真色和工艺。存在 scene_id 时核验已发布且绑定同款，再使用场景标签。缺省时仅按商品方案给建议，不编造场景。建议上游限时 3 秒，无配置直接规则，超时、非成功、空字段或非法输出均回退。前端显示“规则建议”和原因，切换选择后忽略过期响应。不得用建议写回商品。`Advice` 按用户持久化，读取时校验所有权。
 4. 本地组件输入 Selection、Sku、Craft?、品牌和商品名。试穿组件按 sku_id 加载本地锚点与纹理，输出 ready/denied/lost/stopped 和用户主动生成的 PNG Blob。页面离开时调用 stop，释放轨道和临时 URL。海报渲染品牌、商品、色、工艺与“试穿效果示意”，附图按来源标注。手机由用户点击分享文件，桌面下载。无实时视频、海报或照片上传端点。手机轻量与门店大屏共用以上契约。推理设备、帧率和降级状态仅作本地诊断，不改 Selection 或订单。
 5. 大屏结束体验先停相机、清画布与内存中的选择、建议、海报和用户缓存，忽略迟到响应，再撤销 U。成功后才能开启新会话。网络失败保持遮挡、提示重试，刷新或后退仍须先检查未完成退出状态，不得恢复上一位内容。下载到本机的文件由现场人员另行清理。
 

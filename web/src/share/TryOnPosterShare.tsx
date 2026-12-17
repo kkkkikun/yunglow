@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { canSharePoster, renderPoster, sharePoster, type PosterInput } from './poster'
+
+type ShareInput = Omit<PosterInput, 'frame'> & {
+  frame: Blob | ((signal: AbortSignal) => Promise<Blob>)
+}
 
 type Generation = { phase: 'generating' } | { phase: 'ready'; file: File } | { phase: 'failed' }
 
-function sameInput(a: PosterInput | null, b: PosterInput | null): boolean {
+function sameInput(a: ShareInput | null, b: ShareInput | null): boolean {
   if (a === null || b === null) return a === b
   return (
     a.frame === b.frame &&
@@ -87,7 +91,7 @@ function PosterPreview({ file }: { file: File }) {
 }
 
 /** 拿到本地合成的试穿画面后，在试穿页挂载。 */
-export function TryOnPosterShare({ input }: { input: PosterInput | null }) {
+export function TryOnPosterShare({ input }: { input: ShareInput | null }) {
   const [selection, setSelection] = useState(() => ({
     input: input && { ...input },
     revision: 0,
@@ -99,11 +103,11 @@ export function TryOnPosterShare({ input }: { input: PosterInput | null }) {
   return <PosterControls key={selection.revision} input={input} />
 }
 
-function PosterControls({ input }: { input: PosterInput | null }) {
+function PosterControls({ input }: { input: ShareInput | null }) {
   const [current, setGeneration] = useState<Generation>()
   const operation = useRef<AbortController | null>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     return () => operation.current?.abort()
   }, [])
 
@@ -114,7 +118,10 @@ function PosterControls({ input }: { input: PosterInput | null }) {
     operation.current = controller
     setGeneration({ phase: 'generating' })
     try {
-      const file = await renderPoster(input, undefined, controller.signal)
+      const frame =
+        typeof input.frame === 'function' ? await input.frame(controller.signal) : input.frame
+      if (controller.signal.aborted) return
+      const file = await renderPoster({ ...input, frame }, undefined, controller.signal)
       if (!controller.signal.aborted) setGeneration({ phase: 'ready', file })
     } catch {
       if (!controller.signal.aborted) setGeneration({ phase: 'failed' })

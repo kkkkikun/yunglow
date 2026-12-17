@@ -88,6 +88,13 @@ export function isSameSelection(a: Selection, b: Selection): boolean {
   return a.sku_id === b.sku_id && a.craft_id === b.craft_id && a.scene_id === b.scene_id
 }
 
+export function matchingSavedDesignId(
+  saved: SavedDesign | null,
+  selection: Selection | null,
+): string | undefined {
+  return saved && selection && isSameSelection(saved, selection) ? saved.design_id : undefined
+}
+
 export function usableSavedDesign(saved: SavedDesign, preview: Preview): boolean {
   return (
     saved.product_version === preview.product.version &&

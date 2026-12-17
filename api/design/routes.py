@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
-from catalog.routes import find_product, require_user
+from catalog.routes import find_sku, require_user
 from core.models import DesignRecord, QuoteRecord
 
 router = APIRouter(tags=["design"])
@@ -30,12 +30,12 @@ def not_found() -> HTTPException:
 
 
 def validate_selection(selection: SelectionInput) -> tuple[dict, dict, dict | None]:
-    product = find_product("test-cashmere-crewneck")
+    match = find_sku(selection.sku_id)
+    if match is None:
+        raise HTTPException(status_code=422, detail="INVALID_INPUT")
+    product, sku = match
     if not product["authorized"]:
         raise HTTPException(status_code=409, detail="REVIEW_REQUIRED")
-    sku = next((item for item in product["skus"] if item["sku_id"] == selection.sku_id), None)
-    if sku is None:
-        raise HTTPException(status_code=422, detail="INVALID_INPUT")
     if sku["stock"] <= 0:
         raise HTTPException(status_code=409, detail="SOLD_OUT")
     if selection.craft_id is not None:

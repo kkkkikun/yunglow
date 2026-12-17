@@ -3,6 +3,7 @@ import productsExample from '../../../contracts/examples/products.json'
 import {
   allowedCrafts,
   choose,
+  matchingSavedDesignId,
   selectionFor,
   sellableSkus,
   usableSavedDesign,
@@ -61,5 +62,29 @@ describe('直接选款', () => {
     expect(usableSavedDesign({ ...saved, product_version: 0 }, preview)).toBe(false)
     expect(usableSavedDesign({ ...saved, craft_id: 'stale' }, preview)).toBe(false)
     expect(usableSavedDesign(saved, choose([product], product.skus[1].sku_id)!)).toBe(false)
+  })
+
+  it('SKU 或工艺切换后不把旧保存方案交给定制页重开', () => {
+    const preview = choose([product], product.skus[0].sku_id, product.crafts[0].craft_id)!
+    const saved: SavedDesign = {
+      ...selectionFor(preview),
+      design_id: 'd_saved',
+      product_version: product.version,
+      created_at: '2026-12-17T01:00:00Z',
+    }
+
+    expect(matchingSavedDesignId(saved, selectionFor(preview))).toBe('d_saved')
+    expect(
+      matchingSavedDesignId(saved, {
+        ...selectionFor(preview),
+        sku_id: product.skus[1].sku_id,
+      }),
+    ).toBeUndefined()
+    expect(
+      matchingSavedDesignId(saved, {
+        ...selectionFor(preview),
+        craft_id: null,
+      }),
+    ).toBeUndefined()
   })
 })
