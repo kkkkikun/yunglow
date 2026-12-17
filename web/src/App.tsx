@@ -9,9 +9,11 @@ import {
   Sparkles,
   UserRound,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { loadExperience, productSkus, revokeExperience } from './api'
 import CameraPreview from './CameraPreview'
+import GarmentOverlay from './tryon/GarmentOverlay'
+import type { PoseFrame } from './tryon/garment'
 import { DesignPanel } from './design/DesignPanel'
 import type { Preview, SavedDesign } from './design/design'
 import type { Scene, Sku } from './types'
@@ -464,9 +466,17 @@ function TryOn({
   onFinishStage: () => void
 }) {
   const [cameraRunning, setCameraRunning] = useState(false)
+  const [leafCraft, setLeafCraft] = useState(false)
+  const poseFrameRef = useRef<PoseFrame | null>(null)
   const activeDesignSelection =
     designSelection?.sku.sku_id === selected?.sku_id ? designSelection : null
   const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
+  const capturePose = useCallback((frame: PoseFrame | null) => {
+    poseFrameRef.current = frame
+  }, [])
+  useLayoutEffect(() => {
+    poseFrameRef.current = null
+  }, [selected?.sku_id, activeDesignSelection, leafCraft])
 
   return (
     <section className={stageMode ? 'tryon-layout stage-mode' : 'tryon-layout'}>
@@ -501,7 +511,18 @@ function TryOn({
         <CameraPreview
           key={stageMode ? 'stage' : 'personal'}
           onRunningChange={cameraState}
+          onPoseFrame={capturePose}
           onFinish={stageMode ? onFinishStage : undefined}
+          overlay={
+            <GarmentOverlay
+              frameRef={poseFrameRef}
+              appearance={{
+                color:
+                  activeDesignSelection?.sku.swatch_hex ?? selected?.swatch_hex ?? '#a8a18d',
+                craft: leafCraft ? 'leaf' : 'none',
+              }}
+            />
+          }
         />
       </div>
       <div className="tryon-picker">
@@ -540,7 +561,7 @@ function TryOn({
               {activeDesignSelection.craft?.name ?? '不加工艺'}
             </p>
             <p className="selected-note">
-              已接收定制选择信息；当前相机只显示姿态点，衣片尚未应用该选择。
+              定制选择已传入。当前叠加层使用隔离测试织纹，不代表真实商品纹理或工艺。
             </p>
           </>
         ) : selected ? (
@@ -548,6 +569,16 @@ function TryOn({
             当前选择：{selected.color_name} · 演示价格 ¥{(selected.base_fen / 100).toFixed(2)}
           </p>
         ) : null}
+        <button
+          className="button button-dark"
+          type="button"
+          aria-pressed={leafCraft}
+          onClick={() => setLeafCraft((current) => !current)}
+          style={{ marginTop: 8 }}
+        >
+          {leafCraft ? '取消叶片刺绣' : '添加叶片刺绣'}
+          <span className="tiny-tag">测试工艺 · 测试织物纹理</span>
+        </button>
       </div>
       <div className="tryon-status">
         <span className={cameraRunning ? 'status-indicator on' : 'status-indicator'} />
