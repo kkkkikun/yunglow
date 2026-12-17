@@ -1,0 +1,3195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>YUNGLOW 暖绒 · H5 体验原型</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f5f5f7;
+  --surface-2: #ebebee;
+  --ink: #0a0a0a;
+  --ink-2: #3a3a3c;
+  --muted: #7c7c82;
+  --muted-2: #a8a8ae;
+  --line: rgba(10, 10, 10, 0.07);
+  --line-strong: rgba(10, 10, 10, 0.14);
+  --glass: rgba(255, 255, 255, 0.84);
+  --glass-dark: rgba(12, 12, 14, 0.56);
+  --accent-like: #e53945;
+  --accent-ok: #1b8a5a;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --pill: 9999px;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.15);
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "tnum" 1;
+}
+
+button, input, a { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+img { display: block; max-width: 100%; }
+
+/* ── Desktop H5 Device Frame Toggle Mode ── */
+body.phone-frame {
+  background: #f0f0f2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 16px 32px;
+}
+
+.frame-toolbar {
+  display: none;
+  width: 100%;
+  max-width: 404px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+body.phone-frame .frame-toolbar { display: flex; }
+
+.app-viewport {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative;
+}
+
+body.phone-frame .app-viewport {
+  width: 394px;
+  height: 852px;
+  min-height: 0;
+  border-radius: 44px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-shadow: 0 32px 90px rgba(0,0,0,0.16), 0 0 0 8px #141416, 0 0 0 10px rgba(0,0,0,0.08);
+  scrollbar-width: none;
+  transform: translateZ(0);
+}
+body.phone-frame .app-viewport::-webkit-scrollbar { display: none; }
+
+/* ── Top Navigation Bar ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 58px;
+  padding: 0 clamp(16px, 3.2vw, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--line);
+}
+body.phone-frame .topbar { padding: 0 16px; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: -0.02em;
+}
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+.brand-name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+.top-center {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border-radius: var(--pill);
+  padding: 3px;
+  gap: 2px;
+}
+.seg-btn {
+  padding: 6px 14px;
+  border-radius: var(--pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all 0.22s var(--ease);
+}
+.seg-btn.active {
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.icon-pill {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.18s var(--ease), transform 0.15s var(--ease);
+}
+.icon-pill:hover { background: var(--surface-2); }
+.icon-pill:active { transform: scale(0.96); }
+.icon-pill.dark { background: var(--ink); color: #fff; }
+.icon-pill.dark:hover { background: #262628; }
+
+.icon-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--ink);
+  position: relative;
+  transition: transform 0.16s var(--ease), background 0.18s var(--ease);
+}
+.icon-circle:hover { background: var(--surface-2); }
+.icon-circle:active { transform: scale(0.92); }
+.icon-circle.glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+.icon-circle.liked { color: var(--accent-like); }
+
+/* ── Main Container ── */
+.page-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px clamp(14px, 3vw, 32px) 116px;
+  overflow-x: clip;
+}
+.page-wrap.flush-mobile {
+  max-width: 520px;
+  padding: 10px 14px 116px;
+}
+body.phone-frame .page-wrap {
+  max-width: 100%;
+  padding: 12px 14px 108px;
+}
+body.phone-frame .desktop-only { display: none !important; }
+
+/* ── Prototype Whisper Notice ── */
+.whisper-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 13px;
+  margin-bottom: 12px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.whisper-bar span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.whisper-bar span:last-child {
+  flex: none;
+  color: var(--muted-2);
+}
+.whisper-bar strong { color: var(--ink-2); font-weight: 600; }
+
+/* ── Scene Signature: Full-Bleed Lookbook Feed ── */
+.feed-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.feed-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 3.85;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #eceae6;
+  user-select: none;
+  animation: fadeUp 0.45s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.feed-card > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease);
+}
+.feed-card:hover > img { transform: scale(1.018); }
+
+.feed-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.14) 0%, rgba(0,0,0,0) 22%),
+    linear-gradient(0deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.08) 28%, rgba(0,0,0,0) 52%);
+}
+
+.source-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.source-pill .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.source-pill.dark {
+  background: rgba(15, 15, 17, 0.64);
+  color: #fff;
+}
+.source-pill.dark .dot { background: #fff; }
+
+.feed-more {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+}
+
+/* Interactive Pulsing Hotspots (Scene Signature!) */
+.hotspot-dot {
+  position: absolute;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  transition: transform 0.25s var(--ease), background 0.25s var(--ease);
+}
+.hotspot-dot::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  animation: pulseRing 2.6s ease-out infinite;
+}
+.hotspot-dot .core {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+  transition: all 0.22s var(--ease);
+}
+.hotspot-dot.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  transform: translate(-50%, -50%) scale(1.08);
+}
+.hotspot-dot.active::before { animation: none; opacity: 0; }
+.hotspot-dot.active .core {
+  width: 14px;
+  height: 14px;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.hotspot-dot.in-bag {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #fff;
+}
+.hotspot-dot.in-bag .core {
+  width: 15px;
+  height: 15px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+@keyframes pulseRing {
+  0% { transform: scale(0.82); opacity: 0.8; }
+  70% { transform: scale(1.38); opacity: 0; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+.feed-side-rail {
+  position: absolute;
+  right: 14px;
+  bottom: 18px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feed-caption {
+  position: absolute;
+  left: 16px;
+  right: 68px;
+  bottom: 18px;
+  z-index: 3;
+  color: #fff;
+}
+.feed-caption .brand-tag {
+  font-size: 10px;
+  font-family: var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+.feed-caption h3 {
+  margin: 4px 0 3px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.22);
+}
+.feed-caption .sub {
+  font-size: 12px;
+  opacity: 0.9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Floating Scene Product Card (appears on hotspot tap!) */
+.scene-pop {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 20px;
+  padding: 13px;
+  box-shadow: var(--shadow-lg);
+  animation: popIn 0.28s var(--ease) both;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.scene-pop-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.scene-pop-thumb {
+  width: 62px;
+  height: 74px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--surface);
+  flex: none;
+}
+.scene-pop-info { flex: 1; min-width: 0; }
+.scene-pop-brand {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.scene-pop-title {
+  margin: 3px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.scene-pop-price {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.scene-pop-hotspot-note {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface);
+  padding: 2px 8px;
+  border-radius: var(--pill);
+}
+.scene-pop-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+/* ── Buttons (Scene Pill Aesthetic) ── */
+.btn-black {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.16s var(--ease), background 0.2s var(--ease);
+}
+.btn-black:hover { background: #222224; }
+.btn-black:active { transform: scale(0.97); }
+.btn-black.added {
+  background: #8e8e93;
+  color: #fff;
+}
+
+.btn-soft {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.16s var(--ease), background 0.2s var(--ease);
+}
+.btn-soft:hover { background: var(--surface-2); }
+.btn-soft:active { transform: scale(0.97); }
+
+.btn-outline {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--pill);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.16s var(--ease), border-color 0.2s var(--ease);
+}
+.btn-outline:hover { border-color: var(--ink); }
+.btn-outline:active { transform: scale(0.97); }
+
+/* ── Scene Explore: Search Bar + Pill Chips + Clean 2-Col Grid ── */
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border-radius: var(--pill);
+  height: 44px;
+  padding: 0 14px;
+  gap: 9px;
+  margin-bottom: 12px;
+  transition: box-shadow 0.2s var(--ease), background 0.2s var(--ease);
+}
+.search-box:focus-within {
+  background: var(--bg);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.search-box input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--ink);
+}
+.search-box input::placeholder { color: var(--muted-2); }
+.search-clear {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #c7c7cc;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+
+.chips-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 14px;
+  scrollbar-width: none;
+}
+.chips-row::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all 0.2s var(--ease);
+}
+.chip.active {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 760px) {
+  body:not(.phone-frame) .explore-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.explore-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+  cursor: pointer;
+  animation: fadeUp 0.42s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+.explore-card-media {
+  position: relative;
+  aspect-ratio: 3 / 3.8;
+  overflow: hidden;
+  background: #eceae6;
+}
+.explore-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+.explore-card:hover .explore-card-media img { transform: scale(1.04); }
+.explore-card-grad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0) 44%);
+  pointer-events: none;
+}
+.explore-card-heart {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  z-index: 2;
+}
+.explore-card-heart.liked { color: var(--accent-like); }
+.explore-card-foot {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 10px;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6px;
+}
+.explore-card-foot strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.28);
+}
+.explore-card-foot span {
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0.92;
+  white-space: nowrap;
+}
+
+.pref-explain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* ── Design Studio Page ── */
+.design-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.design-layout > * {
+  min-width: 0;
+}
+@media (min-width: 860px) {
+  body:not(.phone-frame) .design-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 28px;
+    align-items: start;
+  }
+}
+
+.studio-stage {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  aspect-ratio: 4 / 4.15;
+  background: #eceae5;
+}
+.studio-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 0.35s var(--ease), transform 0.5s var(--ease);
+}
+.embroidery-badge {
+  position: absolute;
+  left: 56%;
+  top: 41%;
+  transform: translate(-50%, -50%);
+  padding: 5px 10px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  animation: popIn 0.25s var(--ease) both;
+}
+.studio-thumbs {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 10px 2px 2px;
+  scrollbar-width: none;
+}
+.studio-thumbs::-webkit-scrollbar { display: none; }
+.studio-thumb {
+  width: 54px;
+  height: 64px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex: none;
+  border: 2px solid transparent;
+  opacity: 0.62;
+  transition: all 0.2s var(--ease);
+}
+.studio-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.studio-thumb.active {
+  border-color: var(--ink);
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.studio-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.studio-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.studio-head .eyebrow {
+  font-size: 10.5px;
+  font-family: var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.studio-head h1 {
+  margin: 4px 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.studio-head .price-lg {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.spec-group {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.spec-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 11px;
+  font-size: 12.5px;
+}
+.spec-label strong { font-weight: 600; color: var(--ink); }
+.spec-label span { color: var(--muted); font-size: 12px; }
+
+.swatches-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.swatch-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.14);
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.swatch-btn.active {
+  box-shadow: 0 0 0 2px var(--ink);
+  transform: scale(1.08);
+}
+
+.pill-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pill-choice {
+  height: 38px;
+  padding: 0 15px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s var(--ease);
+}
+.pill-choice.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.pill-choice small { opacity: 0.72; font-size: 11px; }
+
+.design-cta-bar {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+/* ── Try-On Studio Page ── */
+.tryon-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.tryon-layout > * { min-width: 0; }
+@media (min-width: 860px) {
+  body:not(.phone-frame) .tryon-layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 24px;
+    align-items: start;
+  }
+}
+
+.mirror-frame {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  aspect-ratio: 3 / 4.2;
+  background: radial-gradient(circle at 50% 25%, #2c2d31 0%, #141416 100%);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.mirror-frame.stage-mode {
+  aspect-ratio: 16 / 10;
+}
+.mirror-guide {
+  position: relative;
+  width: 58%;
+  height: 70%;
+  border: 1.5px dashed rgba(255,255,255,0.28);
+  border-radius: 120px 120px 26px 26px;
+  display: grid;
+  place-items: center;
+  transition: all 0.35s var(--ease);
+}
+.mirror-frame.active .mirror-guide {
+  border-color: rgba(255,255,255,0.65);
+  background: rgba(255,255,255,0.03);
+}
+.mirror-garment-ghost {
+  width: 78%;
+  max-width: 240px;
+  border-radius: 16px;
+  opacity: 0.9;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  transition: filter 0.3s var(--ease), transform 0.35s var(--ease);
+}
+.mirror-pose-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pose-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 5px rgba(74, 222, 128, 0.22);
+}
+
+.mirror-hud-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.mirror-hud-top .source-pill {
+  position: static;
+  white-space: nowrap;
+}
+.mirror-hud-bottom {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: rgba(20, 20, 22, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-clean {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+.card-clean.soft {
+  background: var(--surface);
+  border-color: transparent;
+}
+
+.ios-switch {
+  width: 44px;
+  height: 26px;
+  border-radius: var(--pill);
+  background: #d2d2d7;
+  position: relative;
+  transition: background 0.22s var(--ease);
+}
+.ios-switch::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+  transition: transform 0.22s var(--ease);
+}
+.ios-switch.on { background: var(--ink); }
+.ios-switch.on::after { transform: translateX(18px); }
+
+/* ── Stylist / Advice ── */
+.stylist-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.stylist-row:first-of-type { border-top: 0; padding-top: 4px; }
+.stylist-row span { font-size: 12px; color: var(--muted); flex: none; width: 52px; }
+.stylist-row strong { font-size: 13.5px; font-weight: 500; text-align: right; line-height: 1.5; }
+
+/* ── Bag & Confirmed (Exact Scene 00:29–00:31 Aesthetic!) ── */
+.bag-header {
+  text-align: center;
+  padding: 10px 0 22px;
+}
+.bag-header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.bag-header p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.bag-item {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+.bag-item img {
+  width: 66px;
+  height: 82px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--surface);
+  flex: none;
+}
+.bag-item-info { flex: 1; min-width: 0; }
+.bag-item-brand {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.bag-item-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  margin: 3px 0 4px;
+}
+.bag-item-spec {
+  font-size: 12px;
+  color: var(--muted);
+}
+.bag-item-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+.qty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.bag-summary {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 18px;
+}
+.bag-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+.bag-total-row span { font-size: 14px; color: var(--muted); }
+.bag-total-row strong { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+
+.confirmed-screen {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 16px;
+  animation: fadeUp 0.35s var(--ease) both;
+}
+.confirmed-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  animation: popIn 0.35s var(--ease) both;
+}
+.confirmed-screen h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.confirmed-screen .order-no {
+  margin: 8px 0 22px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ── Poster Share ── */
+.poster-card {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-width: 390px;
+  margin: 0 auto 18px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #1a1a1c;
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+}
+.poster-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.poster-overlay {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0.68) 100%);
+}
+
+/* ── Profile ── */
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.kv-row:first-of-type { border-top: 0; }
+.kv-row .k { color: var(--muted); }
+
+/* ── Merchant Console (Minimal Luxury SaaS) ── */
+.merchant-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: calc(100vh - 58px);
+}
+.merchant-rail {
+  background: #0d0d0f;
+  color: #fff;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.merchant-rail .rail-title {
+  font-size: 10px;
+  font-family: var(--mono);
+  letter-spacing: 0.12em;
+  color: #8e8e93;
+  padding: 0 12px 10px;
+}
+.merchant-rail button {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #b4b4ba;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.merchant-rail button.active, .merchant-rail button:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+.merchant-content {
+  padding: 26px clamp(18px, 3vw, 40px) 64px;
+  background: #fafafa;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stat-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+.stat-card small { font-size: 11.5px; color: var(--muted); }
+.stat-card strong { display: block; margin-top: 8px; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+.data-table-wrap {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 560px;
+}
+.data-table th, .data-table td {
+  text-align: left;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.data-table th { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+.data-table tr:last-child td { border-bottom: 0; }
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  font-size: 11px;
+  font-weight: 500;
+}
+.badge-pill.ok { background: #e8f5ee; color: var(--accent-ok); }
+
+@media (max-width: 760px) {
+  .merchant-shell { grid-template-columns: 1fr; }
+  .merchant-rail { flex-direction: row; overflow-x: auto; padding: 10px 12px; }
+  .merchant-rail .rail-title { display: none; }
+  .merchant-rail button { white-space: nowrap; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+body.phone-frame .merchant-shell { grid-template-columns: 1fr; }
+body.phone-frame .merchant-rail { flex-direction: row; overflow-x: auto; padding: 10px 12px; }
+body.phone-frame .merchant-rail .rail-title { display: none; }
+body.phone-frame .merchant-rail button { white-space: nowrap; }
+body.phone-frame .stat-grid { grid-template-columns: repeat(2, 1fr); }
+
+/* ── Flagship Store Large Screen Kiosk (1280x720 / 1920x1080) ── */
+.kiosk-shell {
+  min-height: 100vh;
+  background: #f5f5f7;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(380px, 0.98fr);
+  gap: 16px;
+}
+@media (min-width: 980px) {
+  .kiosk-shell {
+    height: 100vh;
+    overflow: hidden;
+  }
+}
+@media (max-width: 979px) {
+  .kiosk-shell {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+}
+
+.kiosk-mirror {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 24%, #27282c 0%, #101012 72%, #08080a 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  min-height: 540px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.14);
+}
+.kiosk-mirror-top {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kiosk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  transition: background 0.18s var(--ease);
+}
+button.kiosk-pill:hover { background: rgba(255, 255, 255, 0.18); }
+
+.kiosk-stage-center {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 14px 0;
+}
+.kiosk-silhouette {
+  position: relative;
+  width: min(390px, 68%);
+  height: min(460px, 88%);
+  border: 1.5px dashed rgba(255, 255, 255, 0.24);
+  border-radius: 170px 170px 32px 32px;
+  display: grid;
+  place-items: center;
+  transition: all 0.35s var(--ease);
+}
+.kiosk-mirror.active .kiosk-silhouette {
+  border-color: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: 0 0 80px rgba(255, 255, 255, 0.05) inset;
+}
+.kiosk-garment-preview {
+  position: relative;
+  width: 72%;
+  max-width: 270px;
+  aspect-ratio: 1 / 1.06;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+  transition: transform 0.35s var(--ease);
+}
+.kiosk-garment-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 0.3s var(--ease);
+}
+
+.kiosk-mirror-dock {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  background: rgba(18, 18, 20, 0.72);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.kiosk-panel {
+  background: var(--bg);
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.kiosk-panel-head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+}
+.kiosk-panel-tabs {
+  padding: 12px 22px 0;
+  display: flex;
+  justify-content: center;
+  flex: none;
+}
+.kiosk-panel-tabs .top-center {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.kiosk-panel-tabs .seg-btn {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.kiosk-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 13px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.kiosk-garment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.kiosk-sku-card {
+  text-align: left;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  transition: all 0.2s var(--ease);
+}
+.kiosk-sku-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.kiosk-sku-card.active {
+  border-color: var(--ink);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+.kiosk-sku-card img {
+  width: 100%;
+  aspect-ratio: 1 / 0.86;
+  object-fit: cover;
+  background: var(--surface);
+}
+.kiosk-sku-meta {
+  padding: 7px 9px 8px;
+}
+.kiosk-sku-meta strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kiosk-sku-meta span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.kiosk-panel-foot {
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+}
+.btn-clear-danger {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--pill);
+  border: 1px solid rgba(229, 57, 69, 0.28);
+  background: rgba(229, 57, 69, 0.06);
+  color: #c62828;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s var(--ease);
+}
+.btn-clear-danger:hover {
+  background: #c62828;
+  border-color: #c62828;
+  color: #fff;
+}
+
+/* Flagship Store Standby / Welcome Screen (Post-Clear Attract Mode) */
+.kiosk-standby {
+  min-height: 100vh;
+  background: var(--bg);
+  padding: clamp(24px, 3.6vw, 48px) clamp(28px, 4.5vw, 60px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.5vw, 56px);
+  align-items: center;
+  position: relative;
+}
+@media (min-width: 980px) {
+  .kiosk-standby {
+    height: 100vh;
+    overflow: hidden;
+  }
+}
+@media (max-width: 900px) {
+  .kiosk-standby { grid-template-columns: 1fr; padding-top: 72px; }
+}
+.kiosk-standby-exit {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+}
+.kiosk-standby-copy h1 {
+  margin: 14px 0 16px;
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.22;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.kiosk-standby-copy p {
+  margin: 0 0 26px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 450px;
+}
+.kiosk-standby-collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: 620px;
+  justify-self: center;
+  width: 100%;
+  padding-bottom: 14px;
+}
+.kiosk-collage-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1.02;
+  max-height: calc(43vh - 18px);
+  background: var(--surface);
+  cursor: pointer;
+}
+.kiosk-collage-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+.kiosk-collage-card:hover img { transform: scale(1.04); }
+.kiosk-collage-card:nth-child(2),
+.kiosk-collage-card:nth-child(4) {
+  transform: translateY(14px);
+}
+.toast.kiosk-active-toast {
+  top: auto;
+  bottom: 108px;
+  left: 30%;
+}
+.toast.kiosk-standby-toast {
+  top: 22px;
+  left: 50%;
+}
+
+/* ── Scene Signature: Floating Frosted Glass Pill Dock ── */
+.dock-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: 0 18px;
+}
+body.phone-frame .dock-wrap {
+  position: sticky;
+  bottom: 14px;
+  margin-top: -76px;
+}
+
+.floating-dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: min(352px, 100%);
+  height: 58px;
+  padding: 6px 8px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.11), 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.dock-item {
+  flex: 1;
+  height: 46px;
+  border-radius: var(--pill);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--muted);
+  position: relative;
+  transition: all 0.22s var(--ease);
+}
+.dock-item span {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.dock-item.active {
+  background: rgba(10, 10, 10, 0.07);
+  color: var(--ink);
+}
+.dock-item:active { transform: scale(0.92); }
+.dock-badge {
+  position: absolute;
+  top: 3px;
+  right: calc(50% - 20px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #fff;
+}
+
+/* ── Toast Notification ── */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 72px;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 10px 18px;
+  border-radius: var(--pill);
+  background: rgba(12, 12, 14, 0.9);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: popIn 0.22s var(--ease) both;
+}
+
+@media (max-width: 640px) {
+  .desktop-only { display: none !important; }
+  .brand-sub { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="frame-toolbar">
+  <span>H5 手机视口预览 · 394 × 852</span>
+  <button class="icon-pill" onclick="togglePhoneFrame()">退出手机框</button>
+</div>
+<div class="app-viewport" id="root"></div>
+
+<script>
+// ── Bespoke 1.5px Hairline SVG Icons ──
+const ICONS = {
+  logo: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="8.2" rx="8.5" ry="4.2" fill="currentColor"/><ellipse cx="12" cy="15.8" rx="8.5" ry="4.2" fill="currentColor"/></svg>`,
+  home: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/></svg>`,
+  spark: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/></svg>`,
+  tryon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17a3.5 3.5 0 0 1 7 0"/></svg>`,
+  bag: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 20.5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+  user: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`,
+  search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+  heart: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4l-1.3-1.2C5.4 14.5 2.5 11.8 2.5 8.4A4.9 4.9 0 0 1 7.4 3.5c1.7 0 3.4.8 4.6 2.1 1.2-1.3 2.9-2.1 4.6-2.1a4.9 4.9 0 0 1 4.9 4.9c0 3.4-2.9 6.1-8.2 10.8L12 20.4z"/></svg>`,
+  heartFill: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.4l-1.3-1.2C5.4 14.5 2.5 11.8 2.5 8.4A4.9 4.9 0 0 1 7.4 3.5c1.7 0 3.4.8 4.6 2.1 1.2-1.3 2.9-2.1 4.6-2.1a4.9 4.9 0 0 1 4.9 4.9c0 3.4-2.9 6.1-8.2 10.8L12 20.4z"/></svg>`,
+  share: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l5 5-5 5"/><path d="M20 10H9a5 5 0 0 0-5 5v4"/></svg>`,
+  check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  checkLg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  dots: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>`,
+  phone: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/></svg>`,
+  screen: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 20h7M12 17v3"/></svg>`,
+  power: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.8 6.8a8 8 0 1 0 10.4 0"/></svg>`,
+  arrow: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>`,
+  close: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`
+};
+
+// ── Real Garment Catalog (aligned with actual studio photos) ──
+const garments = [
+  {
+    code: '14',
+    brand: '09.21 ORDOS',
+    collection: '09.21 鄂多蘭',
+    name: '砂砾 · 格纹翻领羊绒外套',
+    kind: '外套',
+    basePrice: 1880,
+    fabric: '100% 鄂尔多斯山羊绒',
+    tags: ['松弛通勤', '暖调复古'],
+    colors: [
+      { name: '砂砾格纹', hex: '#C9BDAF', filter: 'none' },
+      { name: '燕麦浅咖', hex: '#D8CFC2', filter: 'brightness(1.06) saturate(0.82)' },
+      { name: '深焙胡桃', hex: '#6F5E50', filter: 'brightness(0.84) contrast(1.08) sepia(0.15)' }
+    ],
+    hotspots: [
+      { id: '14-a', x: 50, y: 38, note: '双面精纺格纹羊绒 · 可加胸前刺绣' },
+      { id: '14-b', x: 42, y: 63, note: '同色包布手工扣 · 对称翻盖口袋' }
+    ],
+    advice: {
+      hair: '松弛低丸子头，留出几缕自然碎发，衬托小翻领轮廓',
+      makeup: '清透哑光奶油肌 + 裸杏色唇釉，呼应砂砾格纹暖调',
+      acc: '极简金豆耳钉 + 焦糖色柔面皮质托特包',
+      reason: '格纹本身已具备复古视觉节奏，妆发与配饰保持留白，让羊绒肌理成为主角。'
+    }
+  },
+  {
+    code: '06',
+    brand: '09.21 ORDOS',
+    collection: '09.21 鄂多蘭',
+    name: '浅藤 · 珍珠扣提花羊绒开衫',
+    kind: '开衫',
+    basePrice: 2280,
+    fabric: '精纺山羊绒水彩提花',
+    tags: ['柔雾浅色', '轻法优雅'],
+    colors: [
+      { name: '浅藤雾紫', hex: '#B8ABD0', filter: 'none' },
+      { name: '月光米白', hex: '#E6E1D8', filter: 'saturate(0.28) brightness(1.06)' },
+      { name: '烟灰冰蓝', hex: '#9EB2C4', filter: 'hue-rotate(-42deg) saturate(0.85)' }
+    ],
+    hotspots: [
+      { id: '06-a', x: 54, y: 42, note: '天然淡水珍珠扣 · 手工锁眼' },
+      { id: '06-b', x: 37, y: 57, note: '雾紫植物提花织纹 · 柔软垂坠' }
+    ],
+    advice: {
+      hair: '微卷中长发半扎，露出圆领与第一颗珍珠扣',
+      makeup: '冷粉透亮腮红 + 轻玫瑰水光唇色',
+      acc: '细银链条锁骨项链 + 小颗淡水珍珠耳饰',
+      reason: '浅藤紫自带柔和空气感，搭配银饰与玫瑰色调能放大高级轻盈感。'
+    }
+  },
+  {
+    code: '31',
+    brand: '09.21 ORDOS',
+    collection: '09.21 鄂多蘭',
+    name: '深海 · 立领拉链羊绒开衫',
+    kind: '开衫',
+    basePrice: 1680,
+    fabric: '高密双股鄂尔多斯羊绒',
+    tags: ['清冷蓝调', '松弛通勤'],
+    colors: [
+      { name: '深海藏蓝', hex: '#1E374D', filter: 'none' },
+      { name: '曜石炭黑', hex: '#26282C', filter: 'saturate(0.18) brightness(0.92)' },
+      { name: '松林墨绿', hex: '#28423B', filter: 'hue-rotate(-36deg) saturate(0.9)' }
+    ],
+    hotspots: [
+      { id: '31-a', x: 50, y: 31, note: '利落罗纹小立领 · 顺滑金属拉链' },
+      { id: '31-b', x: 46, y: 54, note: '高密双股羊绒 · 支持微字刺绣' }
+    ],
+    advice: {
+      hair: '利落低马尾或自然直发，强调极简建筑线条',
+      makeup: '干净眉形 + 低饱和豆沙裸唇，突出清冷气质',
+      acc: '银色几何小耳圈 + 黑色极简皮带或腕表',
+      reason: '深海蓝具有极强的静奢克制感，搭配银灰金属质感最显干净高级。'
+    }
+  },
+  {
+    code: '12',
+    brand: '04.21 ORDOS',
+    collection: '04.21 鄂多蘭',
+    name: '晴岚 · 轻量羊绒圆领短袖',
+    kind: '短袖',
+    basePrice: 980,
+    fabric: '四季轻量精纺山羊绒',
+    tags: ['清冷蓝调', '柔雾浅色', '针织短袖'],
+    colors: [
+      { name: '晴岚冰蓝', hex: '#9DBCD4', photoCode: '12', filter: 'none' },
+      { name: '墨岩炭灰', hex: '#3E4145', photoCode: '11', filter: 'none' },
+      { name: '晨雾浅灰', hex: '#D4D6DA', photoCode: '12', filter: 'saturate(0.16) brightness(1.04)' }
+    ],
+    hotspots: [
+      { id: '12-a', x: 50, y: 44, note: '同款双色实拍 · 晴岚蓝 / 墨岩灰' }
+    ],
+    advice: {
+      hair: '清爽高马尾或耳后碎发，适合春夏午后松弛氛围',
+      makeup: '轻薄防晒素颜妆 + 透明蜜桃润唇膏',
+      acc: '细银手链 + 白色棉麻直筒长裤',
+      reason: '冰蓝轻量羊绒极具呼吸感，大面积搭配白色或浅牛仔能打造毫不费力的时髦度。'
+    }
+  },
+  {
+    code: '26',
+    brand: '04.21 ORDOS',
+    collection: '04.21 鄂多蘭',
+    name: '可可 · 拼色条纹羊绒 Polo',
+    kind: 'Polo',
+    basePrice: 1280,
+    fabric: '四季轻量精纺山羊绒',
+    tags: ['暖调复古', '松弛通勤', '针织短袖'],
+    colors: [
+      { name: '沙色拼可可', hex: '#B9AA91', filter: 'none' },
+      { name: '燕麦浅暖调', hex: '#D4C7B2', filter: 'brightness(1.07) saturate(0.75)' }
+    ],
+    hotspots: [
+      { id: '26-a', x: 50, y: 46, note: '三色嵌花撞色条纹 · 针织翻领' }
+    ],
+    advice: {
+      hair: '蓬松自然短发或慵懒法式盘发',
+      makeup: '暖棕系眼影轻扫 + 琥珀奶茶色唇妆',
+      acc: '玳瑁框太阳镜 + 复古皮革乐福鞋',
+      reason: '可可与沙色的撞色自带老钱度假气息，配一双乐福鞋即可完成松弛复古造型。'
+    }
+  },
+  {
+    code: '11',
+    brand: '04.21 ORDOS',
+    collection: '04.21 鄂多蘭',
+    name: '墨岩 · 轻量羊绒圆领短袖',
+    kind: '短袖',
+    basePrice: 980,
+    fabric: '四季轻量精纺山羊绒',
+    tags: ['松弛通勤', '针织短袖'],
+    colors: [
+      { name: '墨岩炭灰', hex: '#3E4145', photoCode: '11', filter: 'none' },
+      { name: '晴岚冰蓝', hex: '#9DBCD4', photoCode: '12', filter: 'none' }
+    ],
+    hotspots: [
+      { id: '11-a', x: 50, y: 44, note: '微绒雾面炭灰 · 同款实拍双色切换' }
+    ],
+    advice: {
+      hair: '贴头皮干净低发髻，突出圆领极简比例',
+      makeup: '冷调中性底妆 + 浅红棕雾面唇膏',
+      acc: '粗银开口手镯 + 浅卡其西装阔腿裤',
+      reason: '炭灰羊绒自带高级雕塑感，与银饰及浅色下装形成利落明暗层次。'
+    }
+  }
+];
+
+const crafts = [
+  { id: 'none', name: '无工艺', add: 0, mark: '' },
+  { id: 'cloud', name: '云纹刺绣', add: 80, mark: '云纹绣 · 左胸' },
+  { id: 'leaf', name: '木叶刺绣', add: 80, mark: '木叶绣 · 袖口' },
+  { id: 'mono', name: '微字定制', add: 120, mark: 'Y.G · 领后微绣' }
+];
+
+const sizes = ['S', 'M', 'L'];
+const filterTags = ['全部', '松弛通勤', '柔雾浅色', '清冷蓝调', '暖调复古', '针织短袖'];
+
+const photo = (code) => `assets/yiwu-${code}.jpg`;
+const fmtPrice = (n) => `¥${n.toLocaleString('zh-CN')}`;
+
+// ── Reactive App State ──
+const state = {
+  page: location.hash.slice(1) || 'discover',
+  discoverMode: 'feed', // 'feed' (Scene immersive) | 'explore' (Scene search + 2-col grid)
+  search: '',
+  filter: '全部',
+  activeHotspot: null, // { code, note }
+  selectedCode: '14',
+  colorIdx: 0,
+  craftIdx: 0,
+  size: 'M',
+  liked: new Set(['06']),
+  savedDesigns: [],
+  bag: [
+    { id: 'init-14', code: '14', colorIdx: 0, craftIdx: 1, size: 'M', qty: 1 }
+  ],
+  orders: [],
+  justConfirmedOrder: null,
+  wardrobeTab: 'bag', // 'bag' | 'liked' | 'designs'
+  cameraOn: location.hash.slice(1) === 'kiosk',
+  stageMode: location.hash.slice(1) === 'kiosk',
+  kioskStandby: false,
+  kioskTab: 'customize', // 'customize' | 'stylist' | 'poster'
+  kioskAccel: 'gpu', // 'gpu' | 'cpu'
+  kioskSessionNo: 1,
+  kioskLastOrder: null,
+  stylistMode: 'rule', // 'rule' | 'ai'
+  profile: { colors: ['清冷蓝调', '柔雾浅色'], styles: ['松弛通勤'] },
+  merchantTab: 'overview',
+  reviewed: new Set(['14']),
+  toast: '',
+  toastTimer: null,
+  lastLikedReason: ''
+};
+
+function currentGarment() {
+  return garments.find(g => g.code === state.selectedCode) || garments[0];
+}
+function currentColor(g = currentGarment(), idx = state.colorIdx) {
+  return g.colors[idx % g.colors.length] || g.colors[0];
+}
+function currentCraft(idx = state.craftIdx) {
+  return crafts[idx] || crafts[0];
+}
+function garmentPhotoFor(g, colorIdx = 0) {
+  const c = g.colors[colorIdx % g.colors.length] || g.colors[0];
+  return photo(c.photoCode || g.code);
+}
+function unitPrice(g, craftIdx = 0) {
+  return g.basePrice + (crafts[craftIdx]?.add || 0);
+}
+function bagCount() {
+  return state.bag.reduce((s, it) => s + it.qty, 0);
+}
+
+function notify(msg) {
+  state.toast = msg;
+  clearTimeout(state.toastTimer);
+  render();
+  state.toastTimer = setTimeout(() => { state.toast = ''; render(); }, 2200);
+}
+
+function go(p) {
+  state.page = p;
+  if (p === 'kiosk') {
+    document.body.classList.remove('phone-frame');
+    state.stageMode = true;
+  } else {
+    state.stageMode = false;
+  }
+  if (p !== 'wardrobe') state.justConfirmedOrder = null;
+  history.pushState({ p }, '', `#${p}`);
+  render();
+  const vp = document.getElementById('root');
+  if (document.body.classList.contains('phone-frame')) vp.scrollTop = 0;
+  else window.scrollTo(0, 0);
+}
+
+function startKioskSession(code) {
+  if (code) {
+    state.selectedCode = code;
+    state.colorIdx = 0;
+    state.craftIdx = 0;
+  }
+  state.kioskStandby = false;
+  state.cameraOn = true;
+  state.kioskTab = 'customize';
+  state.kioskLastOrder = null;
+  notify(`现场会话 #${String(state.kioskSessionNo).padStart(2, '0')} 已开启 · 影像仅留本机`);
+}
+
+function clearKioskSession() {
+  state.cameraOn = false;
+  state.selectedCode = '14';
+  state.colorIdx = 0;
+  state.craftIdx = 0;
+  state.size = 'M';
+  state.kioskTab = 'customize';
+  state.kioskLastOrder = null;
+  state.kioskSessionNo += 1;
+  state.kioskStandby = true;
+  notify('现场画面已清空，顾客会话已安全撤销');
+}
+
+function createKioskDemoOrder() {
+  const g = currentGarment();
+  const col = currentColor(g);
+  const cr = currentCraft();
+  const price = unitPrice(g, state.craftIdx);
+  const seq = String(state.orders.length + 1).padStart(3, '0');
+  const order = {
+    no: `YG-KIOSK-2026-${seq}`,
+    total: price,
+    createdAt: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+    items: [{ name: g.name, color: col.name, craft: cr.name, size: state.size, qty: 1, price }]
+  };
+  state.orders.unshift(order);
+  state.kioskLastOrder = order;
+  notify(`已生成现场演示单 ${order.no}`);
+}
+
+function togglePhoneFrame() {
+  document.body.classList.toggle('phone-frame');
+  render();
+}
+
+function selectGarment(code, goDesign = true) {
+  state.selectedCode = code;
+  state.colorIdx = 0;
+  state.craftIdx = 0;
+  state.activeHotspot = null;
+  if (goDesign) go('design');
+  else render();
+}
+
+function toggleLike(code, ev) {
+  if (ev) ev.stopPropagation();
+  const g = garments.find(x => x.code === code);
+  if (state.liked.has(code)) {
+    state.liked.delete(code);
+    notify('已移出收藏');
+  } else {
+    state.liked.add(code);
+    state.lastLikedReason = `已记录对「${g.tags[0]}」的偏好，后续灵感流将优先呈现相近风格`;
+    notify('已收藏到衣橱');
+  }
+}
+
+function toggleHotspot(code, note, ev) {
+  if (ev) ev.stopPropagation();
+  if (state.activeHotspot && state.activeHotspot.code === code && state.activeHotspot.note === note) {
+    state.activeHotspot = null;
+  } else {
+    state.activeHotspot = { code, note };
+  }
+  render();
+}
+
+function addToBag(code, colorIdx = 0, craftIdx = 0, size = 'M', silent = false) {
+  const existing = state.bag.find(
+    it => it.code === code && it.colorIdx === colorIdx && it.craftIdx === craftIdx && it.size === size
+  );
+  if (existing) existing.qty += 1;
+  else state.bag.push({ id: `${code}-${colorIdx}-${craftIdx}-${size}-${Date.now()}`, code, colorIdx, craftIdx, size, qty: 1 });
+  if (!silent) notify('已加入演示清单');
+  else render();
+}
+
+function saveDesignToWardrobe() {
+  const g = currentGarment();
+  const entry = {
+    id: `dsn-${Date.now()}`,
+    code: g.code,
+    colorIdx: state.colorIdx,
+    craftIdx: state.craftIdx,
+    size: state.size,
+    price: unitPrice(g, state.craftIdx),
+    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+  };
+  state.savedDesigns.unshift(entry);
+  addToBag(g.code, state.colorIdx, state.craftIdx, state.size, true);
+  notify(`已保存定制方案 · 演示报价 ${fmtPrice(entry.price)}`);
+}
+
+function updateBagQty(id, delta) {
+  const idx = state.bag.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  state.bag[idx].qty += delta;
+  if (state.bag[idx].qty <= 0) state.bag.splice(idx, 1);
+  render();
+}
+
+function confirmDemoOrder() {
+  if (!state.bag.length) return;
+  const total = state.bag.reduce((s, it) => {
+    const g = garments.find(x => x.code === it.code);
+    return s + unitPrice(g, it.craftIdx) * it.qty;
+  }, 0);
+  const seq = String(state.orders.length + 1).padStart(3, '0');
+  const order = {
+    no: `YG-DEMO-2026-${seq}`,
+    total,
+    createdAt: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+    items: state.bag.map(it => {
+      const g = garments.find(x => x.code === it.code);
+      return {
+        name: g.name,
+        color: currentColor(g, it.colorIdx).name,
+        craft: currentCraft(it.craftIdx).name,
+        size: it.size,
+        qty: it.qty,
+        price: unitPrice(g, it.craftIdx)
+      };
+    })
+  };
+  state.orders.unshift(order);
+  state.bag = [];
+  state.justConfirmedOrder = order;
+  render();
+}
+
+function togglePref(key, val) {
+  const list = state.profile[key];
+  state.profile[key] = list.includes(val) ? list.filter(x => x !== val) : [...list, val];
+  render();
+}
+
+function sortedGarments() {
+  const q = state.search.trim().toLowerCase();
+  let list = garments.filter(g => {
+    const matchTag = state.filter === '全部' || g.tags.includes(state.filter);
+    const matchQ = !q ||
+      g.name.toLowerCase().includes(q) ||
+      g.fabric.toLowerCase().includes(q) ||
+      g.tags.some(t => t.toLowerCase().includes(q)) ||
+      (q.includes('蓝') && g.tags.includes('清冷蓝调')) ||
+      (q.includes('复古') && g.tags.includes('暖调复古')) ||
+      (q.includes('通勤') && g.tags.includes('松弛通勤')) ||
+      (q.includes('下午茶') && (g.tags.includes('柔雾浅色') || g.tags.includes('暖调复古')));
+    return matchTag && matchQ;
+  });
+  // Explainable progressive sorting: boost preferred tags & liked styles
+  const prefs = new Set([...state.profile.colors, ...state.profile.styles]);
+  list = [...list].sort((a, b) => {
+    const score = (g) => g.tags.reduce((s, t) => s + (prefs.has(t) ? 2 : 0), 0) + (state.liked.has(g.code) ? 1 : 0);
+    return score(b) - score(a);
+  });
+  return list;
+}
+
+// ── Page Renderers ──
+function renderTopbar() {
+  const isMerchant = state.page === 'merchant';
+  const isDiscover = state.page === 'discover';
+  return `
+    <header class="topbar">
+      <button class="brand" onclick="go('discover')">
+        <span class="brand-mark">${ICONS.logo}</span>
+        <span class="brand-name">暖绒<span class="brand-sub">YUNGLOW</span></span>
+      </button>
+
+      ${isDiscover ? `
+        <div class="top-center" role="tablist">
+          <button class="seg-btn ${state.discoverMode === 'feed' ? 'active' : ''}" onclick="state.discoverMode='feed';state.activeHotspot=null;render()">灵感流</button>
+          <button class="seg-btn ${state.discoverMode === 'explore' ? 'active' : ''}" onclick="state.discoverMode='explore';render()">探索</button>
+        </div>
+      ` : `
+        <div style="font-size:13px;font-weight:600;letter-spacing:-0.01em">
+          ${({
+            design: '定制工坊',
+            tryon: state.stageMode ? '门店大屏试穿' : '实时试穿',
+            stylist: 'AI 智能搭配',
+            wardrobe: '衣橱与清单',
+            share: '海报分享',
+            profile: '我的偏好',
+            merchant: '商家工作台'
+          })[state.page] || ''}
+        </div>
+      `}
+
+      <div class="top-actions">
+        <button class="icon-pill desktop-only" onclick="togglePhoneFrame()" title="切换 H5 手机比例预览">
+          ${ICONS.phone}<span>手机框</span>
+        </button>
+        <button class="icon-pill desktop-only" onclick="go('kiosk')" title="进入门店大屏横屏试穿工作台">
+          ${ICONS.screen}<span>门店大屏</span>
+        </button>
+        <button class="icon-pill ${isMerchant ? 'dark' : ''}" onclick="go('${isMerchant ? 'discover' : 'merchant'}')">
+          ${isMerchant ? '返回 H5' : '商家端'}
+        </button>
+      </div>
+    </header>
+  `;
+}
+
+function renderDiscoverFeed() {
+  const list = sortedGarments();
+  return `
+    ${state.lastLikedReason ? `
+      <div class="pref-explain">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--ink);flex:none"></span>
+        <span>${state.lastLikedReason}</span>
+      </div>
+    ` : `
+      <div class="whisper-bar">
+        <span><strong>体验原型</strong> · 轻点画面白点，即刻选款定制</span>
+        <span>鄂尔多斯羊绒</span>
+      </div>
+    `}
+    <div class="feed-stream">
+      ${list.map((g, i) => {
+        const isLiked = state.liked.has(g.code);
+        const inBag = state.bag.some(b => b.code === g.code);
+        const popOpen = state.activeHotspot && state.activeHotspot.code === g.code;
+        return `
+          <article class="feed-card" style="--i:${i}" onclick="if(state.activeHotspot&&state.activeHotspot.code==='${g.code}'){state.activeHotspot=null;render();}">
+            <img src="${photo(g.code)}" alt="${g.name}">
+            <div class="feed-vignette"></div>
+            <span class="source-pill"><span class="dot"></span>商品实拍 · ${g.collection}</span>
+            <button class="feed-more" aria-label="前往定制" onclick="event.stopPropagation();selectGarment('${g.code}')">${ICONS.dots}</button>
+
+            ${g.hotspots.map(h => {
+              const isAct = popOpen && state.activeHotspot.note === h.note;
+              return `
+                <button
+                  class="hotspot-dot ${isAct ? 'active' : ''} ${inBag && !isAct ? 'in-bag' : ''}"
+                  style="left:${h.x}%;top:${h.y}%"
+                  aria-label="查看${g.name}细节"
+                  onclick="toggleHotspot('${g.code}','${h.note}',event)"
+                >
+                  <span class="core">${isAct || inBag ? ICONS.check : ''}</span>
+                </button>
+              `;
+            }).join('')}
+
+            ${!popOpen ? `
+              <div class="feed-caption" onclick="event.stopPropagation();toggleHotspot('${g.code}','${g.hotspots[0].note}',event)">
+                <div class="brand-tag">${g.brand} · ${g.tags.join(' / ')}</div>
+                <h3>${g.name}</h3>
+                <div class="sub">
+                  <span>${fmtPrice(g.basePrice)}</span>
+                  <span style="opacity:.55">·</span>
+                  <span style="text-decoration:underline;text-underline-offset:3px">轻点热点选款</span>
+                </div>
+              </div>
+              <div class="feed-side-rail">
+                <button class="icon-circle glass ${isLiked ? 'liked' : ''}" aria-label="收藏" onclick="toggleLike('${g.code}',event)">
+                  ${isLiked ? ICONS.heartFill : ICONS.heart}
+                </button>
+                <button class="icon-circle glass" aria-label="分享海报" onclick="event.stopPropagation();state.selectedCode='${g.code}';go('share')">
+                  ${ICONS.share}
+                </button>
+              </div>
+            ` : `
+              <div class="scene-pop" onclick="event.stopPropagation()">
+                <div class="scene-pop-top">
+                  <img class="scene-pop-thumb" src="${photo(g.code)}" alt="${g.name}">
+                  <div class="scene-pop-info">
+                    <div class="scene-pop-brand">${g.brand}</div>
+                    <div class="scene-pop-title">${g.name}</div>
+                    <div class="scene-pop-price">${fmtPrice(g.basePrice)} <span style="font-size:11px;color:var(--muted);font-weight:400">演示价</span></div>
+                    <div class="scene-pop-hotspot-note">${state.activeHotspot.note}</div>
+                  </div>
+                  <button class="icon-circle ${isLiked ? 'liked' : ''}" onclick="toggleLike('${g.code}',event)" aria-label="收藏">
+                    ${isLiked ? ICONS.heartFill : ICONS.heart}
+                  </button>
+                </div>
+                <div class="scene-pop-actions">
+                  <button class="btn-black ${inBag ? 'added' : ''}" onclick="addToBag('${g.code}',0,0,'M');render()">
+                    ${inBag ? `${ICONS.check} 已加入清单` : '加入演示清单'}
+                  </button>
+                  <button class="btn-soft" onclick="selectGarment('${g.code}')">去定制 ${ICONS.arrow}</button>
+                </div>
+              </div>
+            `}
+          </article>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderDiscoverExplore() {
+  const list = sortedGarments();
+  return `
+    <div class="search-box">
+      <span style="color:var(--muted);display:grid">${ICONS.search}</span>
+      <input
+        type="text"
+        value="${state.search.replace(/"/g, '&quot;')}"
+        placeholder="试试输入：松弛通勤、下午茶、清冷蓝调…"
+        oninput="state.search=this.value;renderPreserveFocus(this)"
+        id="explore-search"
+      >
+      ${state.search ? `<button class="search-clear" onclick="state.search='';render()">×</button>` : ''}
+    </div>
+
+    <div class="chips-row">
+      ${filterTags.map(tag => `
+        <button class="chip ${state.filter === tag ? 'active' : ''}" onclick="state.filter='${tag}';render()">${tag}</button>
+      `).join('')}
+    </div>
+
+    ${list.length ? `
+      <div class="explore-grid">
+        ${list.map((g, i) => {
+          const isLiked = state.liked.has(g.code);
+          return `
+            <article class="explore-card" style="--i:${i}" onclick="selectGarment('${g.code}')">
+              <div class="explore-card-media">
+                <img src="${photo(g.code)}" alt="${g.name}">
+                <div class="explore-card-grad"></div>
+                <button class="explore-card-heart ${isLiked ? 'liked' : ''}" onclick="toggleLike('${g.code}',event)" aria-label="收藏">
+                  ${isLiked ? ICONS.heartFill : ICONS.heart}
+                </button>
+                <div class="explore-card-foot">
+                  <strong>${g.name.split(' · ')[0]}<br><span style="font-weight:400;font-size:11px;opacity:.85">${g.kind}</span></strong>
+                  <span>${fmtPrice(g.basePrice)}</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    ` : `
+      <div style="text-align:center;padding:56px 16px;color:var(--muted)">
+        <p style="margin:0 0 14px;font-size:14px">未找到匹配的羊绒款式</p>
+        <button class="btn-soft" onclick="state.search='';state.filter='全部';render()">重置筛选</button>
+      </div>
+    `}
+  `;
+}
+
+function renderDesign() {
+  const g = currentGarment();
+  const c = currentColor(g);
+  const cr = currentCraft();
+  const total = unitPrice(g, state.craftIdx);
+  return `
+    <div class="design-layout">
+      <div>
+        <div class="studio-stage">
+          <img src="${garmentPhotoFor(g, state.colorIdx)}" alt="${g.name}" style="filter:${c.filter}">
+          <span class="source-pill"><span class="dot"></span>商品实拍 · 非 AI 生成</span>
+          <button class="icon-circle glass ${state.liked.has(g.code) ? 'liked' : ''}" style="position:absolute;top:14px;right:14px" onclick="toggleLike('${g.code}',event)">
+            ${state.liked.has(g.code) ? ICONS.heartFill : ICONS.heart}
+          </button>
+          ${cr.mark ? `<div class="embroidery-badge">${ICONS.spark} ${cr.mark}</div>` : ''}
+        </div>
+        <div class="studio-thumbs">
+          ${garments.map(item => `
+            <button class="studio-thumb ${item.code === g.code ? 'active' : ''}" onclick="selectGarment('${item.code}', false)" title="${item.name}">
+              <img src="${photo(item.code)}" alt="${item.name}">
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <section class="studio-panel">
+        <div class="studio-head">
+          <div>
+            <div class="eyebrow">${g.brand} · ${g.fabric}</div>
+            <h1>${g.name}</h1>
+          </div>
+          <div class="price-lg">${fmtPrice(total)}</div>
+        </div>
+
+        <div class="spec-group">
+          <div class="spec-label">
+            <strong>颜色</strong>
+            <span>${c.name}${c.photoCode ? ' · 实拍色' : ' · 预览色'}</span>
+          </div>
+          <div class="swatches-row">
+            ${g.colors.map((col, idx) => `
+              <button
+                class="swatch-btn ${state.colorIdx === idx ? 'active' : ''}"
+                style="background:${col.hex}"
+                aria-label="${col.name}"
+                onclick="state.colorIdx=${idx};render()"
+              ></button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="spec-group">
+          <div class="spec-label">
+            <strong>可生产工艺</strong>
+            <span>按商家目录实时计价</span>
+          </div>
+          <div class="pill-choices">
+            ${crafts.map((item, idx) => `
+              <button class="pill-choice ${state.craftIdx === idx ? 'active' : ''}" onclick="state.craftIdx=${idx};render()">
+                ${item.name}${item.add ? ` <small>+¥${item.add}</small>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="spec-group">
+          <div class="spec-label">
+            <strong>尺码</strong>
+            <span>以商家实物尺码表为准</span>
+          </div>
+          <div class="pill-choices">
+            ${sizes.map(sz => `
+              <button class="pill-choice ${state.size === sz ? 'active' : ''}" style="min-width:52px;justify-content:center" onclick="state.size='${sz}';render()">${sz}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="spec-group">
+          <div class="design-cta-bar">
+            <button class="btn-black" onclick="saveDesignToWardrobe()">保存并加入清单 · ${fmtPrice(total)}</button>
+            <button class="btn-soft" onclick="go('tryon')" title="实时试穿">${ICONS.tryon}</button>
+            <button class="btn-soft" onclick="go('stylist')" title="AI 智能搭配">${ICONS.spark}</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn-outline" style="flex:1;height:38px;font-size:12px" onclick="go('share')">生成分享海报 ${ICONS.arrow}</button>
+            <button class="btn-outline" style="flex:1;height:38px;font-size:12px" onclick="state.wardrobeTab='bag';go('wardrobe')">去演示下单 ${ICONS.arrow}</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderTryon() {
+  const g = currentGarment();
+  const c = currentColor(g);
+  const cr = currentCraft();
+  return `
+    <div class="tryon-layout">
+      <div class="mirror-frame ${state.cameraOn ? 'active' : ''} ${state.stageMode ? 'stage-mode' : ''}">
+        <div class="mirror-hud-top">
+          <span class="source-pill dark">
+            <span class="dot" style="background:${state.cameraOn ? '#4ade80' : '#a1a1aa'}"></span>
+            ${state.cameraOn ? '本地镜像示意 · 不上传画面' : '相机未开启 · 本地处理'}
+          </span>
+          <span class="source-pill dark" style="font-family:var(--mono);font-size:10.5px">
+            CPU · ${state.cameraOn ? '18 FPS*' : '待机'}
+          </span>
+        </div>
+
+        <div class="mirror-guide">
+          <img
+            class="mirror-garment-ghost"
+            src="${garmentPhotoFor(g, state.colorIdx)}"
+            alt="${g.name}"
+            style="filter:${c.filter};transform:${state.cameraOn ? 'scale(1.03)' : 'scale(0.95)'}"
+          >
+          ${state.cameraOn ? `
+            <div class="mirror-pose-dots">
+              <span class="pose-dot" style="left:24%;top:22%"></span>
+              <span class="pose-dot" style="left:76%;top:22%"></span>
+              <span class="pose-dot" style="left:50%;top:16%"></span>
+              <span class="pose-dot" style="left:28%;top:68%"></span>
+              <span class="pose-dot" style="left:72%;top:68%"></span>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="mirror-hud-bottom">
+          <div style="min-width:0">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.72)">${c.name} · ${cr.name}</div>
+          </div>
+          <div style="display:flex;gap:7px;flex:none">
+            ${g.colors.map((col, idx) => `
+              <button
+                class="swatch-btn ${state.colorIdx === idx ? 'active' : ''}"
+                style="width:26px;height:26px;background:${col.hex};box-shadow:${state.colorIdx === idx ? '0 0 0 2px #fff' : 'none'}"
+                onclick="state.colorIdx=${idx};render()"
+                aria-label="${col.name}"
+              ></button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card-clean">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div>
+              <div style="font-size:14px;font-weight:600">进入门店大屏模式</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">横屏左镜右控工作台，支持导购切款与结束清屏</div>
+            </div>
+            <button class="icon-pill dark" onclick="state.kioskStandby=false;state.cameraOn=true;go('kiosk')">打开大屏 ${ICONS.arrow}</button>
+          </div>
+
+          <button class="btn-black" style="width:100%" onclick="state.cameraOn=!state.cameraOn;render()">
+            ${state.cameraOn ? '关闭本地镜像示意' : '开启本地镜像示意'}
+          </button>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+            <button class="btn-soft" onclick="go('stylist')">看 AI 搭配</button>
+            <button class="btn-soft" onclick="go('share')">生成试穿海报</button>
+          </div>
+          <p style="margin:12px 0 0;font-size:11px;color:var(--muted);line-height:1.6">
+            * 原型不调用真实摄像头，帧率为版式示意。实时试穿为 2D 视觉参考，不代表精确尺码或布料物理模拟。
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderStylist() {
+  const g = currentGarment();
+  const c = currentColor(g);
+  return `
+    <div class="design-layout">
+      <div class="studio-stage" style="aspect-ratio:4/4.2">
+        <img src="${garmentPhotoFor(g, state.colorIdx)}" alt="${g.name}" style="filter:${c.filter}">
+        <span class="source-pill"><span class="dot"></span>当前定制方案 · ${c.name}</span>
+      </div>
+      <div class="card-clean">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div>
+            <div style="font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:0.08em">AI STYLIST</div>
+            <h2 style="margin:4px 0 0;font-size:20px;font-weight:600;letter-spacing:-0.02em">整体造型建议</h2>
+          </div>
+          <span class="badge-pill ${state.stylistMode === 'ai' ? 'ok' : ''}">
+            ${state.stylistMode === 'ai' ? '模型增强 · 演示' : '规则建议 · 离线可用'}
+          </span>
+        </div>
+
+        <div class="stylist-row"><span>发型</span><strong>${g.advice.hair}</strong></div>
+        <div class="stylist-row"><span>妆造</span><strong>${g.advice.makeup}</strong></div>
+        <div class="stylist-row"><span>配饰</span><strong>${g.advice.acc}</strong></div>
+
+        <div class="card-clean soft" style="margin:14px 0 18px;padding:13px 15px;font-size:12.5px;line-height:1.7;color:var(--ink-2)">
+          ${g.advice.reason}
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <button class="btn-black" style="flex:1" onclick="state.stylistMode=state.stylistMode==='rule'?'ai':'rule';notify(state.stylistMode==='ai'?'已切换为模型增强示意':'已切换为离线规则建议')">
+            切换建议来源
+          </button>
+          <button class="btn-soft" onclick="go('design')">返回定制</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderWardrobe() {
+  if (state.justConfirmedOrder) {
+    const o = state.justConfirmedOrder;
+    return `
+      <section class="confirmed-screen">
+        <div class="confirmed-circle">${ICONS.checkLg}</div>
+        <h2>演示订单已确认</h2>
+        <div class="order-no">${o.no} · ${fmtPrice(o.total)}</div>
+        <div class="card-clean soft" style="width:100%;max-width:360px;text-align:left;margin-bottom:22px">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px">不可变商品与报价快照（隔离演示数据）</div>
+          ${o.items.map(it => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--line)">
+              <div style="min-width:0">
+                <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.name}</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${it.color} · ${it.size} · ${it.craft} ×${it.qty}</div>
+              </div>
+              <strong style="font-size:13.5px;flex:none">${fmtPrice(it.price * it.qty)}</strong>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex;gap:10px;width:100%;max-width:360px">
+          <button class="btn-black" style="flex:1" onclick="state.justConfirmedOrder=null;go('discover')">继续探索</button>
+          <button class="btn-soft" onclick="state.merchantTab='orders';go('merchant')">去商家端查单</button>
+        </div>
+      </section>
+    `;
+  }
+
+  const likedList = garments.filter(g => state.liked.has(g.code));
+  const totalBag = state.bag.reduce((s, it) => {
+    const g = garments.find(x => x.code === it.code);
+    return s + unitPrice(g, it.craftIdx) * it.qty;
+  }, 0);
+
+  return `
+    <div style="display:flex;justify-content:center;margin-bottom:14px">
+      <div class="top-center">
+        <button class="seg-btn ${state.wardrobeTab === 'bag' ? 'active' : ''}" onclick="state.wardrobeTab='bag';render()">清单 (${bagCount()})</button>
+        <button class="seg-btn ${state.wardrobeTab === 'liked' ? 'active' : ''}" onclick="state.wardrobeTab='liked';render()">收藏 (${likedList.length})</button>
+        <button class="seg-btn ${state.wardrobeTab === 'designs' ? 'active' : ''}" onclick="state.wardrobeTab='designs';render()">方案 (${state.savedDesigns.length})</button>
+      </div>
+    </div>
+
+    ${state.wardrobeTab === 'bag' ? `
+      <div class="bag-header">
+        <h1>演示清单</h1>
+        <p>${bagCount()} 件定制单品 · 不会触发真实支付</p>
+      </div>
+      ${state.bag.length ? `
+        <div>
+          ${state.bag.map(it => {
+            const g = garments.find(x => x.code === it.code);
+            const col = currentColor(g, it.colorIdx);
+            const cr = currentCraft(it.craftIdx);
+            const price = unitPrice(g, it.craftIdx);
+            return `
+              <div class="bag-item">
+                <img src="${garmentPhotoFor(g, it.colorIdx)}" alt="${g.name}" style="filter:${col.filter}">
+                <div class="bag-item-info">
+                  <div class="bag-item-brand">${g.brand}</div>
+                  <div class="bag-item-name">${g.name}</div>
+                  <div class="bag-item-spec">${col.name} · 尺码 ${it.size} · ${cr.name}</div>
+                  <div class="bag-item-foot">
+                    <strong>${fmtPrice(price)}</strong>
+                    <div class="qty-pill">
+                      <button onclick="updateBagQty('${it.id}',-1)">−</button>
+                      <span>${it.qty}</span>
+                      <button onclick="updateBagQty('${it.id}',1)">+</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="bag-summary">
+          <div class="bag-total-row">
+            <span>演示合计</span>
+            <strong>${fmtPrice(totalBag)}</strong>
+          </div>
+          <button class="btn-black" style="width:100%;height:48px;font-size:14px" onclick="confirmDemoOrder()">确认演示订单</button>
+        </div>
+      ` : `
+        <div style="text-align:center;padding:48px 16px;color:var(--muted)">
+          <p style="margin:0 0 16px;font-size:14px">清单里还没有商品</p>
+          <button class="btn-black" onclick="go('discover')">去灵感流挑选</button>
+        </div>
+      `}
+    ` : state.wardrobeTab === 'liked' ? `
+      ${likedList.length ? `
+        <div class="explore-grid">
+          ${likedList.map((g, i) => `
+            <article class="explore-card" style="--i:${i}" onclick="selectGarment('${g.code}')">
+              <div class="explore-card-media">
+                <img src="${photo(g.code)}" alt="${g.name}">
+                <div class="explore-card-grad"></div>
+                <button class="explore-card-heart liked" onclick="toggleLike('${g.code}',event)">${ICONS.heartFill}</button>
+                <div class="explore-card-foot">
+                  <strong>${g.name.split(' · ')[0]}</strong>
+                  <span>${fmtPrice(g.basePrice)}</span>
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      ` : `<p style="text-align:center;padding:48px 0;color:var(--muted);font-size:13.5px">还没有收藏的灵感款式</p>`}
+    ` : `
+      ${state.savedDesigns.length ? `
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${state.savedDesigns.map(d => {
+            const g = garments.find(x => x.code === d.code);
+            return `
+              <div class="card-clean" style="display:flex;align-items:center;gap:12px;padding:12px">
+                <img src="${garmentPhotoFor(g, d.colorIdx)}" style="width:54px;height:66px;border-radius:10px;object-fit:cover">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:14px;font-weight:600">${g.name}</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:2px">${currentColor(g, d.colorIdx).name} · ${currentCraft(d.craftIdx).name} · ${d.size}</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-size:14px;font-weight:600">${fmtPrice(d.price)}</div>
+                  <button style="font-size:11.5px;color:var(--muted);margin-top:4px;text-decoration:underline" onclick="state.selectedCode='${d.code}';state.colorIdx=${d.colorIdx};state.craftIdx=${d.craftIdx};state.size='${d.size}';go('design')">继续编辑</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : `<p style="text-align:center;padding:48px 0;color:var(--muted);font-size:13.5px">在定制工坊点击保存，方案会出现在这里</p>`}
+    `}
+  `;
+}
+
+function renderShare() {
+  const g = currentGarment();
+  const c = currentColor(g);
+  const cr = currentCraft();
+  return `
+    <div style="max-width:420px;margin:0 auto">
+      <div class="poster-card">
+        <img src="${garmentPhotoFor(g, state.colorIdx)}" alt="${g.name}" style="filter:${c.filter}">
+        <div class="poster-overlay">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px">${ICONS.logo} YUNGLOW 暖绒</span>
+            <span style="font-size:10.5px;opacity:0.85;font-family:var(--mono)">${g.brand}</span>
+          </div>
+          <div>
+            <div style="font-size:11px;opacity:0.8;letter-spacing:0.06em;margin-bottom:5px">${c.name} · ${cr.name} · 尺码 ${state.size}</div>
+            <h2 style="margin:0 0 6px;font-size:24px;font-weight:600;letter-spacing:-0.02em">${g.name}</h2>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:0.78;padding-top:10px;border-top:1px solid rgba(255,255,255,0.22)">
+              <span>商品实拍 · 试穿效果示意</span>
+              <span>本机合成 · 演示海报</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn-black" onclick="notify('手机端将调起系统原生分享面板')">分享海报</button>
+        <button class="btn-outline" onclick="notify('已准备导出 1080×1350 PNG')">下载 PNG</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderProfile() {
+  return `
+    <div style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px">
+      <div class="card-clean">
+        <div style="font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:0.08em">STYLE PROFILE</div>
+        <h2 style="margin:4px 0 6px;font-size:19px;font-weight:600">渐进式风格偏好</h2>
+        <p style="margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.6">偏好仅用于改善发现页排序，可随时修改或一键清除。</p>
+
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px">色系与风格</div>
+        <div class="pill-choices" style="margin-bottom:12px">
+          ${['清冷蓝调', '柔雾浅色', '暖调复古', '松弛通勤', '轻法优雅'].map(tag => `
+            <button class="pill-choice ${state.profile.colors.includes(tag) || state.profile.styles.includes(tag) ? 'active' : ''}" onclick="togglePref('colors','${tag}')">${tag}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card-clean">
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px">隐私与数据边界</div>
+        <div class="kv-row"><span class="k">试穿摄像头</span><span>仅浏览器本地处理</span></div>
+        <div class="kv-row"><span class="k">个人照片</span><span>未开启上传</span></div>
+        <div class="kv-row">
+          <span class="k">清除风格偏好</span>
+          <button style="font-size:12.5px;font-weight:600;text-decoration:underline" onclick="state.profile={colors:[],styles:[]};state.lastLikedReason='';notify('已清除本地偏好')">立即清除</button>
+        </div>
+      </div>
+
+      <div class="card-clean">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="font-size:14px">演示订单记录 (${state.orders.length})</strong>
+          <button style="font-size:12px;color:var(--muted)" onclick="state.wardrobeTab='bag';go('wardrobe')">查看清单 →</button>
+        </div>
+        ${state.orders.length ? state.orders.map(o => `
+          <div class="kv-row">
+            <div>
+              <div style="font-family:var(--mono);font-size:12px;font-weight:600">${o.no}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${o.items.map(x => `${x.name} ×${x.qty}`).join('、')}</div>
+            </div>
+            <strong>${fmtPrice(o.total)}</strong>
+          </div>
+        `).join('') : `<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">暂无演示订单。在清单确认报价后即可生成不可变快照订单。</p>`}
+      </div>
+    </div>
+  `;
+}
+
+function renderMerchant() {
+  return `
+    <div class="merchant-shell">
+      <aside class="merchant-rail">
+        <div class="rail-title">MERCHANT CONSOLE</div>
+        ${[
+          ['overview', '运营概览'],
+          ['products', '商品与 SKU'],
+          ['scenes', '场景审核'],
+          ['orders', `演示订单 (${state.orders.length})`]
+        ].map(([k, label]) => `
+          <button class="${state.merchantTab === k ? 'active' : ''}" onclick="state.merchantTab='${k}';render()">${label}</button>
+        `).join('')}
+      </aside>
+
+      <section class="merchant-content">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:0.08em">INDEPENDENT PC CONSOLE</div>
+          <h1 style="margin:4px 0 4px;font-size:22px;font-weight:600;letter-spacing:-0.02em">
+            ${({ overview: '经营概览', products: '授权商品与 SKU', scenes: '灵感场景审核', orders: '演示订单与历史快照' })[state.merchantTab]}
+          </h1>
+          <p style="margin:0;font-size:12.5px;color:var(--muted)">仅供商家独立登录使用 · 与大屏及顾客会话严格隔离</p>
+        </div>
+
+        ${state.merchantTab === 'overview' ? `
+          <div class="stat-grid">
+            <div class="stat-card"><small>已授权款式</small><strong>06</strong></div>
+            <div class="stat-card"><small>已审核场景</small><strong>0${state.reviewed.size}</strong></div>
+            <div class="stat-card"><small>演示订单</small><strong>${String(state.orders.length).padStart(2, '0')}</strong></div>
+            <div class="stat-card"><small>真实支付</small><strong>未启用</strong></div>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>最近动态</th><th>类型</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td>晴岚 / 墨岩圆领短袖双色实拍入库</td><td>商品目录</td><td><span class="badge-pill ok">已发布</span></td></tr>
+                <tr><td>砂砾格纹外套 · 胸前刺绣规则配置</td><td>定制工艺</td><td><span class="badge-pill ok">可生产</span></td></tr>
+                <tr><td>当前演示订单快照记录</td><td>隔离订单</td><td><span class="badge-pill">${state.orders.length} 笔</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        ` : state.merchantTab === 'products' ? `
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>款式名称</th><th>面料</th><th>可选色数</th><th>基础报价</th><th>授权状态</th></tr></thead>
+              <tbody>
+                ${garments.map(g => `
+                  <tr>
+                    <td><strong>${g.name}</strong></td>
+                    <td>${g.fabric}</td>
+                    <td>${g.colors.length} 色</td>
+                    <td>${fmtPrice(g.basePrice)}</td>
+                    <td><span class="badge-pill ok">演示授权</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : state.merchantTab === 'scenes' ? `
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>绑定商品</th><th>风格标签</th><th>热点数量</th><th>审核状态</th><th>操作</th></tr></thead>
+              <tbody>
+                ${garments.map(g => {
+                  const ok = state.reviewed.has(g.code);
+                  return `
+                    <tr>
+                      <td><strong>${g.name}</strong></td>
+                      <td>${g.tags.join(' · ')}</td>
+                      <td>${g.hotspots.length} 个</td>
+                      <td><span class="badge-pill ${ok ? 'ok' : ''}">${ok ? '已发布' : '待审核'}</span></td>
+                      <td>
+                        <button style="font-size:12px;font-weight:600;text-decoration:underline" onclick="if(state.reviewed.has('${g.code}')){state.reviewed.delete('${g.code}')}else{state.reviewed.add('${g.code}')};notify('已更新场景审核演示状态')">
+                          ${ok ? '撤回' : '核验并发布'}
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : `
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>演示单号</th><th>时间</th><th>方案快照</th><th>快照金额</th><th>类型</th></tr></thead>
+              <tbody>
+                ${state.orders.length ? state.orders.map(o => `
+                  <tr>
+                    <td style="font-family:var(--mono);font-weight:600">${o.no}</td>
+                    <td>${o.createdAt}</td>
+                    <td>${o.items.map(it => `${it.name} (${it.color}/${it.size}/${it.craft}) ×${it.qty}`).join('；')}</td>
+                    <td><strong>${fmtPrice(o.total)}</strong></td>
+                    <td><span class="badge-pill">只读演示快照</span></td>
+                  </tr>
+                `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px">暂无演示订单，可在 H5 端「清单」确认下单后在此即时查单</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </section>
+    </div>
+  `;
+}
+
+function renderKiosk() {
+  if (state.kioskStandby) {
+    const heroItems = [garments[0], garments[1], garments[2], garments[3]];
+    return `
+      <div class="kiosk-standby">
+        <button class="icon-pill kiosk-standby-exit" onclick="go('discover')">返回 H5 视图</button>
+        <div class="kiosk-standby-copy">
+          <div style="display:inline-flex;align-items:center;gap:9px;margin-bottom:10px">
+            <span class="brand-mark">${ICONS.logo}</span>
+            <span style="font-size:14px;font-weight:600;letter-spacing:0.06em">YUNGLOW 暖绒 · 门店试穿镜</span>
+          </div>
+          <h1>触见柔软，<br>实时试穿鄂尔多斯羊绒。</h1>
+          <p>站在镜头前即可即时换色、预览刺绣工艺并获取整体造型建议。画面全程在门店主机本地处理，结束后自动清屏不留存。</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px">
+            <span class="badge-pill">本地实时镜像 · 断外网可用</span>
+            <span class="badge-pill">不上传个人影像</span>
+            <span class="badge-pill">下一位会话 #${String(state.kioskSessionNo).padStart(2, '0')}</span>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn-black" style="height:54px;padding:0 32px;font-size:15px" onclick="startKioskSession()">
+              轻触开始现场试穿 ${ICONS.arrow}
+            </button>
+          </div>
+        </div>
+
+        <div class="kiosk-standby-collage">
+          ${heroItems.map(g => `
+            <div class="kiosk-collage-card" onclick="startKioskSession('${g.code}')">
+              <img src="${photo(g.code)}" alt="${g.name}">
+              <span class="source-pill"><span class="dot"></span>${g.name.split(' · ')[0]} · ${fmtPrice(g.basePrice)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const g = currentGarment();
+  const c = currentColor(g);
+  const cr = currentCraft();
+  const total = unitPrice(g, state.craftIdx);
+  const isGpu = state.kioskAccel === 'gpu';
+  const fpsText = !state.cameraOn ? '待机' : (isGpu ? '28 FPS*' : '18 FPS*');
+
+  return `
+    <div class="kiosk-shell">
+      <section class="kiosk-mirror ${state.cameraOn ? 'active' : ''}">
+        <div class="kiosk-mirror-top">
+          <span class="kiosk-pill">
+            <span style="width:7px;height:7px;border-radius:50%;background:${state.cameraOn ? '#4ade80' : '#a1a1aa'}"></span>
+            ${state.cameraOn ? '门店本地镜像运行中 · 影像仅留本机不上传' : '镜像已暂停 · 站至取景框内即可开启'}
+          </span>
+          <button
+            class="kiosk-pill"
+            style="font-family:var(--mono);font-size:11.5px"
+            onclick="state.kioskAccel=state.kioskAccel==='gpu'?'cpu':'gpu';notify(state.kioskAccel==='cpu'?'已切换至 CPU 基线路径（模拟本机加速降档）':'已恢复本机 GPU 加速路径')"
+            title="点击模拟本机加速与 CPU 降档切换"
+          >
+            ${isGpu ? '本机加速' : 'CPU 降档'} · ${fpsText}
+          </button>
+        </div>
+
+        <div class="kiosk-stage-center">
+          <div class="kiosk-silhouette">
+            <div class="kiosk-garment-preview" style="transform:${state.cameraOn ? 'scale(1.03)' : 'scale(0.96)'}">
+              <img src="${garmentPhotoFor(g, state.colorIdx)}" alt="${g.name}" style="filter:${c.filter}">
+              ${cr.mark ? `<div class="embroidery-badge">${ICONS.spark} ${cr.mark}</div>` : ''}
+            </div>
+            ${state.cameraOn ? `
+              <div class="mirror-pose-dots">
+                <span class="pose-dot" style="left:50%;top:12%"></span>
+                <span class="pose-dot" style="left:24%;top:24%"></span>
+                <span class="pose-dot" style="left:76%;top:24%"></span>
+                <span class="pose-dot" style="left:16%;top:50%"></span>
+                <span class="pose-dot" style="left:84%;top:50%"></span>
+                <span class="pose-dot" style="left:29%;top:74%"></span>
+                <span class="pose-dot" style="left:71%;top:74%"></span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="kiosk-mirror-dock">
+          <div style="min-width:0">
+            <div style="font-size:11px;font-family:var(--mono);opacity:0.65;letter-spacing:0.08em">${g.brand} · 商品实拍示意</div>
+            <div style="font-size:16px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px">${c.name} · ${cr.name} · 尺码 ${state.size}</div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;flex:none">
+            <div style="display:flex;gap:8px;padding-right:6px">
+              ${g.colors.map((col, idx) => `
+                <button
+                  class="swatch-btn ${state.colorIdx === idx ? 'active' : ''}"
+                  style="width:30px;height:30px;background:${col.hex};box-shadow:${state.colorIdx === idx ? '0 0 0 2px #fff' : 'none'}"
+                  onclick="state.colorIdx=${idx};render()"
+                  aria-label="${col.name}"
+                ></button>
+              `).join('')}
+            </div>
+            <button
+              class="kiosk-pill"
+              style="height:40px;padding:0 16px;background:${state.cameraOn ? 'rgba(255,255,255,0.16)' : '#fff'};color:${state.cameraOn ? '#fff' : '#0a0a0a'};font-weight:600"
+              onclick="state.cameraOn=!state.cameraOn;render()"
+            >
+              ${state.cameraOn ? '暂停镜像' : '开启镜像'}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="kiosk-panel">
+        <div class="kiosk-panel-head">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span class="brand-mark">${ICONS.logo}</span>
+            <div>
+              <div style="font-size:15px;font-weight:600;letter-spacing:-0.01em">暖绒 · 门店试穿屏</div>
+              <div style="font-size:11px;color:var(--muted)">现场会话 #${String(state.kioskSessionNo).padStart(2, '0')} · 与商家后台隔离</div>
+            </div>
+          </div>
+          <button class="icon-pill" onclick="go('discover')">退出大屏</button>
+        </div>
+
+        <div class="kiosk-panel-tabs">
+          <div class="top-center">
+            <button class="seg-btn ${state.kioskTab === 'customize' ? 'active' : ''}" onclick="state.kioskTab='customize';render()">选款定制</button>
+            <button class="seg-btn ${state.kioskTab === 'stylist' ? 'active' : ''}" onclick="state.kioskTab='stylist';render()">AI 搭配</button>
+            <button class="seg-btn ${state.kioskTab === 'poster' ? 'active' : ''}" onclick="state.kioskTab='poster';render()">海报与下单</button>
+          </div>
+        </div>
+
+        <div class="kiosk-panel-body">
+          ${state.kioskTab === 'customize' ? `
+            <div>
+              <div class="spec-label"><strong>选择授权羊绒款式</strong><span>6 款实拍</span></div>
+              <div class="kiosk-garment-grid">
+                ${garments.map(item => `
+                  <button class="kiosk-sku-card ${item.code === g.code ? 'active' : ''}" onclick="selectGarment('${item.code}', false)">
+                    <img src="${photo(item.code)}" alt="${item.name}">
+                    <div class="kiosk-sku-meta">
+                      <strong>${item.name.split(' · ')[0]} · ${item.kind}</strong>
+                      <span>${fmtPrice(item.basePrice)}</span>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="spec-group">
+              <div class="spec-label"><strong>颜色切换</strong><span>${c.name}${c.photoCode ? ' · 实拍色' : ' · 预览色'}</span></div>
+              <div class="swatches-row">
+                ${g.colors.map((col, idx) => `
+                  <button
+                    class="swatch-btn ${state.colorIdx === idx ? 'active' : ''}"
+                    style="width:40px;height:40px;background:${col.hex}"
+                    onclick="state.colorIdx=${idx};render()"
+                    aria-label="${col.name}"
+                  ></button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="spec-group">
+              <div class="spec-label"><strong>可生产刺绣工艺</strong><span>实时计价</span></div>
+              <div class="pill-choices">
+                ${crafts.map((item, idx) => `
+                  <button class="pill-choice ${state.craftIdx === idx ? 'active' : ''}" style="height:42px;padding:0 16px" onclick="state.craftIdx=${idx};render()">
+                    ${item.name}${item.add ? ` <small>+¥${item.add}</small>` : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="spec-group">
+              <div class="spec-label"><strong>尺码参考</strong><span>以实物试穿为准</span></div>
+              <div class="pill-choices">
+                ${sizes.map(sz => `
+                  <button class="pill-choice ${state.size === sz ? 'active' : ''}" style="min-width:60px;height:42px;justify-content:center" onclick="state.size='${sz}';render()">${sz}</button>
+                `).join('')}
+              </div>
+            </div>
+          ` : state.kioskTab === 'stylist' ? `
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:0.08em">IN-STORE STYLIST</div>
+                <div style="font-size:18px;font-weight:600;margin-top:2px">为「${g.name.split(' · ')[0]}」搭配造型</div>
+              </div>
+              <span class="badge-pill ${state.stylistMode === 'ai' ? 'ok' : ''}">
+                ${state.stylistMode === 'ai' ? '模型增强 · 演示' : '规则建议 · 离线可用'}
+              </span>
+            </div>
+
+            <div class="card-clean">
+              <div class="stylist-row"><span>发型</span><strong>${g.advice.hair}</strong></div>
+              <div class="stylist-row"><span>妆造</span><strong>${g.advice.makeup}</strong></div>
+              <div class="stylist-row"><span>配饰</span><strong>${g.advice.acc}</strong></div>
+            </div>
+
+            <div class="card-clean soft" style="font-size:13px;line-height:1.7;color:var(--ink-2)">
+              ${g.advice.reason}
+            </div>
+
+            <button class="btn-soft" style="width:100%" onclick="state.stylistMode=state.stylistMode==='rule'?'ai':'rule';notify(state.stylistMode==='ai'?'已切换为模型增强示意':'已切换为离线规则建议')">
+              切换建议来源（规则 / 模型演示）
+            </button>
+          ` : `
+            ${state.kioskLastOrder ? `
+              <div class="card-clean soft" style="text-align:center;padding:24px 18px">
+                <div class="confirmed-circle" style="width:52px;height:52px;margin:0 auto 12px">${ICONS.checkLg}</div>
+                <div style="font-size:17px;font-weight:600">现场演示订单已创建</div>
+                <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:6px 0 14px">${state.kioskLastOrder.no} · ${fmtPrice(state.kioskLastOrder.total)}</div>
+                <div style="font-size:12px;color:var(--ink-2);line-height:1.6">
+                  ${state.kioskLastOrder.items[0].name}<br>
+                  ${state.kioskLastOrder.items[0].color} · ${state.kioskLastOrder.items[0].size} · ${state.kioskLastOrder.items[0].craft}
+                </div>
+                <p style="margin:12px 0 0;font-size:11px;color:var(--muted)">导购可凭此单号在独立商家电脑核对快照；离场前请点击下方「结束体验并清屏」。</p>
+              </div>
+            ` : ''}
+
+            <div class="poster-card" style="max-width:290px;margin:0 auto">
+              <img src="${garmentPhotoFor(g, state.colorIdx)}" alt="${g.name}" style="filter:${c.filter}">
+              <div class="poster-overlay" style="padding:16px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:12px">${ICONS.logo} YUNGLOW 暖绒</span>
+                  <span style="font-size:10px;opacity:0.85;font-family:var(--mono)">STORE MIRROR</span>
+                </div>
+                <div>
+                  <div style="font-size:10.5px;opacity:0.85;margin-bottom:4px">${c.name} · ${cr.name} · 尺码 ${state.size}</div>
+                  <div style="font-size:16px;font-weight:600;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div>
+                  <div style="display:flex;justify-content:space-between;font-size:10px;opacity:0.78;padding-top:8px;border-top:1px solid rgba(255,255,255,0.22)">
+                    <span>商品实拍 · 试穿示意</span>
+                    <span>本机合成</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <button class="btn-outline" onclick="notify('已在门店主机生成 1080×1350 海报 PNG')">下载海报 PNG</button>
+              <button class="btn-black" onclick="createKioskDemoOrder()">创建现场演示单</button>
+            </div>
+          `}
+        </div>
+
+        <div class="kiosk-panel-foot">
+          <div>
+            <div style="font-size:11px;color:var(--muted)">当前演示报价</div>
+            <div style="font-size:21px;font-weight:600;letter-spacing:-0.02em">${fmtPrice(total)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            ${state.kioskTab !== 'poster' ? `
+              <button class="btn-black" onclick="state.kioskTab='poster';render()">生成海报</button>
+            ` : ''}
+            <button class="btn-clear-danger" onclick="clearKioskSession()">
+              ${ICONS.power} 结束体验并清屏
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  `;
+}
+
+function renderDock() {
+  if (state.page === 'merchant' || state.page === 'kiosk') return '';
+  const items = [
+    ['discover', 'home', '发现'],
+    ['design', 'spark', '定制'],
+    ['tryon', 'tryon', '试穿'],
+    ['wardrobe', 'bag', '衣橱'],
+    ['profile', 'user', '我的']
+  ];
+  const count = bagCount();
+  return `
+    <div class="dock-wrap">
+      <nav class="floating-dock" aria-label="主导航">
+        ${items.map(([id, icon, label]) => `
+          <button class="dock-item ${state.page === id || (id === 'design' && (state.page === 'stylist' || state.page === 'share')) ? 'active' : ''}" onclick="go('${id}')">
+            ${ICONS[icon]}
+            <span>${label}</span>
+            ${id === 'wardrobe' && count > 0 ? `<em class="dock-badge">${count}</em>` : ''}
+          </button>
+        `).join('')}
+      </nav>
+    </div>
+  `;
+}
+
+function renderBody() {
+  switch (state.page) {
+    case 'discover': return state.discoverMode === 'feed' ? renderDiscoverFeed() : renderDiscoverExplore();
+    case 'design': return renderDesign();
+    case 'tryon': return renderTryon();
+    case 'stylist': return renderStylist();
+    case 'wardrobe': return renderWardrobe();
+    case 'share': return renderShare();
+    case 'profile': return renderProfile();
+    case 'merchant': return renderMerchant();
+    default: return renderDiscoverFeed();
+  }
+}
+
+function render() {
+  const isMerchant = state.page === 'merchant';
+  const isKiosk = state.page === 'kiosk';
+  const isFeed = state.page === 'discover' && state.discoverMode === 'feed';
+  if (isKiosk) {
+    const toastCls = state.kioskStandby ? 'toast kiosk-standby-toast' : 'toast kiosk-active-toast';
+    document.getElementById('root').innerHTML = `
+      ${renderKiosk()}
+      ${state.toast ? `<div class="${toastCls}">${state.toast}</div>` : ''}
+    `;
+    return;
+  }
+  document.getElementById('root').innerHTML = `
+    ${renderTopbar()}
+    ${isMerchant ? renderMerchant() : `<main class="page-wrap ${isFeed ? 'flush-mobile' : ''}">${renderBody()}</main>`}
+    ${renderDock()}
+    ${state.toast ? `<div class="toast">${state.toast}</div>` : ''}
+  `;
+}
+
+function renderPreserveFocus(inputEl) {
+  const pos = inputEl.selectionStart;
+  render();
+  const next = document.getElementById('explore-search');
+  if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+}
+
+function syncHashPage() {
+  const next = location.hash.slice(1) || 'discover';
+  state.page = next;
+  if (next === 'kiosk') {
+    document.body.classList.remove('phone-frame');
+    state.stageMode = true;
+    state.cameraOn = true;
+  }
+  render();
+}
+window.addEventListener('popstate', syncHashPage);
+window.addEventListener('hashchange', syncHashPage);
+
+render();
+</script>
+</body>
+</html>
