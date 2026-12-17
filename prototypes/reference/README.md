@@ -29,3 +29,20 @@ python -m http.server 18173 --bind 127.0.0.1 --directory prototypes/reference
 ## 演示素材
 
 `assets/` 中 6 张图片是从项目提供的店家实拍图中选取的代表图，已剥离 EXIF 元数据且最长边不超过 1200 像素，原型中的款式名称与色卡已与实际照片一一对齐；其余面料规格与价格为版式占位，接入正式界面前需核对商品目录。
+
+## 试衣样衣目录
+
+`assets/garments/` 收录了本轮提供的衣物数据图片，并按款式编号生成浏览器素材。样衣目录有 1000 个颜色款式，来自 56 个基础版型，包含男女款各 8 个品类。当前 1000 个样例中出现 21 种颜色，颜色字典中其余颜色没有对应样例。
+
+- **分类**包含套头衫、开衫、大衣、外套、马甲、裤装、裙装和套装。选择器支持性别、品类、颜色和编号搜索，每页显示 24 件并延迟加载图片。
+- **试穿选择**支持按分类挑选单件，也能手动组合上装和下装。随机搭配会从同一性别中选取两件衣物，并匹配双方都有的颜色。
+- **模型素材**包括用于商品预览的透明 WebP、白底 JPEG 和同尺寸 mask PNG。前端选择后会更新 `window.YUNGLOW_TRYON_SELECTION`，并触发 `yunglow:tryon-selection-change` 事件。
+- **样衣数据**没有真实 SKU、价格、库存或商家授权信息，仅用于试衣素材选择和视觉搭配，不会加入商品报价或订单。
+- **原型限制**仍适用。本分支是静态界面原型，相机画面、帧率和试穿效果均为示意，当前没有连接真实试衣模型或相机。
+
+样衣资产约 170 MiB。ZIP 原包没有放进仓库。需要从原始压缩包重新生成素材时，先安装 Pillow，再运行：
+
+```bash
+python -m pip install Pillow
+python prototypes/reference/tools/import_garment_dataset.py --archive "图片数据.zip" --output prototypes/reference/assets/garments
+```
