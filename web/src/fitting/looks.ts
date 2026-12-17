@@ -5,7 +5,7 @@ export const styles = {
   turtleneck: { name: '堆叠高领羊绒衫', short: '高领', tint: '#e4ded1' },
   cardigan: { name: 'V 领羊绒开衫', short: '开衫', tint: '#788575' },
   vest: { name: '轻盈羊绒背心', short: '背心', tint: '#b5aba0' },
-  halfzip: { name: '半拉链羊绒衫', short: '半拉链', tint: '#525968' },
+  halfzip: { name: '半拉链羊绒衫', short: '半拉链', tint: '#aaa397' },
 }
 export type Shape = keyof typeof styles
 export const shapes = Object.keys(styles) as Shape[]
@@ -19,7 +19,7 @@ export const palette = [
   ['松石绿', '#728476'],
   ['湖蓝', '#305a83'],
   ['酒红', '#743b42'],
-  ['炭黑', '#393839'],
+  ['雾灰', '#aaa79d'],
 ] as const
 
 export type Look = {

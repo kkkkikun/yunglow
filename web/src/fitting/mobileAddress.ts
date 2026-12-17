@@ -21,9 +21,6 @@ export function parseMobileAddress(input: string, fallback: boolean): MobileAddr
     ) {
       return { url: null, secure: false, fallback }
     }
-    target.pathname = '/'
-    target.search = ''
-    target.hash = ''
     return { url: target.href, secure: target.protocol === 'https:', fallback }
   } catch {
     return { url: null, secure: false, fallback }

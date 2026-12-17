@@ -2,17 +2,20 @@ import { describe, expect, it } from 'vitest'
 import { originAddress, parseMobileAddress } from './mobileAddress'
 
 describe('大屏手机二维码地址', () => {
-  it('HTTPS 域名和电脑局域网地址解析到定制首页', () => {
+  it('保留手机页面的子路径、查询参数和哈希路由', () => {
     expect(parseMobileAddress('https://yunglow.example/try-on?screen=1', false)).toEqual({
-      url: 'https://yunglow.example/',
+      url: 'https://yunglow.example/try-on?screen=1',
       secure: true,
       fallback: false,
     })
     expect(parseMobileAddress('http://192.168.1.28:5173/some/path', true)).toEqual({
-      url: 'http://192.168.1.28:5173/',
+      url: 'http://192.168.1.28:5173/some/path',
       secure: false,
       fallback: true,
     })
+    expect(parseMobileAddress('https://yunglow.example/#/mobile', false).url).toBe(
+      'https://yunglow.example/#/mobile',
+    )
   })
 
   it('阻止扫码回到电脑自己的 loopback 地址', () => {

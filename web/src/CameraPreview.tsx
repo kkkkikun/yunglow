@@ -6,53 +6,42 @@ import {
   LoaderCircle,
   Maximize2,
   Minimize2,
-  Minus,
-  Plus,
-  RotateCcw,
   Share2,
   Video,
   X,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { type Look, colorName, details, styleName } from './fitting/looks'
-import { neutral, type Adjust } from './fitting/fit'
-import { acceptedImages, frameBlob, localImage } from './fitting/media'
+import { useEffect, useRef, useState } from 'react'
+import { type Look, colorName, styleName } from './fitting/looks'
+import { acceptedImages, localImage } from './fitting/media'
 import { usePreview, type Source } from './fitting/usePreview'
-import Recorder from './fitting/Recorder'
-import Dialog from './fitting/Dialog'
-import { TryOnPosterShare } from './share/TryOnPosterShare'
-import type { PosterInput } from './share/poster'
 
 type Props = {
   look: Look
   step: (delta: number) => void
   notify: (text: string) => void
   onFinish?: () => void
+  videoRequest?: number
 }
-const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 
-export default function CameraPreview({ look, step, notify, onFinish }: Props) {
+export default function CameraPreview({
+  look,
+  step,
+  notify,
+  onFinish,
+  videoRequest = 0,
+}: Props) {
   const [source, setSource] = useState<Source>('sample')
-  const [adjust, setAdjust] = useState<Adjust>(neutral)
   const [expanded, setExpanded] = useState(false)
-  const [poster, setPoster] = useState<PosterInput | null>(null)
   const [pending, setPending] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const operation = useRef({ id: 0 })
-  const drag = useRef<{ id: number; x: number; y: number; start: Adjust } | null>(null)
-  const { ref, status, error, fps, updating, materialError } = usePreview(
-    look,
-    source,
-    adjust,
-    attempt,
-  )
+  const { ref, status, error, fps } = usePreview(source, attempt)
   const sample = source === 'sample'
   const camera = source === 'camera'
   const photo = !sample && !camera
-  const canArrange = photo && (status === 'align' || status === 'manual')
   const loading = status === 'starting' || status === 'loading' || pending
-  const label = sample ? '样衣预览' : photo ? '照片试穿' : '实时试穿'
+  const label = sample ? '商品素材待接入' : photo ? '照片预览' : '实时镜像'
 
   useEffect(() => {
     const work = operation.current
@@ -61,7 +50,6 @@ export default function CameraPreview({ look, step, notify, onFinish }: Props) {
       setSource('sample')
       setPending(false)
       setExpanded(false)
-      setPoster(null)
     }
     const escape = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setExpanded(false)
@@ -75,14 +63,16 @@ export default function CameraPreview({ look, step, notify, onFinish }: Props) {
     }
   }, [])
 
+  useEffect(() => {
+    if (videoRequest > 0) changeSource('camera')
+  }, [videoRequest])
+
   function changeSource(next: Source) {
     operation.current.id++
-    setPoster(null)
     setPending(false)
     setSource(next)
-    setAdjust(neutral)
-    drag.current = null
   }
+
   async function choosePhoto(file: File) {
     const id = ++operation.current.id
     setPending(true)
@@ -96,44 +86,7 @@ export default function CameraPreview({ look, step, notify, onFinish }: Props) {
       if (operation.current.id === id) setPending(false)
     }
   }
-  async function share() {
-    const canvas = ref.current
-    if (!canvas) return
-    const id = ++operation.current.id
-    setPending(true)
-    try {
-      const frame = await frameBlob(canvas)
-      if (id === operation.current.id)
-        setPoster({
-          frame,
-          productName: styleName(look),
-          colorName: colorName(look.color),
-          craftName: details(look),
-          brandLabel: 'YUNGLOW   暖绒',
-          testMaterial: true,
-        })
-    } catch {
-      if (id === operation.current.id) notify('本机生成图片失败，请重试')
-    } finally {
-      if (id === operation.current.id) setPending(false)
-    }
-  }
-  function move(e: PointerEvent<HTMLCanvasElement>) {
-    const action = drag.current
-    if (!action || action.id !== e.pointerId || !canArrange) return
-    const canvas = e.currentTarget
-    const scale = Math.min(
-      canvas.clientWidth / canvas.width,
-      canvas.clientHeight / canvas.height,
-    )
-    setAdjust({
-      ...action.start,
-      x: clamp(action.start.x + (e.clientX - action.x) / (canvas.width * scale), -0.8, 0.8),
-      y: clamp(action.start.y + (e.clientY - action.y) / (canvas.height * scale), -0.8, 0.8),
-    })
-  }
-  const zoom = (amount: number) =>
-    setAdjust((a) => ({ ...a, scale: clamp(a.scale + amount, 0.25, 2.6) }))
+
   const upload = (
     <button className="media-action" onClick={() => input.current?.click()}>
       <ImagePlus />
@@ -146,6 +99,7 @@ export default function CameraPreview({ look, step, notify, onFinish }: Props) {
       实时录像
     </button>
   )
+
   return (
     <section
       aria-label="试穿预览"
@@ -158,8 +112,8 @@ export default function CameraPreview({ look, step, notify, onFinish }: Props) {
         hidden
         accept={acceptedImages}
         onChange={(e) => {
-          const file = e.target.files?.[0]
-          e.target.value = ''
+          const file = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
           if (file) void choosePhoto(file)
         }}
       />
@@ -168,55 +122,37 @@ export default function CameraPreview({ look, step, notify, onFinish }: Props) {
           ref={ref}
           role="img"
           aria-label={label + '，' + styleName(look) + '，' + colorName(look.color)}
-          className={canArrange ? 'adjustable' : ''}
-          onPointerDown={(e) => {
-            if (!canArrange) return
-            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, start: adjust }
-            e.currentTarget.setPointerCapture(e.pointerId)
-          }}
-          onLostPointerCapture={() => {
-            drag.current = null
-          }}
-          onPointerMove={move}
-          tabIndex={canArrange ? 0 : undefined}
-          onKeyDown={(e) => {
-            if (
-              !canArrange ||
-              !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)
-            )
-              return
-            e.preventDefault()
-            setAdjust((a) => ({
-              ...a,
-              x: clamp(
-                a.x + (e.key === 'ArrowLeft' ? -0.02 : e.key === 'ArrowRight' ? 0.02 : 0),
-                -0.8,
-                0.8,
-              ),
-              y: clamp(
-                a.y + (e.key === 'ArrowUp' ? -0.02 : e.key === 'ArrowDown' ? 0.02 : 0),
-                -0.8,
-                0.8,
-              ),
-            }))
-          }}
         />
       </div>
+      {sample && (
+        <div className="sample-surface">
+          <div className="sample-surface-rule">
+            <span>YUNGLOW · CASHMERE STUDIO</span>
+            <span>ORDOS / INNER MONGOLIA</span>
+          </div>
+          <div className="sample-surface-copy">
+            <span className="sample-index">暖城羊绒 · 01</span>
+            <h2>试穿，从一件柔软开始。</h2>
+            <p>上传照片或开启镜头。商品实拍与真实试穿模型接入后，将在此呈现上身效果。</p>
+          </div>
+          <div className="sample-surface-footer">
+            <span>商品照片待接入</span>
+            <span>REAL MATERIAL · REAL FITTING</span>
+          </div>
+        </div>
+      )}
       <div className="view-bar">
         <span className="view-label">
           <i />
           {label}
-          {status === 'tracking' && ' · ' + fps + ' FPS'}
+          {status === 'tracking' && ' · 姿态 ' + fps + ' FPS'}
         </span>
         <div className="tools">
           <button
             className="tool"
-            title="分享海报"
-            aria-label="分享海报"
-            disabled={
-              loading || updating || materialError || status === 'error' || status === 'waiting'
-            }
-            onClick={() => void share()}
+            title="接入真实商品与试穿模型后可分享"
+            aria-label="分享试穿海报"
+            disabled
           >
             <Share2 />
           </button>
@@ -240,39 +176,33 @@ export default function CameraPreview({ look, step, notify, onFinish }: Props) {
           </button>
         </>
       )}
-      {(loading || error || materialError) && (
+      {loading && (
         <div className="mirror-message" role="status">
-          {loading && <LoaderCircle className="spin" />}
-          {materialError
-            ? '衣片读取失败，请刷新重试'
-            : error ||
-              (pending
-                ? '正在处理图片…'
-                : status === 'starting'
-                  ? '正在打开相机…'
-                  : '正在本机定位肩线…')}
-          {error && (
-            <button className="link" onClick={() => setAttempt((t) => t + 1)}>
-              重新开启
-            </button>
-          )}
+          <LoaderCircle className="spin" />
+          {pending
+            ? '正在处理图片…'
+            : status === 'starting'
+              ? '正在打开相机…'
+              : '正在定位肩部…'}
+        </div>
+      )}
+      {!sample && !loading && !error && (
+        <div className="tryon-pending" role="status">
+          <span>
+            {status === 'tracking' ? '姿态定位已连接' : photo ? '照片已载入' : '等待人物入镜'}
+          </span>
+          <strong>商品试穿模型待接入</strong>
+        </div>
+      )}
+      {error && (
+        <div className="mirror-message" role="status">
+          {error}
+          <button className="link" onClick={() => setAttempt((value) => value + 1)}>
+            重新开启
+          </button>
         </div>
       )}
       <div className="media-options">
-        {canArrange && (
-          <div className="tuning">
-            <span>{status === 'manual' ? '未识别到肩线，拖动对齐' : '拖动衣片调整'}</span>
-            <button className="tool" aria-label="缩小衣片" onClick={() => zoom(-0.08)}>
-              <Minus />
-            </button>
-            <button className="tool" aria-label="复位衣片" onClick={() => setAdjust(neutral)}>
-              <RotateCcw />
-            </button>
-            <button className="tool" aria-label="放大衣片" onClick={() => zoom(0.08)}>
-              <Plus />
-            </button>
-          </div>
-        )}
         {status === 'waiting' && (
           <span role="status" className="tuning">
             请面对镜头，让双肩和上身入镜
@@ -281,11 +211,7 @@ export default function CameraPreview({ look, step, notify, onFinish }: Props) {
         <div className="source-controls">
           {camera ? (
             <>
-              {status === 'tracking' || status === 'waiting' ? (
-                <Recorder canvas={ref} onError={notify} />
-              ) : (
-                upload
-              )}
+              {upload}
               <button
                 className="media-action"
                 onClick={() => {
@@ -315,11 +241,6 @@ export default function CameraPreview({ look, step, notify, onFinish }: Props) {
           )}
         </div>
       </div>
-      {poster && (
-        <Dialog title="试穿海报" close={() => setPoster(null)}>
-          <TryOnPosterShare input={poster} />
-        </Dialog>
-      )}
     </section>
   )
 }

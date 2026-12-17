@@ -1,3 +1,8 @@
+.discover-content,
+.discovery-product {
+  --deep: #68765f;
+  --green: #879477;
+}
 .discover-content .discover-grid {
   grid-template-columns: minmax(0, 1fr);
   max-width: 560px;
@@ -15,17 +20,6 @@
   width: 100%;
   height: auto;
   display: block;
-}
-.discovery-fixture {
-  aspect-ratio: 4 / 3;
-  min-height: 164px;
-}
-.discovery-caption {
-  position: absolute;
-  left: 10px;
-  bottom: 8px;
-  color: var(--deep);
-  font-size: 11px;
 }
 .discovery-point {
   position: absolute;
@@ -130,7 +124,7 @@
   border-radius: 12px;
 }
 .discovery-product::backdrop {
-  background: #18241db0;
+  background: #74695454;
 }
 .discovery-product header {
   justify-content: space-between;
@@ -149,19 +143,28 @@
   object-fit: contain;
 }
 .discovery-placeholder {
+  aspect-ratio: 4 / 3;
   min-height: 180px;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 8px;
   color: var(--green);
-  background: #f3f2ec;
+  background:
+    radial-gradient(ellipse at 70% 35%, #fffdf8 0, #f5f0e7 55%, transparent 80%),
+    linear-gradient(135deg, #eee8dc, #f8f5ef 54%, #eae2d6);
   font-size: 13px;
+  text-align: center;
+}
+.discovery-placeholder small {
+  color: #8e8375;
+  font-size: 11px;
 }
 @media (max-width: 600px) {
   .discover-grid[data-columns='2'] {
     gap: 8px;
-  }
-  .discover-grid[data-columns='2'] .art-knit {
-    transform: translate(-50%, -50%) scale(0.52);
   }
   .discover-grid[data-columns='2'] .scene-meta {
     padding: 10px 8px;

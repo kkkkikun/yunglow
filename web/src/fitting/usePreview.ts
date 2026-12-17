@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { estimate, defaultFit, drawFit, smooth, type Fit, type Adjust } from './fit'
-import { makeLayers, fitWidth, type Layers } from './knit'
-import type { Look } from './looks'
+import { estimate, smooth, type Fit } from './fit'
 import type { localTracker } from './pose'
 
 export type Source = 'sample' | 'camera' | HTMLCanvasElement
-type View =
-  'idle' | 'starting' | 'loading' | 'tracking' | 'align' | 'waiting' | 'manual' | 'error'
+type View = 'idle' | 'starting' | 'loading' | 'tracking' | 'waiting' | 'manual' | 'error'
+
 async function getTracker(mode: 'VIDEO' | 'IMAGE', signal: AbortSignal) {
   const load = new AbortController()
   const cancel = () => load.abort()
   signal.addEventListener('abort', cancel, { once: true })
-  // 脚本或模型没有返回时，照片仍可手动对齐。迟到的实例由 localTracker 释放。
   const timeout = window.setTimeout(cancel, 8000)
   try {
     return await Promise.race([
@@ -28,59 +25,39 @@ async function getTracker(mode: 'VIDEO' | 'IMAGE', signal: AbortSignal) {
   }
 }
 
-export function usePreview(look: Look, source: Source, adjust: Adjust, attempt: number) {
+export function usePreview(source: Source, attempt: number) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [status, setStatus] = useState<View>('idle')
   const [fps, setFps] = useState(0)
   const [error, setError] = useState('')
-  const [materialError, setMaterialError] = useState(false)
-  const [updating, setUpdating] = useState(true)
-  const drawing = useRef<{ layers: Layers; cut: number }>(null)
-  const offset = useRef(adjust)
-  const redraw = useRef<() => void>(() => {})
 
   useEffect(() => {
-    offset.current = adjust
-    redraw.current()
-  }, [adjust])
-  useEffect(() => {
-    let active = true
-    setUpdating(true)
-    setMaterialError(false)
-    void makeLayers(look)
-      .then((layers) => {
-        if (!active) return
-        drawing.current = { layers, cut: fitWidth(look) }
-        redraw.current()
-        setUpdating(false)
-      })
-      .catch(() => {
-        if (!active) return
-        setMaterialError(true)
-        setUpdating(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [look])
+    const target = ref.current
+    if (!target) return
+    const context = target.getContext('2d')
+    if (!context) return
+    const canvas: HTMLCanvasElement = target
+    const ctx: CanvasRenderingContext2D = context
 
-  useEffect(() => {
-    const ctx = ref.current?.getContext('2d')
-    if (!ctx) return
-    const canvas = ctx.canvas
     const request = new AbortController()
     const { signal } = request
     let model: Awaited<ReturnType<typeof localTracker>> | undefined
     let stream: MediaStream | undefined
+    let video: HTMLVideoElement | undefined
     let frame = 0
     let inputFrame: number | undefined
-    let fit: Fit | null = null
+    let previous = -1
     let lastFit = 0
-    let video: HTMLVideoElement | undefined
+    let fit: Fit | null = null
+    let started = performance.now()
+    let count = 0
+    let tracking = false
+
     setFps(0)
     setError('')
     setStatus(source === 'sample' ? 'idle' : source === 'camera' ? 'starting' : 'loading')
     canvas.width = canvas.height = 1050
+
     function stop() {
       if (signal.aborted) return
       request.abort()
@@ -90,37 +67,33 @@ export function usePreview(look: Look, source: Source, adjust: Adjust, attempt: 
       if (video) video.srcObject = null
       model?.close()
       model = undefined
-      redraw.current = () => {}
-      ctx?.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
     }
+
     window.addEventListener('pagehide', stop, { signal })
+
     function fail(message: string) {
       if (signal.aborted) return
       stop()
       setError(message)
       setStatus('error')
     }
-    const paint = () => {
+
+    function paint() {
       if (signal.aborted) return
-      const current = drawing.current
-      const w = canvas.width,
-        h = canvas.height
-      ctx.clearRect(0, 0, w, h)
-      if (source === 'sample') {
-        if (current) ctx.drawImage(current.layers.flat, 0, 0, w, h)
-        return
-      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      if (source === 'sample') return
       if (source === 'camera') {
         if (!video || video.readyState < 2) return
         ctx.save()
-        ctx.translate(w, 0)
+        ctx.translate(canvas.width, 0)
         ctx.scale(-1, 1)
-        ctx.drawImage(video, 0, 0, w, h)
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
         ctx.restore()
-      } else ctx.drawImage(source, 0, 0, w, h)
-      if (current && fit) drawFit(ctx, current.layers, fit, offset.current, current.cut)
+      } else {
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height)
+      }
     }
-    redraw.current = paint
 
     async function photo(img: HTMLCanvasElement) {
       canvas.width = img.width
@@ -141,10 +114,10 @@ export function usePreview(look: Look, source: Source, adjust: Adjust, attempt: 
         model = undefined
       }
       if (signal.aborted) return
-      setStatus(fit ? 'align' : 'manual')
-      fit ??= defaultFit(canvas.width, canvas.height)
+      setStatus(fit ? 'tracking' : 'manual')
       paint()
     }
+
     async function open() {
       if (!navigator.mediaDevices?.getUserMedia) {
         fail('请在 localhost 或可信的 HTTPS 页面打开相机')
@@ -174,16 +147,13 @@ export function usePreview(look: Look, source: Source, adjust: Adjust, attempt: 
         canvas.height = player.videoHeight
         setStatus('loading')
         paint()
-        let previous = -1
-        let started = performance.now()
-        let count = 0
-        let tracking = false
+
         function schedule() {
-          // 优先按解码帧回调推理，避免用显示器刷新率重复统计同一帧。
           if (typeof player.requestVideoFrameCallback === 'function')
             inputFrame = player.requestVideoFrameCallback(nextFrame)
           else frame = requestAnimationFrame(nextFrame)
         }
+
         function nextFrame() {
           if (signal.aborted) return
           if (player.readyState >= 2 && previous !== player.currentTime) {
@@ -205,7 +175,7 @@ export function usePreview(look: Look, source: Source, adjust: Adjust, attempt: 
                 if (pose) {
                   fit = smooth(fit, pose)
                   lastFit = now
-                  count++
+                  count += 1
                 } else if (now - lastFit > 180) fit = null
                 if (tracking !== !!fit) {
                   tracking = !!fit
@@ -217,7 +187,7 @@ export function usePreview(look: Look, source: Source, adjust: Adjust, attempt: 
                   started = now
                 }
               } catch {
-                fail('姿态跟踪中断，请重新打开相机或选择照片')
+                fail('姿态定位中断，请重新打开相机或选择照片')
                 return
               }
             }
@@ -225,6 +195,7 @@ export function usePreview(look: Look, source: Source, adjust: Adjust, attempt: 
           }
           schedule()
         }
+
         nextFrame()
         try {
           const detector = await getTracker('VIDEO', signal)
@@ -236,7 +207,7 @@ export function usePreview(look: Look, source: Source, adjust: Adjust, attempt: 
           started = performance.now()
           setStatus('waiting')
         } catch {
-          fail('本地姿态模型加载失败，请重试或使用照片试穿')
+          fail('本地姿态模型加载失败，请重试或使用照片预览')
         }
       } catch (reason) {
         fail(
@@ -246,11 +217,12 @@ export function usePreview(look: Look, source: Source, adjust: Adjust, attempt: 
         )
       }
     }
+
     if (source === 'sample') paint()
     else if (source === 'camera') void open()
     else void photo(source)
     return stop
   }, [source, attempt])
 
-  return { ref, status, fps, error, materialError, updating }
+  return { ref, status, fps, error }
 }

@@ -12,7 +12,7 @@ import {
 } from './looks'
 import { acceptedImages, localImage, pickColor } from './media'
 import Dialog from './Dialog'
-import Swatch from './Swatch'
+import GarmentPhoto from './GarmentPhoto'
 
 type EditProps = { value: Look; change: (next: Look) => void }
 
@@ -34,7 +34,7 @@ export function Palette({ value, change }: EditProps) {
             {value.color === hex && (
               <Check
                 strokeWidth={2.25}
-                color={parseInt(hex.slice(3, 5), 16) > 159 ? '#272922' : 'white'}
+                color={parseInt(hex.slice(3, 5), 16) > 159 ? '#766e61' : 'white'}
               />
             )}
           </span>
@@ -43,7 +43,7 @@ export function Palette({ value, change }: EditProps) {
       <label className={'color custom-color ' + (extra ? 'extra' : '')} title="自选颜色">
         <span style={extra ? { backgroundColor: value.color } : {}}>
           {extra ? (
-            <Check color={parseInt(value.color.slice(3, 5), 16) > 159 ? '#272922' : 'white'} />
+            <Check color={parseInt(value.color.slice(3, 5), 16) > 159 ? '#766e61' : 'white'} />
           ) : (
             <Plus />
           )}
@@ -96,9 +96,13 @@ export default function Editor({
       <div className="edit-grid">
         <div className="edit-images">
           <div className="edit-preview">
-            <Swatch look={draft} size={480} />
+            <GarmentPhoto
+              shape={draft.shape}
+              color={draft.color}
+              className="edit-garment-photo"
+            />
             <span>
-              {colorName(draft.color)} · {draft.knit}
+              {colorName(draft.color)} · {draft.knit} · 商品实拍待接入
             </span>
           </div>
           <div className="reference">
@@ -164,7 +168,7 @@ export default function Editor({
                 onClick={() => input.current?.click()}
                 disabled={busy}
               >
-                <ImagePlus /> {busy ? '正在读取…' : '导入样衣图'}
+                <ImagePlus /> {busy ? '正在读取…' : '导入服装参考图'}
                 <small>JPG / PNG / WebP</small>
               </button>
             )}
@@ -180,7 +184,9 @@ export default function Editor({
             )
           }}
         >
-          <p className="muted">导入样衣后点图取色，手动选择版型。原图仅在本机处理。</p>
+          <p className="muted">
+            参考图目前用于取色和人工确认款式，自动识别接口待接入。图片仅在本机处理。
+          </p>
           {error && <p role="alert">{error}</p>}
           <div className="pair">
             <label>
@@ -264,7 +270,7 @@ export default function Editor({
             disabled={busy}
             title={'试穿' + styleName(draft)}
           >
-            应用并试穿
+            应用方案
           </button>
         </form>
       </div>

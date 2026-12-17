@@ -18,7 +18,8 @@ import type { Product } from './design/design'
 import CameraPreview from './CameraPreview'
 import Dialog from './fitting/Dialog'
 import Editor, { Palette } from './fitting/Editor'
-import Swatch from './fitting/Swatch'
+import GarmentPhoto from './fitting/GarmentPhoto'
+import ProductShelf from './fitting/ProductShelf'
 import Checkout from './fitting/Checkout'
 import ScreenShowcase from './fitting/ScreenShowcase'
 import { loadMobileAddress, storeMobileAddress } from './fitting/mobileAddress'
@@ -74,6 +75,7 @@ export default function App() {
   const [onsiteSaved, setOnsiteSaved] = useState<Look[]>([])
   const resetting = useRef(false)
   const [session, setSession] = useState(0)
+  const [videoRequest, requestVideo] = useState(0)
   const [mobileAddress, setPhoneAddress] = useState(loadMobileAddress)
   const items = stage ? onsiteSaved : saved
   const isSaved = items.some((item) => signature(item) === signature(look))
@@ -202,6 +204,7 @@ export default function App() {
       {stage ? (
         <ScreenShowcase
           look={look}
+          products={products.filter((product) => product.authorized)}
           custom={mobileAddress}
           change={(value) => {
             setPhoneAddress(value)
@@ -224,6 +227,12 @@ export default function App() {
                 </button>
                 <button onClick={() => show('design')}>款式定制</button>
                 <button onClick={() => show('discover')}>穿搭灵感</button>
+                <button
+                  className="video-nav"
+                  onClick={() => requestVideo((value) => value + 1)}
+                >
+                  实时视频换装
+                </button>
               </nav>
               <div className="account">
                 <button onClick={() => show('wardrobe')} aria-label="我的衣橱">
@@ -261,6 +270,7 @@ export default function App() {
               step={step}
               notify={notify}
               onFinish={stage ? endStage : undefined}
+              videoRequest={videoRequest}
             />
             <section className="config" aria-label="试穿设置">
               <div className="heading">
@@ -273,6 +283,19 @@ export default function App() {
                   随机试穿
                 </button>
               </div>
+              <button
+                className="mobile-video-entry"
+                onClick={() => requestVideo((value) => value + 1)}
+              >
+                <span>
+                  <Monitor />
+                </span>
+                <span>
+                  <strong>实时视频换装</strong>
+                  <small>开启镜头预览 · 试穿模型接口预留</small>
+                </span>
+                <ChevronRight />
+              </button>
               <div className="cut-field">
                 <p className="group-title">性别</p>
                 <div role="group" aria-label="性别选择" className="choices">
@@ -303,7 +326,7 @@ export default function App() {
                       onClick={() => wear(setShape(look, card.shape))}
                     >
                       <div className="thumb">
-                        <Swatch look={card} />
+                        <GarmentPhoto shape={card.shape} color={card.color} />
                       </div>
                       {styles[card.shape].short}
                     </button>
@@ -336,6 +359,7 @@ export default function App() {
               </div>
             </section>
           </main>
+          <ProductShelf products={products} />
           <footer className="wrap fineprint">
             <span>
               <ShieldCheck /> 照片与视频仅在本机处理
@@ -349,7 +373,7 @@ export default function App() {
                   </button>
                 </>
               ) : (
-                '演示款式 · 试穿效果示意'
+                '界面演示 · 商品实拍与试穿渲染待接入'
               )}
             </span>
           </footer>
@@ -400,7 +424,7 @@ export default function App() {
                       }}
                     >
                       <div className="thumb">
-                        <Swatch look={item} />
+                        <GarmentPhoto shape={item.shape} color={item.color} />
                       </div>
                       <div>
                         <h3>{styleName(item)}</h3>
@@ -547,7 +571,7 @@ function Inspiration({
           <div className="saved-row" key={item.scene_id}>
             <button className="product-row" onClick={() => pick(option)}>
               <div className="thumb">
-                <Swatch look={option} />
+                <GarmentPhoto shape={option.shape} color={option.color} />
               </div>
               <div>
                 <h3>{item.tags.join(' · ')}</h3>

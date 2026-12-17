@@ -128,43 +128,33 @@ export function Discover({
               className={'inspiration-card inspiration-' + (index % 3)}
             >
               <div className="scene-art">
-                <Photo
-                  key={scene.image_url}
-                  src={scene.image_url}
-                  alt={'AI 搭配灵感图：' + label}
-                >
-                  {sample ? (
-                    <div className="discovery-fixture">
-                      <span className="art-orb" />
-                      <span className="art-sun" />
-                      <div
-                        className="art-knit"
-                        style={{
-                          backgroundColor: points[0].sku.swatch_hex,
-                          backgroundImage: 'none',
-                        }}
-                      >
-                        <span className="knit-neck" />
-                        <span className="knit-sleeve left" />
-                        <span className="knit-sleeve right" />
-                      </div>
-                      <span className="discovery-caption">款式示意</span>
-                    </div>
-                  ) : (
-                    <div className="discovery-placeholder">暂无灵感图</div>
-                  )}
-                </Photo>
-                {points.map(({ sku, x, y }) => (
-                  <button
-                    key={sku.sku_id}
-                    className="discovery-point"
-                    style={{ left: x * 100 + '%', top: y * 100 + '%' }}
-                    aria-label={'查看商品实拍：' + sku.color_name + ' ' + (sku.size ?? '')}
-                    onClick={() => setDetail({ sku, sample })}
+                {sample ? (
+                  <div className="discovery-placeholder">
+                    <Sparkles size={18} />
+                    <span>测试灵感素材</span>
+                    <small>真实羊绒商品图片待接入</small>
+                  </div>
+                ) : (
+                  <Photo
+                    key={scene.image_url}
+                    src={scene.image_url}
+                    alt={'AI 搭配灵感图：' + label}
                   >
-                    <Plus size={16} />
-                  </button>
-                ))}
+                    <div className="discovery-placeholder">暂无灵感图</div>
+                  </Photo>
+                )}
+                {!sample &&
+                  points.map(({ sku, x, y }) => (
+                    <button
+                      key={sku.sku_id}
+                      className="discovery-point"
+                      style={{ left: x * 100 + '%', top: y * 100 + '%' }}
+                      aria-label={'查看商品实拍：' + sku.color_name + ' ' + (sku.size ?? '')}
+                      onClick={() => setDetail({ sku, sample })}
+                    >
+                      <Plus size={16} />
+                    </button>
+                  ))}
               </div>
               <div className="scene-meta">
                 <p className="discovery-label">

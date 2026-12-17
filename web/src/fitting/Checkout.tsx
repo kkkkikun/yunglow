@@ -5,7 +5,7 @@ import { createRequestSlot, selectionFor, type Product, type Quote } from '../de
 import { submitDemoOrder, type DemoOrder } from './integrations'
 import { colorName, details, styleName, matchSku, styles, type Look } from './looks'
 import Dialog from './Dialog'
-import Swatch from './Swatch'
+import GarmentPhoto from './GarmentPhoto'
 
 export default function Checkout({
   look,
@@ -98,13 +98,13 @@ export default function Checkout({
     encodeURIComponent(
       'YUNGLOW 暖绒 · 定制意向清单\n' +
         copy +
-        '\n试穿示意，仅供确认需求。本清单不代表订单或成交。',
+        '\n界面演示，仅供确认需求。商品实拍与试穿效果待接入。本清单不代表订单或成交。',
     )
   return (
     <Dialog title={order ? '演示订单已创建' : '确认购买方案'} close={close}>
       <div className="product-row">
         <div className="thumb">
-          <Swatch look={look} />
+          <GarmentPhoto shape={look.shape} color={look.color} />
         </div>
         <div>
           <h3>{styleName(look)}</h3>
