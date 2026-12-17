@@ -1,4 +1,5 @@
 {
+  "source": "隔离测试数据，不代表授权商品",
   "items": [
     {
       "product_id": "test-cashmere-crewneck",
@@ -6,6 +7,8 @@
       "fabric": "测试羊绒混纺",
       "version": 1,
       "authorized": true,
+      "status": "published",
+      "is_test_data": true,
       "skus": [
         {
           "sku_id": "test-crewneck-blue-m",

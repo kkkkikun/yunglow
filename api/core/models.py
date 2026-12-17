@@ -49,6 +49,23 @@ class QuoteRecord(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 
 
+class AdviceRecord(Base):
+    __tablename__ = "advice"
+
+    advice_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    sku_id: Mapped[str] = mapped_column(String(64), index=True)
+    craft_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    scene_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    hair: Mapped[str] = mapped_column(String(256), nullable=False)
+    makeup: Mapped[str] = mapped_column(String(256), nullable=False)
+    accessories: Mapped[str] = mapped_column(String(256), nullable=False)
+    reason: Mapped[str] = mapped_column(String(512), nullable=False)
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    fallback: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class FeedEvent(Base):
     __tablename__ = "feed_events"
 
