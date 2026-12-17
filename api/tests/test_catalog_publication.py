@@ -184,7 +184,17 @@ def test_sample_data_is_explicit_and_cannot_fall_back_in_production(tmp_path, mo
     get_settings.cache_clear()
     try:
         local = load_catalog()
-        assert len(local.products) == 1 and len(local.scenes) == 3
+        assert len(local.products) == 7 and len(local.scenes) == 3
+        assert {
+            product_id for product_id in local.products if product_id.startswith("demo-")
+        } == {
+            "demo-knit-lavender",
+            "demo-top-charcoal",
+            "demo-top-light-blue",
+            "demo-jacket-plaid",
+            "demo-top-stripe",
+            "demo-knit-navy",
+        }
         assert all(
             value["is_test_data"] for value in [*local.products.values(), *local.scenes.values()]
         )

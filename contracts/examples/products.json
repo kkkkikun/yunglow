@@ -1,5 +1,5 @@
 {
-  "source": "隔离测试数据，不代表授权商品",
+  "source": "隔离演示数据。新增商品图片由项目使用者提供，仅用于演示展示；价格、库存、尺码和材质均为虚构或待核信息，不代表真实销售资料。",
   "items": [
     {
       "product_id": "test-cashmere-crewneck",
@@ -47,6 +47,156 @@
           "enabled": true
         }
       ]
+    },
+    {
+      "product_id": "demo-knit-lavender",
+      "name": "浅紫开衫（演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-knit-lavender-one-size",
+          "product_id": "demo-knit-lavender",
+          "color_name": "浅紫 · 演示色",
+          "base_fen": 25900,
+          "photo_url": "/test-assets/demo-products/yiwu-06.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#BBA8C8",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-top-charcoal",
+      "name": "炭灰短袖上衣（演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-top-charcoal-one-size",
+          "product_id": "demo-top-charcoal",
+          "color_name": "炭灰 · 演示色",
+          "base_fen": 12900,
+          "photo_url": "/test-assets/demo-products/yiwu-11.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#57585A",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-top-light-blue",
+      "name": "浅蓝短袖上衣（演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-top-light-blue-one-size",
+          "product_id": "demo-top-light-blue",
+          "color_name": "浅蓝 · 演示色",
+          "base_fen": 13900,
+          "photo_url": "/test-assets/demo-products/yiwu-12.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#A7C7D8",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-jacket-plaid",
+      "name": "格纹外套（演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-jacket-plaid-one-size",
+          "product_id": "demo-jacket-plaid",
+          "color_name": "格纹 · 演示色",
+          "base_fen": 39900,
+          "photo_url": "/test-assets/demo-products/yiwu-14.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#8C8177",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-top-stripe",
+      "name": "拼色条纹上衣（演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-top-stripe-one-size",
+          "product_id": "demo-top-stripe",
+          "color_name": "拼色条纹 · 演示色",
+          "base_fen": 16900,
+          "photo_url": "/test-assets/demo-products/yiwu-26.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#6A7886",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
+    },
+    {
+      "product_id": "demo-knit-navy",
+      "name": "藏蓝开衫（演示款）",
+      "fabric": "材质待核（演示数据）",
+      "version": 1,
+      "authorized": true,
+      "status": "published",
+      "is_test_data": true,
+      "skus": [
+        {
+          "sku_id": "demo-knit-navy-one-size",
+          "product_id": "demo-knit-navy",
+          "color_name": "藏蓝 · 演示色",
+          "base_fen": 27900,
+          "photo_url": "/test-assets/demo-products/yiwu-31.jpg",
+          "image_kind": "real_photo",
+          "size": "演示规格",
+          "swatch_hex": "#34445C",
+          "texture_url": "/test-assets/crewneck-blue-texture.png",
+          "stock": 1,
+          "allowed_craft_ids": []
+        }
+      ],
+      "crafts": []
     }
   ],
   "next_cursor": null
