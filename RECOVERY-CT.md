@@ -6,6 +6,7 @@
 
 - 统一基线：`origin/main`，提交 `199d9c79a7d343bdc68235973601159a86b2ca10`
 - 集成分支：`feat/dec18-rc-integration`
+- 当前集成提交：`0c66c3ffce07699ddc1d5f84258cdc2ecf9ee23f`
 - 主工作区 `feat/y08-design-quotes-main` 和 `prototypes/reference/` 保持未改。
 - 当前集成迁移头：`0007_embroidery_text`，唯一父链为 `0007` → `0006_merchant_catalog`。
 
@@ -40,5 +41,5 @@
 ## 当前状态与下一步
 
 - T5 提交已合入集成分支，`DesignPanel` 冲突已保留订单确认区和刺绣预览。
-- API、Web、迁移头已按上文重跑通过。仍需提交 App 场景/试穿/海报接线、测试夹具更新和 anchor 更新。
-- 下一步查看干净状态和最终差异，提交后为 Claude Code 整理可直接续跑提示词。
+- API、Web、迁移头已按上文重跑通过；App 场景、试穿与海报接线已提交。集成 worktree 应保持干净。
+- 下一步按计划进行 T9 真机、PC、微信与断网验收，按实际结果更新 `docs/03_测试验收.md` 和 `docs/06_提交与路演.md`。可执行的自动检查已跑完。未实测的设备路径必须保留为未验收。
