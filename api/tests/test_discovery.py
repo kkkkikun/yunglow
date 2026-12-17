@@ -24,9 +24,9 @@ def test_feed_is_stable_explained_and_likes_reorder_candidates(tmp_path):
         open_session(client)
         initial = client.get("/api/v1/feed").json()
         assert [scene["scene_id"] for scene in initial["items"]] == [
-            "test-scene-blue-casual",
-            "test-scene-blue-formal",
-            "test-scene-camel-formal",
+            "test-scene-a-blue-casual",
+            "test-scene-b-camel-formal",
+            "test-scene-z-blue-formal",
         ]
         assert initial["items"][0]["reason"] == "测试灵感，按场景编号稳定排序"
         hotspot = initial["items"][0]["hotspots"][0]
@@ -36,7 +36,7 @@ def test_feed_is_stable_explained_and_likes_reorder_candidates(tmp_path):
         event = {
             "event_id": "like-1",
             "type": "like",
-            "scene_id": "test-scene-blue-casual",
+            "scene_id": "test-scene-a-blue-casual",
         }
         first = client.post("/api/v1/events", json=event, headers={"Origin": "http://testserver"})
         repeated = client.post(
@@ -48,8 +48,8 @@ def test_feed_is_stable_explained_and_likes_reorder_candidates(tmp_path):
 
         reordered = client.get("/api/v1/feed").json()
         assert [scene["scene_id"] for scene in reordered["items"]] == [
-            "test-scene-blue-formal",
-            "test-scene-camel-formal",
+            "test-scene-z-blue-formal",
+            "test-scene-b-camel-formal",
         ]
         assert reordered["items"][0]["reason"] == "与你喜欢的「蓝色」灵感相关"
 
@@ -63,12 +63,12 @@ def test_events_are_user_scoped_and_skip_removes_scene(tmp_path):
         open_session(second)
         first.post(
             "/api/v1/events",
-            json={"event_id": "skip-1", "type": "skip", "scene_id": "test-scene-blue-casual"},
+            json={"event_id": "skip-1", "type": "skip", "scene_id": "test-scene-a-blue-casual"},
             headers={"Origin": "http://testserver"},
         )
         first_ids = {scene["scene_id"] for scene in first.get("/api/v1/feed").json()["items"]}
         second_ids = {scene["scene_id"] for scene in second.get("/api/v1/feed").json()["items"]}
-        assert "test-scene-blue-casual" not in first_ids
+        assert "test-scene-a-blue-casual" not in first_ids
         assert len(second_ids) == 3
 
         with first.app.state.session_factory() as db:
@@ -87,13 +87,13 @@ def test_event_conflict_cursor_invalidation_and_revoked_session(tmp_path):
         event = {
             "event_id": "event-1",
             "type": "like",
-            "scene_id": "test-scene-blue-casual",
+            "scene_id": "test-scene-a-blue-casual",
         }
         headers = {"Origin": "http://testserver"}
         assert client.post("/api/v1/events", json=event, headers=headers).status_code == 201
         conflict = client.post(
             "/api/v1/events",
-            json={**event, "scene_id": "test-scene-camel-formal"},
+            json={**event, "scene_id": "test-scene-b-camel-formal"},
             headers=headers,
         )
         assert conflict.status_code == 409
@@ -116,7 +116,11 @@ def test_unknown_scene_and_invalid_event_type_are_rejected(tmp_path):
         )
         invalid = client.post(
             "/api/v1/events",
-            json={"event_id": "event-2", "type": "purchase", "scene_id": "test-scene-blue-casual"},
+            json={
+                "event_id": "event-2",
+                "type": "purchase",
+                "scene_id": "test-scene-a-blue-casual",
+            },
             headers=headers,
         )
         assert unknown.status_code == invalid.status_code == 422

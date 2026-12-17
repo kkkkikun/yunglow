@@ -3,7 +3,7 @@
   "GET /feed": {
     "items": [
       {
-        "scene_id": "test-scene-blue-casual",
+        "scene_id": "test-scene-a-blue-casual",
         "image_url": "/test-assets/scene-blue-casual.png",
         "image_kind": "ai_inspiration",
         "tags": ["蓝色", "休闲"],
@@ -31,7 +31,7 @@
   "POST /events": {
     "event_id": "test-like-001",
     "type": "like",
-    "scene_id": "test-scene-blue-casual"
+    "scene_id": "test-scene-a-blue-casual"
   },
   "201 event": {"event_id": "test-like-001", "revision": 1}
 }
