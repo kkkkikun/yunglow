@@ -293,3 +293,28 @@ def test_model_response_extracts_structured_advice(monkeypatch):
         "accessories": "耳钉",
         "reason": "协调。",
     }
+
+
+def test_model_request_declares_user_agent(monkeypatch):
+    # 网关对 urllib 默认 UA 返回 403（error 1010），适配请求须显式带客户端标识。
+    captured = {}
+    content = json.dumps(
+        {"hair": "低马尾", "makeup": "自然妆", "accessories": "耳钉", "reason": "协调。"}
+    )
+
+    def capture(request, **kwargs):
+        captured["user_agent"] = request.headers.get("User-agent")
+        captured["authorization_present"] = bool(request.headers.get("Authorization"))
+        return FakeResponse(model_envelope(content))
+
+    monkeypatch.setattr("stylist.model.urlopen", capture)
+    get_model_advice(
+        MODEL_SETTINGS,
+        product={"name": "羊绒衫"},
+        sku={"color_name": "测试蓝"},
+        craft=None,
+        scene=None,
+    )
+
+    assert captured["user_agent"] == "YUNGLOW-Stylist/0.1"
+    assert captured["authorization_present"] is True

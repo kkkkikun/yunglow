@@ -58,6 +58,8 @@ def get_model_advice(
         headers={
             "Authorization": f"Bearer {settings.llm_api_key}",
             "Content-Type": "application/json",
+            # 部分模型网关（Cloudflare）拒绝 urllib 默认 UA 并返回 403，显式声明客户端标识。
+            "User-Agent": "YUNGLOW-Stylist/0.1",
         },
         method="POST",
     )
