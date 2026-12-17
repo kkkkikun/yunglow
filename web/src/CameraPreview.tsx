@@ -4,10 +4,16 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
 import type { PoseFrame } from './tryon/garment'
 
+export type SnapshotRef = {
+  current: ((frame: PoseFrame, video: HTMLVideoElement) => void) | null
+}
+
 type Props = {
   onRunningChange?: (running: boolean) => void
   onFinish?: () => void
   onPoseFrame?: (frame: PoseFrame | null) => void
+  // 仅在用户请求合成时读取下一次识别所用的视频帧，不持续转交相机流。
+  snapshotRef?: SnapshotRef
   overlay?: ReactNode
 }
 type Status = 'idle' | 'starting' | 'running' | 'denied' | 'error'
@@ -16,6 +22,7 @@ export default function CameraPreview({
   onRunningChange,
   onFinish,
   onPoseFrame,
+  snapshotRef,
   overlay,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -54,13 +61,15 @@ export default function CameraPreview({
           const result = landmarker.detectForVideo(video, performance.now())
           const points = result.landmarks[0]
           const timestamp = performance.now()
-          onPoseFrameRef.current?.({
+          const frame: PoseFrame = {
             timestamp,
             width: video.videoWidth,
             height: video.videoHeight,
             mirrored: true,
             landmarks: points?.map(({ x, y, visibility }) => ({ x, y, visibility })) ?? [],
-          })
+          }
+          onPoseFrameRef.current?.(frame)
+          snapshotRef?.current?.(frame, video)
           if (points) {
             context.fillStyle = '#f5c66a'
             for (const point of points) {
@@ -84,7 +93,7 @@ export default function CameraPreview({
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
     }
-  }, [status])
+  }, [status, snapshotRef])
 
   useEffect(() => {
     onRunningChange?.(status === 'running')

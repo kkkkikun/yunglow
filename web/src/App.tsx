@@ -11,7 +11,9 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { loadExperience, productSkus, revokeExperience } from './api'
-import CameraPreview from './CameraPreview'
+import CameraPreview, { type SnapshotRef } from './CameraPreview'
+import { requestSnapshot } from './share/capture'
+import { TryOnPosterShare } from './share/TryOnPosterShare'
 import GarmentOverlay from './tryon/GarmentOverlay'
 import type { PoseFrame } from './tryon/garment'
 import { DesignPanel } from './design/DesignPanel'
@@ -19,6 +21,7 @@ import { matchingSavedDesignId, selectionFor } from './design/design'
 import type { Preview, SavedDesign } from './design/design'
 import type { Scene, Sku } from './types'
 
+type CatalogSku = Sku & { productName: string }
 type Tab = 'discover' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
 
 const tabs: { id: Tab; label: string; icon: typeof Sparkles }[] = [
@@ -34,7 +37,7 @@ const stageSessionKey = 'yunglow:stage-session'
 export default function App() {
   const [activeTab, setActiveTab] = useState<Tab>('discover')
   const [scenes, setScenes] = useState<Scene[]>([])
-  const [skus, setSkus] = useState<Sku[]>([])
+  const [skus, setSkus] = useState<CatalogSku[]>([])
   const [saved, setSaved] = useState<Scene[]>([])
   const [selectedSku, setSelectedSku] = useState('')
   const [tryOnSelection, setTryOnSelection] = useState<Preview | null>(null)
@@ -55,7 +58,15 @@ export default function App() {
     (experience: Awaited<ReturnType<typeof loadExperience>>) => {
       const availableSkus = productSkus(experience.products)
       setScenes(experience.scenes)
-      setSkus(availableSkus)
+      const names = new Map(
+        experience.products.map((product) => [product.product_id, product.name]),
+      )
+      setSkus(
+        availableSkus.map((sku) => ({
+          ...sku,
+          productName: names.get(sku.product_id) ?? sku.product_id,
+        })),
+      )
       setSelectedSku((current) =>
         availableSkus.some((sku) => sku.sku_id === current)
           ? current
@@ -464,7 +475,7 @@ function TryOn({
   onFinishStage,
 }: {
   skus: Sku[]
-  selected?: Sku
+  selected?: CatalogSku
   designSelection: Preview | null
   onSelect: (id: string) => void
   onToast: (message: string) => void
@@ -477,9 +488,21 @@ function TryOn({
   const poseFrameRef = useRef<PoseFrame | null>(null)
   const activeDesignSelection =
     designSelection?.sku.sku_id === selected?.sku_id ? designSelection : null
+  const color = activeDesignSelection?.sku.swatch_hex ?? selected?.swatch_hex ?? '#a8a18d'
+  const craft = leafCraft ? 'leaf' : 'none'
+  const selectedCraft = activeDesignSelection?.craft?.name
+  const craftName =
+    (leafCraft ? '示意叶纹' : '无叠加') + (selectedCraft ? ` · 定制选择：${selectedCraft}` : '')
+  const [garmentVisible, setGarmentVisible] = useState(false)
+  const snapshotRef = useRef<SnapshotRef['current']>(null)
+  const capture = useCallback(
+    (signal: AbortSignal) => requestSnapshot(snapshotRef, { color, craft }, signal),
+    [color, craft],
+  )
   const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
   const capturePose = useCallback((frame: PoseFrame | null) => {
     poseFrameRef.current = frame
+    if (!frame) setGarmentVisible(false)
   }, [])
   useLayoutEffect(() => {
     poseFrameRef.current = null
@@ -519,18 +542,36 @@ function TryOn({
           key={stageMode ? 'stage' : 'personal'}
           onRunningChange={cameraState}
           onPoseFrame={capturePose}
+          snapshotRef={snapshotRef}
           onFinish={stageMode ? onFinishStage : undefined}
           overlay={
             <GarmentOverlay
               frameRef={poseFrameRef}
-              appearance={{
-                color:
-                  activeDesignSelection?.sku.swatch_hex ?? selected?.swatch_hex ?? '#a8a18d',
-                craft: leafCraft ? 'leaf' : 'none',
-              }}
+              appearance={{ color, craft }}
+              onVisibleChange={setGarmentVisible}
             />
           }
         />
+        <div className="poster-entry">
+          <p className="poster-entry-note">
+            保持肩部和上半身在镜头内，衣片出现后点击生成。海报不包含姿态点。
+          </p>
+          <TryOnPosterShare
+            key={`${stageMode}:${selected?.sku_id}`}
+            input={
+              cameraRunning && garmentVisible && selected
+                ? {
+                    frame: capture,
+                    productName: activeDesignSelection?.product.name ?? selected.productName,
+                    colorName: activeDesignSelection?.sku.color_name ?? selected.color_name,
+                    craftName,
+                    brandLabel: 'YUNGLOW 暖绒',
+                    testMaterial: true,
+                  }
+                : null
+            }
+          />
+        </div>
       </div>
       <div className="tryon-picker">
         <div className="section-heading">
