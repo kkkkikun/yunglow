@@ -72,7 +72,7 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 | Selection | sku_id:ID，craft_id:ID?（空表示无附加工艺），scene_id:ID?。场景若有须绑定同款，可切换该款真实颜色 |
 | Design | Selection 加 design_id:ID、product_version:int、created_at:time，保存后不可原地换色，修改生成新方案 |
 | Quote | quote_id、design_id:ID，product_version、base_fen、extra_fen、total_fen:int，currency 固定 CNY，expires_at:time，建议 15 分钟，合计为基础价加选中工艺费 |
-| Advice | advice_id:ID，selection:Selection，hair、makeup、accessories、reason:text，source:model/rules，fallback:disabled/timeout/upstream/invalid/null，仅模型成功为 null |
+| Advice | advice_id:ID，selection:Selection，hair、makeup、accessories、reason:text，source:model/rules，fallback:disabled/timeout/upstream/invalid/null，仅模型成功为 null，created_at:time |
 | Order | order_no:text 全局唯一，quote_id:ID 唯一，created_at:time，is_demo 固定 true，status 固定 demo_created，snapshot:Snapshot，内部保留 merchant_id、user_id、幂等键和请求摘要 |
 | Snapshot | product_id、sku_id、design_id:ID，name、fabric、size、color_name、swatch_hex、photo_url:text（不可覆盖资产地址），craft_id:ID?、craft_name、position:text?，product_version、base_fen、extra_fen、total_fen:int，currency:CNY。逐值复制，不动态回查 |
 
