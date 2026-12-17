@@ -1,0 +1,197 @@
+import { Camera, CameraOff, LoaderCircle, ShieldCheck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
+
+type Props = { onRunningChange?: (running: boolean) => void; onFinish?: () => void }
+type Status = 'idle' | 'starting' | 'running' | 'denied' | 'error'
+
+export default function CameraPreview({ onRunningChange, onFinish }: Props) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const landmarkerRef = useRef<PoseLandmarker | null>(null)
+  const frameRef = useRef<number | null>(null)
+  const [status, setStatus] = useState<Status>('idle')
+  const [fps, setFps] = useState(0)
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    if (status !== 'running') return
+    let frames = 0
+    let lastReport = performance.now()
+    let lastVideoTime = -1
+    const draw = () => {
+      const video = videoRef.current
+      const canvas = canvasRef.current
+      const landmarker = landmarkerRef.current
+      if (!video || !canvas || !landmarker) return
+
+      if (
+        video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+        video.currentTime !== lastVideoTime
+      ) {
+        lastVideoTime = video.currentTime
+        canvas.width = video.videoWidth
+        canvas.height = video.videoHeight
+        const context = canvas.getContext('2d')
+        if (context) {
+          context.clearRect(0, 0, canvas.width, canvas.height)
+          const result = landmarker.detectForVideo(video, performance.now())
+          const points = result.landmarks[0]
+          if (points) {
+            context.fillStyle = '#f5c66a'
+            for (const point of points) {
+              context.beginPath()
+              context.arc(point.x * canvas.width, point.y * canvas.height, 4, 0, Math.PI * 2)
+              context.fill()
+            }
+            frames += 1
+          }
+        }
+      }
+      const now = performance.now()
+      if (now - lastReport >= 1000) {
+        setFps(frames)
+        frames = 0
+        lastReport = now
+      }
+      frameRef.current = requestAnimationFrame(draw)
+    }
+    frameRef.current = requestAnimationFrame(draw)
+    return () => {
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+    }
+  }, [status])
+
+  useEffect(() => {
+    onRunningChange?.(status === 'running')
+  }, [onRunningChange, status])
+
+  async function stopCamera() {
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+    frameRef.current = null
+    landmarkerRef.current?.close()
+    landmarkerRef.current = null
+    streamRef.current?.getTracks().forEach((track) => track.stop())
+    streamRef.current = null
+    if (videoRef.current) videoRef.current.srcObject = null
+    setFps(0)
+    setStatus('idle')
+  }
+
+  async function startCamera() {
+    setMessage('')
+    setStatus('starting')
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('当前页面无法访问相机，请使用 localhost 或可信 HTTPS 地址。')
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      })
+      streamRef.current = stream
+      const video = videoRef.current
+      if (!video) throw new Error('相机预览初始化失败。')
+      video.srcObject = stream
+      await video.play()
+      const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
+      landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: '/models/pose_landmarker_lite.task', delegate: 'CPU' },
+        runningMode: 'VIDEO',
+        numPoses: 1,
+      })
+      setStatus('running')
+    } catch (error) {
+      await stopCamera()
+      const text = error instanceof Error ? error.message : '相机启动失败，请检查权限后重试。'
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        setStatus('denied')
+        setMessage('相机权限未开启。你可以在浏览器设置中允许访问，再重新尝试。')
+      } else {
+        setStatus('error')
+        setMessage(text)
+      }
+    }
+  }
+
+  useEffect(
+    () => () => {
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+      landmarkerRef.current?.close()
+      streamRef.current?.getTracks().forEach((track) => track.stop())
+    },
+    [],
+  )
+
+  return (
+    <section className="camera-panel" aria-label="本地实时试穿相机">
+      <div className="camera-window">
+        <video
+          ref={videoRef}
+          className={status === 'running' ? 'camera-video visible' : 'camera-video'}
+          playsInline
+          muted
+        />
+        <canvas ref={canvasRef} className="pose-canvas" aria-label="本地姿态关键点" />
+        {status !== 'running' && (
+          <div className="camera-placeholder">
+            <div className="camera-orbit">
+              <Camera size={28} strokeWidth={1.4} />
+            </div>
+            <span>
+              {status === 'starting' ? '正在准备本地试穿…' : '镜头只在你的设备上处理'}
+            </span>
+          </div>
+        )}
+        <div className="camera-topline">
+          <span className="live-dot" /> 本地实时模式
+        </div>
+        {status === 'running' && <div className="fps-pill">CPU · {fps} FPS</div>}
+        <div className="camera-guide">
+          <span />
+          站在镜头前，让肩部与上半身保持在圆形区域内
+          <span />
+        </div>
+      </div>
+      {message && (
+        <p className="camera-message" role="status">
+          {message}
+        </p>
+      )}
+      <div className="camera-controls">
+        <div className="privacy-note">
+          <ShieldCheck size={16} /> 视频仅在本机处理，不会上传
+        </div>
+        {status === 'running' ? (
+          <button
+            className="button button-dark"
+            onClick={() => {
+              void stopCamera()
+              onFinish?.()
+            }}
+          >
+            <CameraOff size={17} /> 结束体验
+          </button>
+        ) : (
+          <button
+            className="button button-dark"
+            onClick={startCamera}
+            disabled={status === 'starting'}
+          >
+            {status === 'starting' ? (
+              <LoaderCircle className="spin" size={17} />
+            ) : (
+              <Camera size={17} />
+            )}
+            {status === 'starting'
+              ? '正在启动'
+              : status === 'denied'
+                ? '重新开启相机'
+                : '开启本地相机'}
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -4,7 +4,7 @@
 
 暖绒是为鄂尔多斯羊绒企业设计的 AI 购物体验。我们想解决两个问题。顾客看到喜欢的穿搭，怎样知道哪一件真能买、换个颜色穿上好不好看？商家收到定制需求，怎样知道顾客最后确认的是哪一款、哪种工艺、多少钱？
 
-> **当前阶段**　Y01 已交付 API 基础与隔离契约样例。商品、模型与设备效果仍待验证。
+> **当前阶段**　main 已交付 Y01 后端基础与 Y09 发现 Feed。Y08 报价和 Y02 前端试穿入口仍在各自 PR 开发，授权商品、模型表现与真机效果待验证。
 
 ## 跟着一位顾客走一遍
 
@@ -84,6 +84,29 @@ API 文档位于 `http://127.0.0.1:8000/docs`，健康检查为 `/health`。首�
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
+```
+
+## 前端开发环境
+
+需要 Node.js 22.21.1 和 pnpm 10.30.3。在仓库根目录打开终端：
+
+```bash
+cd web
+nvm use
+pnpm install --frozen-lockfile
+cp -n .env.example .env.local
+pnpm dev
+```
+
+`.env.example` 显式启用隔离测试样例，页面会显示测试数据提示。连接 API 时将 `VITE_USE_MOCK` 设为 `false`，并先启动上方 API 服务。开发代理将 `/api` 转发到 `127.0.0.1:8000`。姿态模型和 MediaPipe WASM 均从 `web/public` 本地加载，不在运行时访问 CDN。相机需要 localhost 或受信任的 HTTPS 页面；关闭试穿或离开页面会停止相机轨道。
+
+检查在 `web/` 目录执行：
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
 ```
 
 ## 局域网 HTTPS
