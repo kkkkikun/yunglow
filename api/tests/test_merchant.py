@@ -142,3 +142,72 @@ def test_merchant_catalog_seed_survives_restart_and_orders_keep_snapshot(tmp_pat
         assert client.get(f"/api/v1/merchant/orders/{previous['order_no']}").json() == previous
         updated_product = client.get("/api/v1/merchant/products").json()["items"][0]
         assert updated_product["skus"][0]["base_fen"] == 23456
+
+
+def test_price_only_patch_keeps_scenes_published_but_swatch_change_retires_linked(
+    tmp_path, monkeypatch
+):
+    # 商家保存会全字段提交；仅改价不应把灵感退回草稿，改色卡只退该 SKU 关联场景。
+    app = setup_api(tmp_path, monkeypatch)
+    with TestClient(app) as client:
+        login = client.post(
+            "/api/v1/merchant/sessions",
+            json={"account": "demo", "password": "local-test-password"},
+            headers=ORIGIN,
+        )
+        assert login.status_code == 201
+        product = client.get("/api/v1/merchant/products").json()["items"][0]
+        blue, camel = product["skus"][0], product["skus"][1]
+
+        def full_changes(skus):
+            return {
+                "name": product["name"],
+                "fabric": product["fabric"],
+                "skus": [
+                    {
+                        "sku_id": sku["sku_id"],
+                        "color_name": sku["color_name"],
+                        "swatch_hex": sku["swatch_hex"],
+                        "base_fen": sku["base_fen"],
+                    }
+                    for sku in skus
+                ],
+                "crafts": [
+                    {
+                        "craft_id": craft["craft_id"],
+                        "extra_fen": craft["extra_fen"],
+                        "enabled": craft["enabled"],
+                    }
+                    for craft in product["crafts"]
+                ],
+            }
+
+        def scene_statuses():
+            items = client.get("/api/v1/merchant/scenes").json()["items"]
+            return {item["scene_id"]: item["status"] for item in items}
+
+        assert scene_statuses()["test-scene-a-blue-casual"] == "published"
+        repriced = [{**blue, "base_fen": 11000}, camel]
+        price_patch = client.patch(
+            f"/api/v1/merchant/products/{product['product_id']}",
+            json={"version": product["version"], "changes": full_changes(repriced)},
+            headers=ORIGIN,
+        )
+        assert price_patch.status_code == 200
+        statuses = scene_statuses()
+        assert statuses["test-scene-a-blue-casual"] == "published"
+        assert statuses["test-scene-b-camel-formal"] == "published"
+
+        product_v2 = price_patch.json()
+        blue_v2, camel_v2 = product_v2["skus"][0], product_v2["skus"][1]
+        product = product_v2
+        reswatched = [{**blue_v2, "swatch_hex": "#112233"}, camel_v2]
+        swatch_patch = client.patch(
+            f"/api/v1/merchant/products/{product['product_id']}",
+            json={"version": product["version"], "changes": full_changes(reswatched)},
+            headers=ORIGIN,
+        )
+        assert swatch_patch.status_code == 200
+        statuses = scene_statuses()
+        assert statuses["test-scene-a-blue-casual"] == "draft"
+        assert statuses["test-scene-b-camel-formal"] == "published"

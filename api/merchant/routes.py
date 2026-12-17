@@ -1,3 +1,4 @@
+from copy import deepcopy
 from datetime import UTC, datetime
 from math import isfinite
 from typing import Any
@@ -139,6 +140,8 @@ def patch_product(
         record = owned_product(db, merchant_id, product_id)
         if record.version != body.version:
             raise HTTPException(status_code=409, detail="VERSION_CONFLICT")
+        # 保存变更前快照：商家端全字段提交时，须按值是否真的变化判定外观变化。
+        original = deepcopy(record.data)
         product = dict(record.data)
         for field in ("name", "fabric"):
             if field in body.changes:
@@ -187,12 +190,23 @@ def patch_product(
                     target[key] = value.strip() if key == "color_name" else value
         product["version"] = record.version + 1
         # 外观变化会使关联灵感退回草稿，价格或库存变化保留审核状态。
-        if {"name", "fabric", "skus", "crafts"} & body.changes.keys():
+        # 商家端每次保存全字段提交，故按与变更前快照的值差异判定，而非看字段是否出现。
+        appearance_sku_ids = {
+            sku["sku_id"]
+            for sku, before in zip(product["skus"], original.get("skus", []), strict=False)
+            if sku.get("color_name") != before.get("color_name")
+            or sku.get("swatch_hex") != before.get("swatch_hex")
+        }
+        if product.get("name") != original.get("name") or product.get("fabric") != original.get(
+            "fabric"
+        ):
+            appearance_sku_ids = {sku["sku_id"] for sku in product["skus"]}
+        if appearance_sku_ids:
             for scene in db.scalars(
                 select(MerchantScene).where(MerchantScene.merchant_id == merchant_id)
             ):
                 if any(
-                    hotspot.get("sku_id") in {s["sku_id"] for s in product["skus"]}
+                    hotspot.get("sku_id") in appearance_sku_ids
                     for hotspot in scene.data.get("hotspots", [])
                 ):
                     scene.data = {**scene.data, "status": "draft", "version": scene.version + 1}
