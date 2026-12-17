@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildGarmentGeometry, drawGarment, type PoseFrame, type PoseLandmark } from './garment'
+import {
+  affineTransformFromTriangles,
+  buildGarmentGeometry,
+  drawGarment,
+  type PoseFrame,
+  type PoseLandmark,
+} from './garment'
 
 function makeFrame(): PoseFrame {
   const landmarks: PoseLandmark[] = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5 }))
@@ -24,29 +30,34 @@ function makeContext() {
     restore: vi.fn(),
     translate: vi.fn(),
     scale: vi.fn(),
+    transform: vi.fn(),
     beginPath: vi.fn(),
     moveTo: vi.fn(),
     lineTo: vi.fn(),
     closePath: vi.fn(),
     clip: vi.fn(),
     stroke: vi.fn(),
-    fill: vi.fn(function (this: { fillStyle: string }) {
-      return this.fillStyle
-    }),
+    drawImage: vi.fn(),
+    fill: vi.fn(),
     bezierCurveTo: vi.fn(),
   }
   return context as unknown as CanvasRenderingContext2D & typeof context
 }
 
+const testTexture = () => ({ width: 256, height: 384 }) as HTMLCanvasElement
+
 describe('garment geometry', () => {
-  it('maps torso and sleeves from shoulder, elbow, wrist, and hip landmarks', () => {
+  it('builds torso and sleeve triangles from pose landmarks', () => {
     const geometry = buildGarmentGeometry(makeFrame())
 
     expect(geometry).toBeDefined()
     expect(geometry?.body).toHaveLength(4)
     expect(geometry?.sleeves).toHaveLength(4)
-    expect(geometry?.body[0].x).toBeLessThan(geometry?.body[1].x ?? 0)
-    expect(geometry?.motif.y).toBeGreaterThan(200)
+    expect(geometry?.triangles).toHaveLength(16)
+    expect(geometry?.triangles.every((triangle) => triangle.source.length === 3)).toBe(true)
+    expect(geometry?.triangles.every((triangle) => triangle.destination.length === 3)).toBe(
+      true,
+    )
   })
 
   it('rejects low-confidence shoulders and hips so stale clothes are not shown', () => {
@@ -60,38 +71,71 @@ describe('garment geometry', () => {
     expect(buildGarmentGeometry(frame)).toBeUndefined()
 
     const context = makeContext()
-    expect(drawGarment(context, frame, { color: '#9a8b70', craft: 'none' })).toBe(false)
+    expect(
+      drawGarment(context, frame, { color: '#9a8b70', craft: 'none' }, testTexture()),
+    ).toBe(false)
     expect(context.clearRect).toHaveBeenCalledWith(0, 0, frame.width, frame.height)
+    expect(context.drawImage).not.toHaveBeenCalled()
   })
 })
 
-describe('garment drawing', () => {
-  it('uses the selected color and optional craft overlay on the mirrored canvas', () => {
+describe('triangle texture mapping', () => {
+  it('maps each source triangle onto its corresponding pose triangle', () => {
+    const source = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 0, y: 10 },
+    ] as const
+    const destination = [
+      { x: 2, y: 3 },
+      { x: 22, y: 3 },
+      { x: 2, y: 23 },
+    ] as const
+    const transform = affineTransformFromTriangles(source, destination)
+
+    expect(transform).toBeDefined()
+    if (!transform) return
+    const mapped = source.map(({ x, y }) => ({
+      x: transform.a * x + transform.c * y + transform.e,
+      y: transform.b * x + transform.d * y + transform.f,
+    }))
+    expect(mapped).toEqual(destination)
+  })
+
+  it('rejects degenerate source triangles', () => {
+    expect(
+      affineTransformFromTriangles(
+        [
+          { x: 0, y: 0 },
+          { x: 1, y: 1 },
+          { x: 2, y: 2 },
+        ],
+        [
+          { x: 0, y: 0 },
+          { x: 1, y: 0 },
+          { x: 0, y: 1 },
+        ],
+      ),
+    ).toBeUndefined()
+  })
+
+  it('clips and transforms a local texture for each torso and sleeve triangle', () => {
     const context = makeContext()
     const frame = makeFrame()
-    const result = drawGarment(context, frame, { color: '#b88d66', craft: 'leaf' })
+    const geometry = buildGarmentGeometry(frame)
+    expect(geometry).toBeDefined()
 
-    expect(result).toBe(true)
+    expect(
+      drawGarment(context, frame, { color: '#b88d66', craft: 'leaf' }, testTexture()),
+    ).toBe(true)
+    expect(context.transform).toHaveBeenCalledTimes(geometry?.triangles.length ?? 0)
+    expect(context.drawImage).toHaveBeenCalledTimes(geometry?.triangles.length ?? 0)
     expect(context.translate).toHaveBeenCalledWith(frame.width, 0)
     expect(context.scale).toHaveBeenCalledWith(-1, 1)
-    expect(context.fill).toHaveBeenCalled()
-    expect(context.fill.mock.results.map((result) => result.value)).toContain('#b88d66')
     expect(context.bezierCurveTo).toHaveBeenCalledTimes(2)
-    expect(context.restore).toHaveBeenCalled()
   })
 
-  it('uses a new color when the selection changes', () => {
-    const context = makeContext()
-    const frame = makeFrame()
-
-    drawGarment(context, frame, { color: '#b88d66', craft: 'none' })
-    drawGarment(context, frame, { color: '#8e9d83', craft: 'none' })
-
-    expect(context.fill.mock.results.map((result) => result.value)).toContain('#b88d66')
-    expect(context.fill.mock.results.map((result) => result.value)).toContain('#8e9d83')
-  })
-
-  it('clears the previous frame when the pose is lost', () => {
+  it('clears the prior mapped texture when pose confidence is lost', () => {
     const context = makeContext()
     const source = makeFrame()
     const frame = {
@@ -101,7 +145,10 @@ describe('garment drawing', () => {
       ),
     }
 
-    expect(drawGarment(context, frame, { color: '#b88d66', craft: 'none' })).toBe(false)
-    expect(context.fill).not.toHaveBeenCalled()
+    expect(
+      drawGarment(context, frame, { color: '#b88d66', craft: 'none' }, testTexture()),
+    ).toBe(false)
+    expect(context.clearRect).toHaveBeenCalledWith(0, 0, frame.width, frame.height)
+    expect(context.drawImage).not.toHaveBeenCalled()
   })
 })

@@ -9,7 +9,7 @@ import {
   Sparkles,
   UserRound,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { loadExperience, productSkus, revokeExperience } from './api'
 import CameraPreview from './CameraPreview'
 import GarmentOverlay from './tryon/GarmentOverlay'
@@ -420,6 +420,9 @@ function TryOn({
   const capturePose = useCallback((frame: PoseFrame | null) => {
     poseFrameRef.current = frame
   }, [])
+  useLayoutEffect(() => {
+    poseFrameRef.current = null
+  }, [selected?.sku_id, leafCraft])
 
   return (
     <section className={stageMode ? 'tryon-layout stage-mode' : 'tryon-layout'}>
@@ -507,7 +510,7 @@ function TryOn({
           style={{ marginTop: 8 }}
         >
           {leafCraft ? '取消叶片刺绣' : '添加叶片刺绣'}
-          <span className="tiny-tag">测试工艺</span>
+          <span className="tiny-tag">测试工艺 · 测试织物纹理</span>
         </button>
       </div>
       <div className="tryon-status">

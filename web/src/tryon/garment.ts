@@ -15,10 +15,16 @@ export type PoseFrame = {
 export type Point = { x: number; y: number }
 export type Polygon = Point[]
 
+export type MeshTriangle = {
+  source: [Point, Point, Point]
+  destination: [Point, Point, Point]
+}
+
 export type GarmentGeometry = {
   sleeves: Polygon[]
   body: Polygon
   motif: Point
+  triangles: MeshTriangle[]
 }
 
 export type GarmentAppearance = {
@@ -45,6 +51,10 @@ function landmark(frame: PoseFrame, index: number): Point | undefined {
 
 function midpoint(a: Point, b: Point): Point {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+}
+
+function interpolate(a: Point, b: Point, amount: number): Point {
+  return { x: a.x + (b.x - a.x) * amount, y: a.y + (b.y - a.y) * amount }
 }
 
 function offset(point: Point, vector: Point, amount: number): Point {
@@ -80,6 +90,41 @@ function sleeveGeometry(
   return [...[upper], segmentPolygon(elbow, wrist, radius * 0.72)]
 }
 
+function sourcePoint(x: number, y: number): Point {
+  return { x, y }
+}
+
+function segmentTriangles(
+  start: Point,
+  end: Point,
+  radius: number,
+  sourceBounds: { left: number; right: number; top: number; bottom: number },
+): MeshTriangle[] {
+  const normal = unitPerpendicular(start, end)
+  const destination = [
+    offset(start, normal, radius),
+    offset(end, normal, radius * 0.72),
+    offset(end, normal, -radius * 0.72),
+    offset(start, normal, -radius),
+  ]
+  const source = [
+    sourcePoint(sourceBounds.left, sourceBounds.top),
+    sourcePoint(sourceBounds.right, sourceBounds.top),
+    sourcePoint(sourceBounds.right, sourceBounds.bottom),
+    sourcePoint(sourceBounds.left, sourceBounds.bottom),
+  ]
+  return [
+    {
+      source: [source[0], source[1], source[2]],
+      destination: [destination[0], destination[1], destination[2]],
+    },
+    {
+      source: [source[0], source[2], source[3]],
+      destination: [destination[0], destination[2], destination[3]],
+    },
+  ]
+}
+
 export function buildGarmentGeometry(frame: PoseFrame): GarmentGeometry | undefined {
   if (frame.width < 1 || frame.height < 1 || frame.landmarks.length <= LEFT_HIP)
     return undefined
@@ -112,24 +157,108 @@ export function buildGarmentGeometry(frame: PoseFrame): GarmentGeometry | undefi
   ]
 
   const sleeveRadius = shoulderSpan * 0.16
+  const leftElbow = landmark(frame, LEFT_ELBOW)
+  const rightElbow = landmark(frame, RIGHT_ELBOW)
+  const leftWrist = landmark(frame, LEFT_WRIST)
+  const rightWrist = landmark(frame, RIGHT_WRIST)
   const sleeves = [
-    ...sleeveGeometry(
-      leftShoulder,
-      landmark(frame, LEFT_ELBOW),
-      landmark(frame, LEFT_WRIST),
-      sleeveRadius,
-    ),
-    ...sleeveGeometry(
-      rightShoulder,
-      landmark(frame, RIGHT_ELBOW),
-      landmark(frame, RIGHT_WRIST),
-      sleeveRadius,
-    ),
+    ...sleeveGeometry(leftShoulder, leftElbow, leftWrist, sleeveRadius),
+    ...sleeveGeometry(rightShoulder, rightElbow, rightWrist, sleeveRadius),
   ]
+
+  const torsoRows = [
+    [leftShoulder, rightShoulder],
+    [interpolate(leftShoulder, leftHip, 0.55), interpolate(rightShoulder, rightHip, 0.55)],
+    [leftHem, rightHem],
+  ]
+  const columns = [0, 0.5, 1]
+  const sourceRows = [0.04, 0.5, 0.96]
+  const triangles: MeshTriangle[] = []
+  const sleeveTriangles: MeshTriangle[] = []
+  for (let row = 0; row < 2; row += 1) {
+    for (let column = 0; column < 2; column += 1) {
+      const topLeft = interpolate(torsoRows[row][0], torsoRows[row][1], columns[column])
+      const topRight = interpolate(torsoRows[row][0], torsoRows[row][1], columns[column + 1])
+      const bottomLeft = interpolate(
+        torsoRows[row + 1][0],
+        torsoRows[row + 1][1],
+        columns[column],
+      )
+      const bottomRight = interpolate(
+        torsoRows[row + 1][0],
+        torsoRows[row + 1][1],
+        columns[column + 1],
+      )
+      const sourceTop = sourceRows[row]
+      const sourceBottom = sourceRows[row + 1]
+      const sourceLeft = columns[column]
+      const sourceRight = columns[column + 1]
+      triangles.push(
+        {
+          source: [
+            sourcePoint(sourceLeft, sourceTop),
+            sourcePoint(sourceRight, sourceTop),
+            sourcePoint(sourceRight, sourceBottom),
+          ],
+          destination: [topLeft, topRight, bottomRight],
+        },
+        {
+          source: [
+            sourcePoint(sourceLeft, sourceTop),
+            sourcePoint(sourceRight, sourceBottom),
+            sourcePoint(sourceLeft, sourceBottom),
+          ],
+          destination: [topLeft, bottomRight, bottomLeft],
+        },
+      )
+    }
+  }
+
+  if (leftElbow) {
+    sleeveTriangles.push(
+      ...segmentTriangles(leftShoulder, leftElbow, sleeveRadius, {
+        left: 0.02,
+        right: 0.24,
+        top: 0.04,
+        bottom: 0.48,
+      }),
+    )
+    if (leftWrist) {
+      sleeveTriangles.push(
+        ...segmentTriangles(leftElbow, leftWrist, sleeveRadius * 0.72, {
+          left: 0.02,
+          right: 0.24,
+          top: 0.52,
+          bottom: 0.96,
+        }),
+      )
+    }
+  }
+  if (rightElbow) {
+    sleeveTriangles.push(
+      ...segmentTriangles(rightShoulder, rightElbow, sleeveRadius, {
+        left: 0.76,
+        right: 0.98,
+        top: 0.04,
+        bottom: 0.48,
+      }),
+    )
+    if (rightWrist) {
+      sleeveTriangles.push(
+        ...segmentTriangles(rightElbow, rightWrist, sleeveRadius * 0.72, {
+          left: 0.76,
+          right: 0.98,
+          top: 0.52,
+          bottom: 0.96,
+        }),
+      )
+    }
+  }
 
   return {
     sleeves,
     body,
+    triangles: [...sleeveTriangles, ...triangles],
     motif: {
       x: hipCenter.x,
       y: (midpoint(leftShoulder, rightShoulder).y + hipCenter.y) / 2,
@@ -143,32 +272,6 @@ function tracePolygon(context: CanvasRenderingContext2D, polygon: Polygon): void
   context.moveTo(polygon[0].x, polygon[0].y)
   for (const point of polygon.slice(1)) context.lineTo(point.x, point.y)
   context.closePath()
-}
-
-function drawKnitLines(
-  context: CanvasRenderingContext2D,
-  polygon: Polygon,
-  color: string,
-  width: number,
-  height: number,
-): void {
-  context.save()
-  tracePolygon(context, polygon)
-  context.clip()
-  context.strokeStyle = 'rgba(255, 249, 228, 0.18)'
-  context.lineWidth = Math.max(1, width * 0.006)
-  const step = Math.max(7, width * 0.09)
-  for (let x = -height; x < width + height; x += step) {
-    context.beginPath()
-    context.moveTo(x, 0)
-    context.lineTo(x + height * 0.5, height)
-    context.stroke()
-  }
-  context.restore()
-  context.strokeStyle = color
-  context.lineWidth = Math.max(1, width * 0.008)
-  tracePolygon(context, polygon)
-  context.stroke()
 }
 
 function drawLeafMotif(context: CanvasRenderingContext2D, point: Point, size: number): void {
@@ -194,6 +297,7 @@ export function drawGarment(
   context: CanvasRenderingContext2D,
   frame: PoseFrame,
   appearance: GarmentAppearance,
+  texture: HTMLCanvasElement,
 ): boolean {
   const geometry = buildGarmentGeometry(frame)
   if (!geometry) {
@@ -207,14 +311,86 @@ export function drawGarment(
     context.translate(frame.width, 0)
     context.scale(-1, 1)
   }
-  const garmentPolygons = [...geometry.sleeves, geometry.body]
-  for (const polygon of garmentPolygons) {
-    context.fillStyle = appearance.color
-    tracePolygon(context, polygon)
-    context.fill()
-    drawKnitLines(context, polygon, 'rgba(67, 72, 55, 0.44)', frame.width, frame.height)
+  const textureWidth = texture.width
+  const textureHeight = texture.height
+  for (const triangle of geometry.triangles) {
+    const source = triangle.source.map((point) => ({
+      x: point.x * textureWidth,
+      y: point.y * textureHeight,
+    })) as [Point, Point, Point]
+    const transform = affineTransformFromTriangles(source, triangle.destination)
+    if (!transform) continue
+    context.save()
+    tracePolygon(context, triangle.destination)
+    context.clip()
+    context.transform(
+      transform.a,
+      transform.b,
+      transform.c,
+      transform.d,
+      transform.e,
+      transform.f,
+    )
+    context.drawImage(texture, 0, 0)
+    context.restore()
   }
   if (appearance.craft === 'leaf') drawLeafMotif(context, geometry.motif, frame.width * 0.035)
   context.restore()
   return true
+}
+
+export type AffineTransform = {
+  a: number
+  b: number
+  c: number
+  d: number
+  e: number
+  f: number
+}
+
+export function affineTransformFromTriangles(
+  source: readonly [Point, Point, Point],
+  destination: readonly [Point, Point, Point],
+): AffineTransform | undefined {
+  const [p1, p2, p3] = source
+  const [q1, q2, q3] = destination
+  const denominator = p1.x * (p2.y - p3.y) + p2.x * (p3.y - p1.y) + p3.x * (p1.y - p2.y)
+  if (Math.abs(denominator) < 0.001) return undefined
+
+  const a = (q1.x * (p2.y - p3.y) + q2.x * (p3.y - p1.y) + q3.x * (p1.y - p2.y)) / denominator
+  const c = (q1.x * (p3.x - p2.x) + q2.x * (p1.x - p3.x) + q3.x * (p2.x - p1.x)) / denominator
+  const e =
+    (q1.x * (p2.x * p3.y - p3.x * p2.y) +
+      q2.x * (p3.x * p1.y - p1.x * p3.y) +
+      q3.x * (p1.x * p2.y - p2.x * p1.y)) /
+    denominator
+  const b = (q1.y * (p2.y - p3.y) + q2.y * (p3.y - p1.y) + q3.y * (p1.y - p2.y)) / denominator
+  const d = (q1.y * (p3.x - p2.x) + q2.y * (p1.x - p3.x) + q3.y * (p2.x - p1.x)) / denominator
+  const f =
+    (q1.y * (p2.x * p3.y - p3.x * p2.y) +
+      q2.y * (p3.x * p1.y - p1.x * p3.y) +
+      q3.y * (p1.x * p2.y - p2.x * p1.y)) /
+    denominator
+  return { a, b, c, d, e, f }
+}
+
+export function createKnitTexture(color: string): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 384
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('无法创建本地测试织物纹理。')
+  context.fillStyle = color
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.strokeStyle = 'rgba(255, 249, 228, 0.28)'
+  context.lineWidth = 2
+  for (let row = 8; row < canvas.height; row += 12) {
+    for (let column = 6; column < canvas.width; column += 10) {
+      const offsetX = row % 24 === 8 ? 0 : 5
+      context.beginPath()
+      context.ellipse(column + offsetX, row, 3, 4, 0, 0, Math.PI * 2)
+      context.stroke()
+    }
+  }
+  return canvas
 }
