@@ -7,6 +7,8 @@
       "image_kind": "ai_inspiration",
       "tags": ["蓝色", "休闲"],
       "version": 1,
+      "status": "published",
+      "is_test_data": true,
       "hotspots": [{"x": 0.5, "y": 0.48, "sku_id": "test-crewneck-blue-m"}]
     },
     {
@@ -15,6 +17,8 @@
       "image_kind": "ai_inspiration",
       "tags": ["驼色", "通勤"],
       "version": 1,
+      "status": "published",
+      "is_test_data": true,
       "hotspots": [{"x": 0.5, "y": 0.48, "sku_id": "test-crewneck-camel-m"}]
     },
     {
@@ -23,6 +27,8 @@
       "image_kind": "ai_inspiration",
       "tags": ["蓝色", "通勤"],
       "version": 1,
+      "status": "published",
+      "is_test_data": true,
       "hotspots": [{"x": 0.5, "y": 0.48, "sku_id": "test-crewneck-blue-m"}]
     }
   ]

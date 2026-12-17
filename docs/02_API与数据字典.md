@@ -46,17 +46,23 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 
 Y17 认领人首次按授权清单导入商品和场景草稿。changes 仅允许非空子集 name（已授权款式展示名）、fabric、skus（按 sku_id 指定 color_name、swatch_hex、base_fen 的变更）、crafts（按 craft_id 指定 extra_fen、enabled 的变更），ID 必须属于本款。色卡校正必须与获授权的实拍及试穿纹理一致。更换实物颜色需另备对应 SKU 和素材，不允许仅修改色值代替。整单元事务更新，product.version 加一。更名、影响外观或绑定时关联场景退回 draft，重审前隐藏。改价从当前 SKU 重新投影，禁改历史。Feed 仅读取已发布视图，服务端校验发布条件。
 
+Y05 目录只读：列表和详情仅展示授权已发布的商品，列表按 `product_id` 升序，`limit` 默认 20（最大 50），非空 `next_cursor` 指向本页最后一个商品；游标对应商品不再可见时返回 `BAD_CURSOR`，从第一页重读。目录内 `find_sku(sku_id)` 返回同次目录读取的 (Product, Sku) 或空，供后续 Y08 整合；现有 Y08 测试报价路径不在本卡改写。
+
+目录可用服务端环境变量 `YUNGLOW_CATALOG_DIR` 指向受控只读目录，文件为 `products.json` 与 `scenes.json`，均含 `items` 数组。真实商品须有明确的 `authorized: true`、`status: published` 和内部授权编号；真实场景须有内部授权编号、发布审核人及带时区的审核时间。审核和授权凭据编号不出现在读接口。服务端不从上传内容产生授权状态，也不从热点采信价格。场景只有全部热点合法且引用同一目录当前可展示 SKU 才进 Feed，重复 SKU 或重复坐标均视为无效。未确认企业商品清单、素材授权、场景审核前，不向该目录导入真实数据。
+
+不配置目录时，只有 `APP_ENV=dev/demo/test` 会使用仓内隔离样例，公开响应的商品与场景含 `is_test_data: true`；其他环境无目录即返回空目录。明确配置的目录读取失败时不回退样例。本卡不引入第二套数据库或商家写接口；后续 Y17 写路径应复用同一发布校验。
+
 ## 字段字典
 
 ID 均为非空不透明字符串，实体主键唯一，同名引用指向相应主键。text 为非空文本，int 为整数，bool 为布尔值，time 为 UTC ISO 8601，? 表示可空或省略，[] 为数组。金额为非负整数人民币分，单件，时间按服务端判定。所有用户私有实体内部附 user_id，商家实体附 merchant_id，均不接受外部写入。内部证据和审核人仅 M 可见。
 
 | 对象 | 字段与约束 |
 |---|---|
-| Product | product_id:ID，name、fabric:text，version:int≥1，authorized:bool，rights_ref:ID（内部授权凭据），skus、crafts 见接口表 |
+| Product | product_id:ID，name、fabric:text，version:int≥1，authorized:bool，status:draft/published/rejected，is_test_data:bool，rights_ref:ID（内部授权凭据），skus、crafts 见接口表 |
 | SkuSummary | sku_id、product_id:ID，color_name:text，base_fen:int，photo_url:text（授权实拍），image_kind 固定 real_photo |
 | Sku | SkuSummary 加 size、swatch_hex（#RRGGBB）、texture_url:text，stock:int≥0，allowed_craft_ids:ID[]。颜色规格由 SKU 唯一确定，纹理仅供预览 |
 | Craft | craft_id:ID，name、position、overlay_url:text，extra_fen:int，enabled:bool。仅允许 SKU 白名单内已启用项。overlay_url 表示预设纹样或刺绣图，未开放自填文字 |
-| Scene | scene_id:ID，image_url:text，image_kind 固定 ai_inspiration，tags:text[]，hotspots:Hotspot[]，status:draft/published/rejected，version:int，reason:text?（动态），内部 rights_ref:ID、reviewer_id:ID?、reviewed_at:time? |
+| Scene | scene_id:ID，image_url:text，image_kind 固定 ai_inspiration，tags:text[]，hotspots:Hotspot[]，status:draft/published/rejected，is_test_data:bool，version:int，reason:text?（动态），内部 rights_ref:ID、reviewer_id:ID?、reviewed_at:time? |
 | Hotspot | x、y 为原图左上起算的 0–1 小数，sku_id:ID。读时附 sku:SkuSummary，写时不得附价格、属性或实拍。至少一个有效热点才可发布 |
 | Preferences | colors、styles、occasions:text[]，budget_max_fen:int?。空数组代表不限 |
 | Event | event_id:ID，type:like/skip/dwell/save/product_click/cart/purchase，scene_id:ID，sku_id:ID?，dwell_ms:int? 仅停留必填且非负。服务端附 created_at:time、revision:int，purchase 只允许订单服务在有场景时产生，同一订单只记一次。无场景订单不写场景事件，商家计数按订单表统计。演示购买不强化个人喜好 |
