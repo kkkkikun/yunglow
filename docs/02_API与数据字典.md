@@ -42,13 +42,13 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 | GET /merchant/orders · GET /merchant/orders/{order_no} | 列表可按 order_no 精确过滤 | 本店 Order 列表或详情，读取同一历史快照 |
 | GET /merchant/stats | | {published_count,demo_order_count}，本店累计整数，不计真实销量 |
 
-当前开发分支支持 `/designs`、`/quotes` 与用户侧 `/orders`，均仅使用 Y01 隔离测试目录。订单不代表企业定价、真实库存预留、支付或履约。请求与响应可对照 [order-request.json](../contracts/examples/order-request.json) 和 [order.json](../contracts/examples/order.json)。
+当前开发分支支持 `/designs`、`/quotes` 与用户侧 `/orders`，均按当前目录中的 SKU 校验商品、库存及可选工艺，价格由服务端计算。订单不代表企业定价、真实库存预留、支付或履约。请求与响应可对照 [order-request.json](../contracts/examples/order-request.json) 和 [order.json](../contracts/examples/order.json)。
 
 演示订单接受 1–128 字符的非空白 `Idempotency-Key`；换键重放也登记这个键，之后不可配另一张报价。已写入订单不受报价过期或目录改价影响。新建时库存不足为 `SOLD_OUT`，报价过期、授权或工艺变化、商品版本或金额不符为 `REQUOTE`。订单列表按创建顺序倒序，`next_cursor` 为最后一项的订单号，非本人或未知游标报 `BAD_CURSOR`（400）；详情越权仍为 404。
 
 Y17 认领人首次按授权清单导入商品和场景草稿。changes 仅允许非空子集 name（已授权款式展示名）、fabric、skus（按 sku_id 指定 color_name、swatch_hex、base_fen 的变更）、crafts（按 craft_id 指定 extra_fen、enabled 的变更），ID 必须属于本款。色卡校正必须与获授权的实拍及试穿纹理一致。更换实物颜色需另备对应 SKU 和素材，不允许仅修改色值代替。整单元事务更新，product.version 加一。更名、影响外观或绑定时关联场景退回 draft，重审前隐藏。改价从当前 SKU 重新投影，禁改历史。Feed 仅读取已发布视图，服务端校验发布条件。
 
-Y05 目录只读：列表和详情仅展示授权已发布的商品，列表按 `product_id` 升序，`limit` 默认 20（最大 50），非空 `next_cursor` 指向本页最后一个商品；游标对应商品不再可见时返回 `BAD_CURSOR`，从第一页重读。目录内 `find_sku(sku_id)` 返回同次目录读取的 (Product, Sku) 或空，供后续 Y08 整合；现有 Y08 测试报价路径不在本卡改写。
+Y05 目录只读：列表和详情仅展示授权已发布的商品，列表按 `product_id` 升序，`limit` 默认 20（最大 50），非空 `next_cursor` 指向本页最后一个商品；游标对应商品不再可见时返回 `BAD_CURSOR`，从第一页重读。目录内 `find_sku(sku_id)` 返回同次目录读取的 (Product, Sku) 或空，供定制、报价和新建演示订单共用。
 
 目录可用服务端环境变量 `YUNGLOW_CATALOG_DIR` 指向受控只读目录，文件为 `products.json` 与 `scenes.json`，均含 `items` 数组。真实商品须有明确的 `authorized: true`、`status: published` 和内部授权编号；真实场景须有内部授权编号、发布审核人及带时区的审核时间。审核和授权凭据编号不出现在读接口。服务端不从上传内容产生授权状态，也不从热点采信价格。场景只有全部热点合法且引用同一目录当前可展示 SKU 才进 Feed，重复 SKU 或重复坐标均视为无效。未确认企业商品清单、素材授权、场景审核前，不向该目录导入真实数据。
 

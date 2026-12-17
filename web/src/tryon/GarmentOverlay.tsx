@@ -10,9 +10,10 @@ import './garment.css'
 type Props = {
   frameRef: { current: PoseFrame | null }
   appearance: GarmentAppearance
+  onVisibleChange?: (visible: boolean) => void
 }
 
-export default function GarmentOverlay({ frameRef, appearance }: Props) {
+export default function GarmentOverlay({ frameRef, appearance, onVisibleChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const selectedColor = appearance.color
   const selectedCraft = appearance.craft
@@ -27,7 +28,9 @@ export default function GarmentOverlay({ frameRef, appearance }: Props) {
     let lastTimestamp = -1
     let hadFrame = false
     const render = () => {
-      const frame = frameRef.current
+      const latest = frameRef.current
+      const frame = latest && performance.now() - latest.timestamp < 1000 ? latest : null
+      const wasVisible = hadFrame
       if (frame && frame.timestamp !== lastTimestamp) {
         lastTimestamp = frame.timestamp
         if (canvas.width !== frame.width) canvas.width = frame.width
@@ -43,15 +46,17 @@ export default function GarmentOverlay({ frameRef, appearance }: Props) {
         hadFrame = false
         lastTimestamp = -1
       }
+      if (wasVisible !== hadFrame) onVisibleChange?.(hadFrame)
       animationFrame = window.requestAnimationFrame(render)
     }
 
     animationFrame = window.requestAnimationFrame(render)
     return () => {
       window.cancelAnimationFrame(animationFrame)
+      if (hadFrame) onVisibleChange?.(false)
       context.clearRect(0, 0, canvas.width, canvas.height)
     }
-  }, [frameRef, selectedColor, selectedCraft])
+  }, [frameRef, selectedColor, selectedCraft, onVisibleChange])
 
   return (
     <canvas
