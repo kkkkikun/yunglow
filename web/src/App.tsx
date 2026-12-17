@@ -14,6 +14,8 @@ import { loadExperience, productSkus, revokeExperience } from './api'
 import CameraPreview from './CameraPreview'
 import GarmentOverlay from './tryon/GarmentOverlay'
 import type { PoseFrame } from './tryon/garment'
+import { Stylist } from './stylist/Stylist'
+import { clearSavedAdvice } from './stylist/advice'
 import { DesignPanel } from './design/DesignPanel'
 import { matchingSavedDesignId, selectionFor } from './design/design'
 import type { Preview, SavedDesign } from './design/design'
@@ -98,6 +100,7 @@ export default function App() {
     setSelectedSku('')
     setTryOnSelection(null)
     setSavedDesign(null)
+    clearSavedAdvice()
     setError('')
     setToast('')
     resetRequest.current = (async () => {
@@ -161,6 +164,7 @@ export default function App() {
     if (tryOnSelection?.sku.sku_id === selectedSku) return selectionFor(tryOnSelection)
     return { sku_id: selectedSku, craft_id: null, scene_id: null }
   }, [selectedSku, tryOnSelection])
+  const activePreview = tryOnSelection?.sku.sku_id === selectedSku ? tryOnSelection : null
   const matchingSavedId = matchingSavedDesignId(savedDesign, selectedDesign)
 
   async function reactToScene(scene: Scene, type: 'like' | 'skip') {
@@ -332,8 +336,20 @@ export default function App() {
               onFinishStage={resetSession}
             />
           )}
-          {activeTab === 'stylist' && (
-            <Stylist selected={selected} onTry={() => navigate('tryon')} />
+          {(activeTab === 'stylist' || (activeTab === 'tryon' && !stageMode)) && (
+            <Stylist
+              key={JSON.stringify(selectedDesign)}
+              selection={selectedDesign}
+              color={activePreview?.sku.color_name ?? selected?.color_name}
+              craft={activePreview?.craft?.name}
+              scenes={[...scenes, ...saved]}
+            >
+              {activeTab === 'stylist' && (
+                <button className="button" onClick={() => navigate('tryon')}>
+                  去试穿 <ArrowUpRight size={17} />
+                </button>
+              )}
+            </Stylist>
           )}
           {activeTab === 'saved' && <Saved saved={saved} skus={skus} onSelect={selectSku} />}
           {activeTab === 'profile' && <Profile mockMode={mockMode} />}
@@ -595,37 +611,6 @@ function TryOn({
         </button>
         <span className="status-local">本地处理</span>
       </div>
-    </section>
-  )
-}
-
-function Stylist({ selected, onTry }: { selected?: Sku; onTry: () => void }) {
-  return (
-    <section className="editorial-card stylist-card">
-      <div className="editorial-top">
-        <span className="editorial-kicker">A LITTLE STYLE NOTE</span>
-        <span className="sparkle-mark">
-          <Sparkles size={21} />
-        </span>
-      </div>
-      <h2>
-        留一点空白，
-        <br />
-        让柔软替你说话。
-      </h2>
-      <p>试着搭配 {selected?.color_name ?? '测试色'}，用简单的轮廓留出自在的呼吸感。</p>
-      <div className="stylist-tags">
-        <span>低马尾</span>
-        <span>淡玫瑰妆</span>
-        <span>银色耳饰</span>
-      </div>
-      <div className="rule-note">
-        <span className="rule-dot" />
-        规则建议 · 隔离测试示例，未调用外部模型
-      </div>
-      <button className="button button-dark" onClick={onTry}>
-        去试穿 <ArrowUpRight size={17} />
-      </button>
     </section>
   )
 }
