@@ -15,6 +15,7 @@ function sameInput(a: ShareInput | null, b: ShareInput | null): boolean {
     a.productName === b.productName &&
     a.colorName === b.colorName &&
     a.craftName === b.craftName &&
+    a.embroideryText === b.embroideryText &&
     a.brandLabel === b.brandLabel &&
     a.testMaterial === b.testMaterial
   )

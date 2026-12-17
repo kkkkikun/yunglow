@@ -33,6 +33,9 @@ class DesignRecord(Base):
     sku_id: Mapped[str] = mapped_column(String(64), index=True)
     craft_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     scene_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    embroidery_text: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    embroidery_position: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    embroidery_color: Mapped[str | None] = mapped_column(String(16), nullable=True)
     product_version: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

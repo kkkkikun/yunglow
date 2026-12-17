@@ -32,6 +32,82 @@
   background: #f1efe8;
 }
 
+.yd-artwork {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 22rem;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: radial-gradient(ellipse at 50% 35%, #fffefa 0, #f0eee7 68%, #e7e4dc 100%);
+}
+
+.yd-artwork-photo,
+.yd-artwork-fallback {
+  inline-size: 100%;
+  block-size: 28rem;
+  object-fit: contain;
+}
+
+.yd-artwork-overlay {
+  position: absolute;
+  inline-size: 18%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  left: 58%;
+  top: 27%;
+}
+
+.yd-artwork-overlay-sleeve {
+  left: 73%;
+  top: 42%;
+  inline-size: 11%;
+}
+
+.yd-artwork-text {
+  position: absolute;
+  left: 58%;
+  top: 34%;
+  max-inline-size: 7em;
+  overflow: hidden;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  font-size: clamp(0.8rem, 2.5vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 1px rgb(27 29 31 / 28%);
+  transform: rotate(-6deg);
+}
+
+.yd-artwork-text-sleeve {
+  left: 72%;
+  top: 47%;
+  font-size: clamp(0.6rem, 1.8vw, 0.9rem);
+  transform: rotate(72deg);
+}
+
+.yd-artwork-label {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: 0.55rem 0.75rem;
+  background: rgb(26 35 42 / 80%);
+  color: white;
+  font-size: 0.75rem;
+}
+
+.yd-embroidery-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.yd-help {
+  margin: -0.55rem 0 0;
+  color: #716d64;
+  font-size: 0.8rem;
+}
+
 .yd-image-empty {
   display: grid;
   place-items: center;

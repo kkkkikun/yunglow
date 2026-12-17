@@ -94,6 +94,13 @@ describe('local PNG composition', () => {
     expect(ctx.measureText(product).width).toBeLessThanOrEqual(952)
   })
 
+  it('renders custom embroidery text in the generated poster', async () => {
+    const input = { ...sample(), embroideryText: '暖绒' }
+    const { runtime, ctx } = harness()
+    await renderPoster(input, runtime)
+    expect(ctx.fillText.mock.calls.map((call) => call[0])).toContain('刺绣文字：暖绒')
+  })
+
   it('rejects SVG, empty blobs and invalid dimensions before drawing', async () => {
     const { runtime, close } = harness()
     await expect(

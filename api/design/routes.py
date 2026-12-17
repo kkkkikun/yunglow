@@ -1,15 +1,18 @@
 import secrets
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from catalog.routes import find_sku, require_user
 from core.models import DesignRecord, QuoteRecord
+from discovery.routes import load_scenes
 
 router = APIRouter(tags=["design"])
+EMBROIDERY_TEXT_EXTRA_FEN = 800
 
 
 class SelectionInput(BaseModel):
@@ -18,6 +21,27 @@ class SelectionInput(BaseModel):
     sku_id: str = Field(min_length=1)
     craft_id: str | None = None
     scene_id: str | None = None
+    embroidery_text: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=8,
+        pattern=r"^[\u4e00-\u9fffA-Za-z0-9]{1,8}$",
+    )
+    embroidery_position: Literal["left_chest", "sleeve"] | None = None
+    embroidery_color: Literal["warm_gold", "ivory", "dark_brown"] | None = None
+
+    @model_validator(mode="after")
+    def validate_embroidery(self):
+        if self.embroidery_text is not None:
+            if (
+                self.craft_id is None
+                or self.embroidery_position is None
+                or self.embroidery_color is None
+            ):
+                raise ValueError("文字刺绣需要启用工艺、位置和颜色")
+        elif self.embroidery_position is not None or self.embroidery_color is not None:
+            raise ValueError("未提供刺绣文字时不能指定文字刺绣位置或颜色")
+        return self
 
 
 class QuoteInput(BaseModel):
@@ -55,7 +79,16 @@ def validate_selection(
     else:
         craft = None
     if selection.scene_id is not None:
-        raise HTTPException(status_code=422, detail="INVALID_INPUT")
+        scene = next(
+            (item for item in load_scenes(db) if item["scene_id"] == selection.scene_id),
+            None,
+        )
+        if scene is None or scene.get("status") != "published":
+            raise HTTPException(status_code=422, detail="INVALID_INPUT")
+        if not any(
+            hotspot.get("sku_id") == selection.sku_id for hotspot in scene.get("hotspots", [])
+        ):
+            raise HTTPException(status_code=422, detail="INVALID_INPUT")
     return product, sku, craft
 
 
@@ -81,6 +114,9 @@ def create_design(
             sku_id=selection.sku_id,
             craft_id=selection.craft_id,
             scene_id=selection.scene_id,
+            embroidery_text=selection.embroidery_text,
+            embroidery_position=selection.embroidery_position,
+            embroidery_color=selection.embroidery_color,
             product_version=product["version"],
         )
         db.add(record)
@@ -92,6 +128,9 @@ def create_design(
         "sku_id": record.sku_id,
         "craft_id": record.craft_id,
         "scene_id": record.scene_id,
+        "embroidery_text": record.embroidery_text,
+        "embroidery_position": record.embroidery_position,
+        "embroidery_color": record.embroidery_color,
         "product_version": record.product_version,
         "created_at": utc_iso(record.created_at),
     }
@@ -117,6 +156,9 @@ def get_design(
         "sku_id": record.sku_id,
         "craft_id": record.craft_id,
         "scene_id": record.scene_id,
+        "embroidery_text": record.embroidery_text,
+        "embroidery_position": record.embroidery_position,
+        "embroidery_color": record.embroidery_color,
         "product_version": record.product_version,
         "created_at": utc_iso(record.created_at),
     }
@@ -141,12 +183,17 @@ def create_quote(
             sku_id=design.sku_id,
             craft_id=design.craft_id,
             scene_id=design.scene_id,
+            embroidery_text=design.embroidery_text,
+            embroidery_position=design.embroidery_position,
+            embroidery_color=design.embroidery_color,
         )
         product, sku, craft = validate_selection(selection, db)
         if product["version"] != design.product_version:
             raise HTTPException(status_code=409, detail="REQUOTE")
         base_fen = sku["base_fen"]
-        extra_fen = craft["extra_fen"] if craft else 0
+        extra_fen = (craft["extra_fen"] if craft else 0) + (
+            EMBROIDERY_TEXT_EXTRA_FEN if design.embroidery_text else 0
+        )
         expires_at = datetime.now(UTC) + timedelta(minutes=15)
         quote = QuoteRecord(
             quote_id=f"q_{secrets.token_urlsafe(12)}",

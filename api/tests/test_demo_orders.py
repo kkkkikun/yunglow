@@ -107,6 +107,54 @@ def test_configured_sku_drives_design_quote_and_order(app_db, catalog):
         assert snapshot["total_fen"] == 12900
 
 
+@pytest.mark.parametrize("text", ["暖绒", "YG2026"])
+def test_custom_embroidery_is_validated_priced_and_snapshotted(app_db, text):
+    app, _ = app_db
+    selection = {
+        **SELECTION,
+        "embroidery_text": text,
+        "embroidery_position": "left_chest",
+        "embroidery_color": "warm_gold",
+    }
+    with TestClient(app) as client:
+        login(client)
+        quoted = quote(client, selection)
+        assert quoted["extra_fen"] == 1300
+        created = order(client, quoted["quote_id"]).json()
+        assert created["snapshot"]["embroidery_text"] == text
+        assert created["snapshot"]["embroidery_position"] == "left_chest"
+        assert created["snapshot"]["embroidery_color"] == "warm_gold"
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"embroidery_text": "too-long-文字"},
+        {
+            "embroidery_text": "<script>",
+            "embroidery_position": "left_chest",
+            "embroidery_color": "warm_gold",
+        },
+        {
+            "embroidery_text": "暖绒",
+            "embroidery_position": "center",
+            "embroidery_color": "warm_gold",
+        },
+        {"embroidery_text": "暖绒", "embroidery_position": "left_chest"},
+    ],
+)
+def test_invalid_embroidery_fields_return_422(app_db, extra):
+    app, _ = app_db
+    with TestClient(app) as client:
+        login(client)
+        response = client.post(
+            "/api/v1/designs",
+            headers=ORIGIN,
+            json={**SELECTION, **extra},
+        )
+    assert response.status_code == 422
+
+
 def test_create_replay_alias_conflict_and_pagination(app_db):
     app, _ = app_db
     with TestClient(app) as client:
