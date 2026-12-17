@@ -9,6 +9,7 @@ from catalog.routes import router as catalog_router
 from core.config import get_settings
 from core.database import build_session_factory
 from core.sessions import COOKIE_NAME, create_or_reuse_session, revoke_session
+from discovery.routes import router as discovery_router
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
@@ -22,6 +23,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app = FastAPI(title="YUNGLOW API", version="0.1.0", lifespan=lifespan)
     app.state.session_factory = session_factory
     app.include_router(catalog_router, prefix="/api/v1")
+    app.include_router(discovery_router, prefix="/api/v1")
 
     @app.middleware("http")
     async def request_contract(request: Request, call_next):
