@@ -1,5 +1,5 @@
 import { Camera, CameraOff, LoaderCircle, ShieldCheck } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
 
 type Props = { onRunningChange?: (running: boolean) => void; onFinish?: () => void }
@@ -10,6 +10,7 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const landmarkerRef = useRef<PoseLandmarker | null>(null)
+  const cameraGeneration = useRef(0)
   const frameRef = useRef<number | null>(null)
   const [status, setStatus] = useState<Status>('idle')
   const [fps, setFps] = useState(0)
@@ -67,7 +68,8 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
     onRunningChange?.(status === 'running')
   }, [onRunningChange, status])
 
-  async function stopCamera() {
+  const releaseCamera = useCallback(() => {
+    cameraGeneration.current += 1
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
     frameRef.current = null
     landmarkerRef.current?.close()
@@ -75,11 +77,18 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
     if (videoRef.current) videoRef.current.srcObject = null
+    const canvas = canvasRef.current
+    if (canvas) canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
+  }, [])
+
+  const stopCamera = useCallback(() => {
+    releaseCamera()
     setFps(0)
     setStatus('idle')
-  }
+  }, [releaseCamera])
 
   async function startCamera() {
+    const generation = ++cameraGeneration.current
     setMessage('')
     setStatus('starting')
     try {
@@ -90,20 +99,32 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
         audio: false,
         video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
       })
+      if (generation !== cameraGeneration.current) {
+        stream.getTracks().forEach((track) => track.stop())
+        return
+      }
       streamRef.current = stream
       const video = videoRef.current
       if (!video) throw new Error('相机预览初始化失败。')
       video.srcObject = stream
       await video.play()
+      if (generation !== cameraGeneration.current) return
       const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
-      landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
+      if (generation !== cameraGeneration.current) return
+      const landmarker = await PoseLandmarker.createFromOptions(vision, {
         baseOptions: { modelAssetPath: '/models/pose_landmarker_lite.task', delegate: 'CPU' },
         runningMode: 'VIDEO',
         numPoses: 1,
       })
+      if (generation !== cameraGeneration.current) {
+        landmarker.close()
+        return
+      }
+      landmarkerRef.current = landmarker
       setStatus('running')
     } catch (error) {
-      await stopCamera()
+      if (generation !== cameraGeneration.current) return
+      stopCamera()
       const text = error instanceof Error ? error.message : '相机启动失败，请检查权限后重试。'
       if (error instanceof DOMException && error.name === 'NotAllowedError') {
         setStatus('denied')
@@ -115,14 +136,13 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
     }
   }
 
-  useEffect(
-    () => () => {
-      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
-      landmarkerRef.current?.close()
-      streamRef.current?.getTracks().forEach((track) => track.stop())
-    },
-    [],
-  )
+  useEffect(() => {
+    window.addEventListener('pagehide', stopCamera)
+    return () => {
+      window.removeEventListener('pagehide', stopCamera)
+      releaseCamera()
+    }
+  }, [releaseCamera, stopCamera])
 
   return (
     <section className="camera-panel" aria-label="本地实时试穿相机">
@@ -167,7 +187,7 @@ export default function CameraPreview({ onRunningChange, onFinish }: Props) {
           <button
             className="button button-dark"
             onClick={() => {
-              void stopCamera()
+              stopCamera()
               onFinish?.()
             }}
           >

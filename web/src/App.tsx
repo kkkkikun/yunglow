@@ -10,7 +10,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { loadExperience, productSkus } from './api'
+import { loadExperience, productSkus, revokeExperience } from './api'
 import CameraPreview from './CameraPreview'
 import type { Scene, Sku } from './types'
 
@@ -24,6 +24,8 @@ const tabs: { id: Tab; label: string; icon: typeof Sparkles }[] = [
   { id: 'profile', label: '我的', icon: UserRound },
 ]
 
+const stageSessionKey = 'yunglow:stage-session'
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<Tab>('discover')
   const [scenes, setScenes] = useState<Scene[]>([])
@@ -35,37 +37,105 @@ export default function App() {
   const [toast, setToast] = useState('')
   const mockMode = import.meta.env.VITE_USE_MOCK === 'true'
 
-  const refresh = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    try {
-      const experience = await loadExperience()
+  const [stageMode, setStageMode] = useState(false)
+  const [locked, setLocked] = useState(() => localStorage.getItem(stageSessionKey) !== null)
+  const [resetFailed, setResetFailed] = useState(false)
+  const readRequest = useRef<AbortController | null>(null)
+  const resetRequest = useRef<Promise<void> | null>(null)
+  const sessionGeneration = useRef(0)
+
+  const applyExperience = useCallback(
+    (experience: Awaited<ReturnType<typeof loadExperience>>) => {
       const availableSkus = productSkus(experience.products)
       setScenes(experience.scenes)
       setSkus(availableSkus)
-      setSelectedSku((current) => current || availableSkus[0]?.sku_id || '')
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '内容加载失败，请重试。')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+      setSelectedSku((current) =>
+        availableSkus.some((sku) => sku.sku_id === current)
+          ? current
+          : (availableSkus[0]?.sku_id ?? ''),
+      )
+    },
+    [],
+  )
 
-  const resetSession = useCallback(async () => {
-    if (mockMode) return
-    const revoked = await fetch('/api/v1/sessions', { method: 'DELETE' })
-    if (!revoked.ok) throw new Error('旧体验会话撤销失败。')
-    const response = await fetch('/api/v1/sessions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: '{}',
-    })
-    if (!response.ok) throw new Error('新体验会话暂未建立，请重试。')
-  }, [mockMode])
+  const refresh = useCallback(async () => {
+    readRequest.current?.abort()
+    const request = new AbortController()
+    readRequest.current = request
+    setLoading(true)
+    setError('')
+    try {
+      const experience = await loadExperience(request.signal)
+      if (!request.signal.aborted) applyExperience(experience)
+    } catch (reason) {
+      if (!request.signal.aborted) {
+        setError(reason instanceof Error ? reason.message : '内容加载失败，请重试。')
+      }
+    } finally {
+      if (!request.signal.aborted) setLoading(false)
+    }
+  }, [applyExperience])
+
+  const resetSession = useCallback(() => {
+    if (resetRequest.current) return
+    localStorage.setItem(stageSessionKey, 'pending')
+    sessionGeneration.current += 1
+    readRequest.current?.abort()
+    setLocked(true)
+    setResetFailed(false)
+    setStageMode(false)
+    setActiveTab('tryon')
+    setScenes([])
+    setSkus([])
+    setSaved([])
+    setSelectedSku('')
+    setError('')
+    setToast('')
+    resetRequest.current = (async () => {
+      try {
+        await revokeExperience()
+        applyExperience(await loadExperience())
+        localStorage.removeItem(stageSessionKey)
+        setLoading(false)
+        setLocked(false)
+        setToast('现场体验已清屏，会话已重置')
+      } catch {
+        setResetFailed(true)
+      } finally {
+        resetRequest.current = null
+      }
+    })()
+  }, [applyExperience])
 
   useEffect(() => {
-    void refresh()
-  }, [refresh])
+    if (localStorage.getItem(stageSessionKey) !== null) resetSession()
+    else void refresh()
+
+    function restoreAfterBack(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload()
+    }
+    window.addEventListener('pageshow', restoreAfterBack)
+    return () => {
+      readRequest.current?.abort()
+      window.removeEventListener('pageshow', restoreAfterBack)
+    }
+  }, [refresh, resetSession])
+
+  function navigate(tab: Tab) {
+    if (stageMode && tab !== 'tryon') {
+      resetSession()
+      return
+    }
+    setActiveTab(tab)
+  }
+
+  function toggleStageMode() {
+    if (stageMode) resetSession()
+    else {
+      localStorage.setItem(stageSessionKey, 'pending')
+      setStageMode(true)
+    }
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -79,17 +149,25 @@ export default function App() {
   )
 
   async function reactToScene(scene: Scene, type: 'like' | 'skip') {
+    const generation = sessionGeneration.current
     if (!mockMode) {
-      const response = await fetch('/api/v1/events', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event_id: crypto.randomUUID(), type, scene_id: scene.scene_id }),
-      })
-      if (!response.ok) {
-        setToast('操作没有保存，请稍后重试')
+      try {
+        const response = await fetch('/api/v1/events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            event_id: crypto.randomUUID(),
+            type,
+            scene_id: scene.scene_id,
+          }),
+        })
+        if (!response.ok) throw new Error()
+      } catch {
+        if (generation === sessionGeneration.current) setToast('操作没有保存，请稍后重试')
         return
       }
     }
+    if (generation !== sessionGeneration.current) return
     setScenes((current) => current.filter((item) => item.scene_id !== scene.scene_id))
     if (type === 'like') {
       setSaved((current) =>
@@ -108,14 +186,26 @@ export default function App() {
     setActiveTab('tryon')
   }
 
+  if (locked) {
+    return (
+      <main className="app-shell">
+        <section className="empty-state" role="status">
+          <h2>现场体验已暂停</h2>
+          <p>{resetFailed ? '会话清理未完成，请联网后重试。' : '正在清理现场会话…'}</p>
+          {resetFailed && (
+            <button className="button button-dark" onClick={resetSession}>
+              重试会话清理
+            </button>
+          )}
+        </section>
+      </main>
+    )
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
-        <button
-          className="wordmark"
-          onClick={() => setActiveTab('discover')}
-          aria-label="暖绒首页"
-        >
+        <button className="wordmark" onClick={() => navigate('discover')} aria-label="暖绒首页">
           <span className="brand-seal">Y</span>
           <span>
             暖绒<span className="brand-en">YUNGLOW</span>
@@ -127,7 +217,7 @@ export default function App() {
         <button
           className="avatar-button"
           aria-label="个人中心"
-          onClick={() => setActiveTab('profile')}
+          onClick={() => navigate('profile')}
         >
           <UserRound size={19} />
         </button>
@@ -166,7 +256,7 @@ export default function App() {
           <button
             key={id}
             className={activeTab === id ? 'tab active' : 'tab'}
-            onClick={() => setActiveTab(id)}
+            onClick={() => navigate(id)}
           >
             <Icon size={17} strokeWidth={1.8} />
             {label}
@@ -198,11 +288,13 @@ export default function App() {
               selected={selected}
               onSelect={setSelectedSku}
               onToast={setToast}
-              onResetSession={resetSession}
+              stageMode={stageMode}
+              onToggleStage={toggleStageMode}
+              onFinishStage={resetSession}
             />
           )}
           {activeTab === 'stylist' && (
-            <Stylist selected={selected} onTry={() => setActiveTab('tryon')} />
+            <Stylist selected={selected} onTry={() => navigate('tryon')} />
           )}
           {activeTab === 'saved' && <Saved saved={saved} skus={skus} onSelect={selectSku} />}
           {activeTab === 'profile' && <Profile mockMode={mockMode} />}
@@ -218,7 +310,7 @@ export default function App() {
           <button
             key={id}
             className={activeTab === id ? 'mobile-tab active' : 'mobile-tab'}
-            onClick={() => setActiveTab(id)}
+            onClick={() => navigate(id)}
           >
             <Icon size={20} strokeWidth={1.8} />
             <span>{label}</span>
@@ -307,45 +399,20 @@ function TryOn({
   selected,
   onSelect,
   onToast,
-  onResetSession,
+  stageMode,
+  onToggleStage,
+  onFinishStage,
 }: {
   skus: Sku[]
   selected?: Sku
   onSelect: (id: string) => void
   onToast: (message: string) => void
-  onResetSession: () => Promise<void>
+  stageMode: boolean
+  onToggleStage: () => void
+  onFinishStage: () => void
 }) {
   const [cameraRunning, setCameraRunning] = useState(false)
-  const [stageMode, setStageMode] = useState(false)
-  const stageModeRef = useRef(false)
   const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
-  const finishStage = useCallback(async () => {
-    stageModeRef.current = false
-    setStageMode(false)
-    onSelect('')
-    try {
-      await onResetSession()
-      onToast('现场体验已清屏，会话已重置')
-    } catch {
-      onToast('画面已关闭，会话重置失败，请重试')
-    }
-  }, [onResetSession, onSelect, onToast])
-
-  useEffect(
-    () => () => {
-      if (stageModeRef.current) void onResetSession()
-    },
-    [onResetSession],
-  )
-
-  function toggleStageMode() {
-    if (stageMode) {
-      void finishStage()
-      return
-    }
-    stageModeRef.current = true
-    setStageMode(true)
-  }
 
   return (
     <section className={stageMode ? 'tryon-layout stage-mode' : 'tryon-layout'}>
@@ -365,7 +432,7 @@ function TryOn({
           </h2>
         )}
         <p>开启相机后，姿态识别在当前设备完成。结束体验时会关闭相机并清空画面。</p>
-        <button className="stage-toggle" onClick={toggleStageMode}>
+        <button className="stage-toggle" onClick={onToggleStage}>
           {stageMode ? '退出门店现场模式' : '开启门店大屏现场模式'}
         </button>
         <div className="privacy-card">
@@ -380,7 +447,7 @@ function TryOn({
         <CameraPreview
           key={stageMode ? 'stage' : 'personal'}
           onRunningChange={cameraState}
-          onFinish={stageMode ? finishStage : undefined}
+          onFinish={stageMode ? onFinishStage : undefined}
         />
       </div>
       <div className="tryon-picker">
