@@ -13,6 +13,7 @@ import {
   type SavedDesign,
 } from './design'
 import './design.css'
+import { OrderCheckout } from '../orders/OrderCheckout'
 
 type Props = {
   initialSkuId?: string
@@ -321,10 +322,22 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
             )}
             <div aria-live="polite">
               {quote && !expired && (
-                <p className="yd-quote">
-                  服务端报价 <strong>{currency.format(quote.total_fen / 100)}</strong>
-                  <small>有效至 {expiry.format(new Date(quote.expires_at))}</small>
-                </p>
+                <>
+                  <p className="yd-quote">
+                    服务端报价 <strong>{currency.format(quote.total_fen / 100)}</strong>
+                    <small>有效至 {expiry.format(new Date(quote.expires_at))}</small>
+                  </p>
+                  <OrderCheckout
+                    quote={quote}
+                    preview={preview}
+                    onRefreshRequired={(code) => {
+                      setQuote(null)
+                      setSaved(null)
+                      setNeedsRefresh(true)
+                      setError(notices[code])
+                    }}
+                  />
+                </>
               )}
               {expired && <p>当前报价已过期，请更新服务端报价。</p>}
             </div>
