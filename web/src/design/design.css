@@ -18,9 +18,9 @@
   gap: 0.8rem;
   margin: 0;
   padding: clamp(1rem, 4vw, 1.5rem);
-  border: 1px solid var(--line, #e8e6df);
+  border: 1px solid var(--line);
   border-radius: 1.25rem;
-  background: var(--paper, #fffefa);
+  background: var(--paper);
 }
 
 .yd-image,
@@ -29,7 +29,7 @@
   aspect-ratio: 4 / 3;
   object-fit: contain;
   border-radius: 0.75rem;
-  background: #f1efe8;
+  background: var(--surface);
 }
 
 .yd-artwork {
@@ -40,7 +40,7 @@
   min-block-size: 22rem;
   overflow: hidden;
   border-radius: 0.85rem;
-  background: radial-gradient(ellipse at 50% 35%, #fffefa 0, #f0eee7 68%, #e7e4dc 100%);
+  background: radial-gradient(ellipse at 50% 35%, #ffffff 0, #f5f5f7 68%, #ebebee 100%);
 }
 
 .yd-artwork-photo,
@@ -104,7 +104,7 @@
 
 .yd-help {
   margin: -0.55rem 0 0;
-  color: #716d64;
+  color: var(--muted);
   font-size: 0.8rem;
 }
 
@@ -124,9 +124,9 @@
   min-inline-size: 0;
   max-inline-size: 100%;
   min-block-size: 2.75rem;
-  border: 1px solid var(--line, #e8e6df);
+  border: 1px solid var(--line);
   border-radius: 0.5rem;
-  background: var(--paper, #fffefa);
+  background: var(--paper);
   color: inherit;
   padding-inline: 0.6rem;
 }
@@ -150,7 +150,7 @@
   inline-size: 1rem;
   block-size: 1rem;
   margin-inline-end: 0.4rem;
-  border: 1px solid var(--line, #e8e6df);
+  border: 1px solid var(--line);
   border-radius: 50%;
   vertical-align: -0.14rem;
 }
