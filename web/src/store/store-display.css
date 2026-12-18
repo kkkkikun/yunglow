@@ -1,0 +1,219 @@
+.store-display {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: clamp(18px, 2.4vw, 36px) clamp(22px, 4vw, 64px);
+  color: #f7f4ee;
+  background: #171714;
+}
+.store-display-header,
+.store-display-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.store-display-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.store-display-brand > span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  font-family: Georgia, serif;
+  font-size: 19px;
+}
+.store-display-brand strong,
+.store-display-brand small {
+  display: block;
+}
+.store-display-brand strong {
+  font-size: 14px;
+  letter-spacing: 0.16em;
+}
+.store-display-brand small {
+  margin-top: 3px;
+  color: #bbb8b0;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+}
+.store-display-header > p {
+  margin: 0;
+  color: #bbb8b0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.store-display-header > button,
+.store-display-next {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #ffffff60;
+  border-radius: 50%;
+  color: white;
+  background: #ffffff12;
+}
+.store-display-word {
+  position: absolute;
+  top: 7%;
+  left: 2%;
+  color: #fff;
+  font-size: clamp(90px, 17vw, 260px);
+  font-weight: 900;
+  letter-spacing: -0.08em;
+  line-height: 0.85;
+  opacity: 0.08;
+  pointer-events: none;
+}
+.store-display-stage {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  margin: 14px 0 20px;
+  place-items: center;
+  overflow: hidden;
+  background: #282722;
+}
+.store-display-stage > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: store-display-reveal 0.7s ease both;
+}
+.store-display-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: clamp(22px, 4vw, 56px);
+  background: linear-gradient(transparent, #111d);
+}
+.store-display-caption small {
+  color: #e1d8c5;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+.store-display-caption h1 {
+  margin: 10px 0 0;
+  font-family: Georgia, 'Songti SC', serif;
+  font-size: clamp(25px, 4vw, 52px);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+.store-display-next {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.store-display-footer {
+  min-height: 88px;
+}
+.store-display-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border: 1px solid #f8f5ec;
+  border-radius: 999px;
+  padding: 0 22px;
+  color: #171714;
+  background: #f8f5ec;
+  font-size: 13px;
+  font-weight: 600;
+}
+.store-display-message {
+  display: grid;
+  gap: 6px;
+  margin-left: auto;
+  text-align: right;
+}
+.store-display-message strong {
+  font-size: 13px;
+  font-weight: 550;
+}
+.store-display-message span {
+  color: #bbb8b0;
+  font-size: 10px;
+}
+.store-display-qr {
+  display: grid;
+  width: 98px;
+  height: 98px;
+  place-items: center;
+  border-radius: 5px;
+  background: white;
+}
+.store-display-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: #e5e0d5;
+}
+.store-display-empty span {
+  color: #bbb8b0;
+  font-size: 12px;
+}
+@keyframes store-display-reveal {
+  from {
+    opacity: 0.4;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (max-width: 760px) {
+  .store-display {
+    padding: 14px;
+  }
+  .store-display-header > p {
+    display: none;
+  }
+  .store-display-stage {
+    margin: 12px 0;
+  }
+  .store-display-footer {
+    min-height: 84px;
+    gap: 10px;
+  }
+  .store-display-live {
+    gap: 6px;
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+  .store-display-message span {
+    display: none;
+  }
+  .store-display-message strong {
+    font-size: 10px;
+  }
+  .store-display-qr {
+    width: 72px;
+    height: 72px;
+  }
+  .store-display-qr svg {
+    width: 64px;
+    height: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-display-stage > img {
+    animation: none;
+  }
+}

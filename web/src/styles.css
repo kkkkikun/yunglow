@@ -640,6 +640,79 @@ p {
   min-height: 68vh;
   align-items: center;
 }
+.stage-app {
+  min-height: 100svh;
+  color: #f7f4ee;
+  background: #171714;
+}
+.stage-app .tryon-layout.stage-mode {
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.5fr);
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+  gap: 18px 30px;
+  width: 100%;
+  min-height: 100svh;
+  padding: clamp(20px, 3vw, 44px);
+}
+.stage-app .tryon-intro {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  padding: 0;
+}
+.stage-app .tryon-intro h2 {
+  color: #f7f4ee;
+  font-family: Georgia, 'Songti SC', serif;
+}
+.stage-app .tryon-intro > p:not(.eyebrow) {
+  color: #bbb8b0;
+}
+.stage-app .stage-toggle {
+  border-color: #77746d;
+  color: #e0d8c7;
+}
+.stage-app .privacy-card {
+  border-color: #ffffff20;
+  color: #e0d8c7;
+  background: #ffffff0b;
+}
+.stage-app .privacy-card span {
+  color: #bbb8b0;
+}
+.stage-app .tryon-stage {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.stage-app .tryon-picker {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+}
+.stage-app .section-heading h3,
+.stage-app .selected-note {
+  color: #f7f4ee;
+}
+.stage-app .sku-card {
+  border-color: #ffffff26;
+  color: #f7f4ee;
+  background: #ffffff0b;
+}
+.stage-app .sku-card.chosen {
+  border-color: #f7f4ee;
+  background: #ffffff16;
+}
+.stage-app .sku-copy small,
+.stage-app .tiny-tag {
+  color: #c9c4ba;
+}
+.stage-app .poster-entry {
+  border-color: #ffffff20;
+  background: #ffffff0b;
+}
+.stage-app .poster-entry-note {
+  color: #c9c4ba;
+}
 .stage-toggle {
   margin-top: 8px;
   border: 0;
@@ -1371,6 +1444,24 @@ p {
   .tryon-layout.stage-mode {
     grid-template-columns: 1fr;
     min-height: 0;
+  }
+  .stage-app .tryon-layout.stage-mode {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 12px;
+    padding: 16px;
+  }
+  .stage-app .tryon-intro,
+  .stage-app .tryon-stage,
+  .stage-app .tryon-picker {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .stage-app .tryon-intro h2 {
+    font-size: 22px;
+  }
+  .stage-app .privacy-card {
+    display: none;
   }
   .tryon-intro {
     padding: 0;

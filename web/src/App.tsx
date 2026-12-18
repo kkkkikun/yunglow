@@ -27,6 +27,7 @@ import type { Scene, Sku } from './types'
 import { Discover } from './discover/Discover'
 import { useDiscovery } from './discover/useDiscovery'
 import { appearanceFromSelection, type GarmentAppearance } from './tryon/garment'
+import { StoreDisplay } from './store/StoreDisplay'
 
 type CatalogSku = Sku & { productName: string }
 type Tab = 'discover' | 'catalog' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
@@ -56,6 +57,7 @@ export default function App() {
   const mockMode = import.meta.env.VITE_USE_MOCK === 'true'
 
   const [stageMode, setStageMode] = useState(false)
+  const [stageLive, setStageLive] = useState(false)
   const [locked, setLocked] = useState(() => localStorage.getItem(stageSessionKey) !== null)
   const [resetFailed, setResetFailed] = useState(false)
   const readRequest = useRef<AbortController | null>(null)
@@ -122,6 +124,7 @@ export default function App() {
     setLocked(true)
     setResetFailed(false)
     setStageMode(false)
+    setStageLive(false)
     setActiveTab('tryon')
     setScenes([])
     setSkus([])
@@ -217,6 +220,38 @@ export default function App() {
           )}
         </section>
       </main>
+    )
+  }
+
+  if (stageMode) {
+    return (
+      <div className="stage-app">
+        {stageLive ? (
+          <TryOn
+            skus={skus}
+            selected={selected}
+            designSelection={tryOnSelection}
+            onSelect={setSelectedSku}
+            onToast={setToast}
+            stageMode
+            onToggleStage={() => setStageLive(false)}
+            onFinishStage={() => setStageLive(false)}
+          />
+        ) : (
+          <StoreDisplay
+            skus={skus}
+            scenes={scenes}
+            onSelectSku={setSelectedSku}
+            onStartTryOn={() => setStageLive(true)}
+            onExit={resetSession}
+          />
+        )}
+        {toast && (
+          <div className="toast" role="status">
+            {toast}
+          </div>
+        )}
+      </div>
     )
   }
 
@@ -508,7 +543,7 @@ function TryOn({
         )}
         <p>开启相机后，姿态识别在当前设备完成。结束体验时会关闭相机并清空画面。</p>
         <button className="stage-toggle" onClick={onToggleStage}>
-          {stageMode ? '退出门店现场模式' : '开启门店大屏现场模式'}
+          {stageMode ? '返回大屏展示' : '开启门店大屏现场模式'}
         </button>
         <div className="privacy-card">
           <ShieldCheck size={19} />
