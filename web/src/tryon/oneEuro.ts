@@ -53,28 +53,41 @@ export class OneEuroFilter {
 
 /** Keeps one scalar filter for each point coordinate and preserves confidence values. */
 export class PoseSmoother {
+  private readonly depths = new Map<number, OneEuroFilter>()
   private readonly filters = new Map<number, [OneEuroFilter, OneEuroFilter]>()
 
   filter(frame: PoseFrame): PoseFrame {
     const landmarks: PoseLandmark[] = frame.landmarks.map((point, index) => {
       let pair = this.filters.get(index)
       if (!pair) {
-        pair = [new OneEuroFilter(), new OneEuroFilter()]
+        // 肘腕比躯干变化快，降低前伸时袖口拖尾。
+        const cutoff = index >= 13 && index <= 22 ? 4.5 : 1.2
+        pair = [new OneEuroFilter(cutoff), new OneEuroFilter(cutoff)]
         this.filters.set(index, pair)
       }
+      const result = { ...point }
+      if (point.z !== undefined && index >= 11 && index <= 16) {
+        const depth = this.depths.get(index) ?? new OneEuroFilter(3)
+        this.depths.set(index, depth)
+        result.z = depth.filter(point.z, frame.timestamp)
+      }
       return {
-        ...point,
+        ...result,
         x: pair[0].filter(point.x, frame.timestamp),
         y: pair[1].filter(point.y, frame.timestamp),
       }
     })
     for (const index of this.filters.keys()) {
-      if (index >= frame.landmarks.length) this.filters.delete(index)
+      if (index >= frame.landmarks.length) {
+        this.filters.delete(index)
+        this.depths.delete(index)
+      }
     }
     return { ...frame, landmarks }
   }
 
   reset(): void {
     this.filters.clear()
+    this.depths.clear()
   }
 }

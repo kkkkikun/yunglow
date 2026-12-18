@@ -1,8 +1,9 @@
 import { Camera, CameraOff, LoaderCircle, ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
+import { FilesetResolver, PoseLandmarker, HandLandmarker } from '@mediapipe/tasks-vision'
 import type { PoseFrame } from './tryon/garment'
+import { alignHands, type Hand } from './tryon/hands'
 import { PoseSmoother } from './tryon/oneEuro'
 
 export type SnapshotRef = {
@@ -30,6 +31,9 @@ export default function CameraPreview({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const landmarkerRef = useRef<PoseLandmarker | null>(null)
+  const handRef = useRef<HandLandmarker | null>(null)
+  const [handStatus, setHandStatus] = useState('手部加载中')
+  const handInterval = useRef(65)
   const cameraGeneration = useRef(0)
   const frameRef = useRef<number | null>(null)
   const onPoseFrameRef = useRef(onPoseFrame)
@@ -48,6 +52,9 @@ export default function CameraPreview({
     const durations: number[] = []
     let lastReport = performance.now()
     let lastVideoTime = -1
+    let lastHands = -Infinity
+    let seenAt = -Infinity
+    let hands: Hand[] = []
     const smoother = new PoseSmoother()
     const draw = () => {
       const video = videoRef.current
@@ -67,6 +74,28 @@ export default function CameraPreview({
           context.clearRect(0, 0, canvas.width, canvas.height)
           const inferenceStart = performance.now()
           const result = landmarker.detectForVideo(video, inferenceStart)
+          const detector = handRef.current
+          if (!result.landmarks.length) hands = []
+          else if (detector && inferenceStart - lastHands >= handInterval.current) {
+            lastHands = inferenceStart
+            try {
+              const found = detector.detectForVideo(video, inferenceStart)
+              if (found.landmarks.length) seenAt = inferenceStart
+              if (
+                found.landmarks.length ||
+                inferenceStart - seenAt > handInterval.current * 2.2
+              )
+                hands = found.landmarks.map((points, i) => ({
+                  points,
+                  label: found.handedness[i]?.[0]?.categoryName,
+                }))
+            } catch {
+              hands = []
+              handRef.current = null
+              detector.close()
+              setHandStatus('仅姿态定位')
+            }
+          }
           durations.push(performance.now() - inferenceStart)
           if (durations.length > 120) durations.shift()
           const points = result.landmarks[0]
@@ -76,9 +105,12 @@ export default function CameraPreview({
             width: video.videoWidth,
             height: video.videoHeight,
             mirrored: true,
-            landmarks: points?.map(({ x, y, visibility }) => ({ x, y, visibility })) ?? [],
+            landmarks:
+              points?.map(({ x, y, z, visibility }) => ({ x, y, z, visibility })) ?? [],
           }
-          const frame = smoothPose ? smoother.filter(rawFrame) : rawFrame
+          const frame = alignHands(smoothPose ? smoother.filter(rawFrame) : rawFrame, hands)
+          if (detector && handRef.current)
+            setHandStatus(frame.hands?.length ? '手腕已定位' : '手部待识别')
           onPoseFrameRef.current?.(frame)
           snapshotRef?.current?.(frame, video)
           if (points && showPosePoints) {
@@ -119,6 +151,8 @@ export default function CameraPreview({
     onPoseFrameRef.current?.(null)
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
     frameRef.current = null
+    handRef.current?.close()
+    handRef.current = null
     landmarkerRef.current?.close()
     landmarkerRef.current = null
     streamRef.current?.getTracks().forEach((track) => track.stop())
@@ -197,6 +231,34 @@ export default function CameraPreview({
         return
       }
       landmarkerRef.current = landmarker
+      setHandStatus('手部加载中')
+      const loadHand = (delegate: 'CPU' | 'GPU') => {
+        handInterval.current = delegate === 'GPU' ? 60 : 105
+        return HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: '/models/hand_landmarker.task', delegate },
+          runningMode: 'VIDEO',
+          numHands: 2,
+          minHandDetectionConfidence: 0.36,
+          minHandPresenceConfidence: 0.35,
+          minTrackingConfidence: 0.4,
+        })
+      }
+      void loadHand(selectedDelegate)
+        .catch((error) => {
+          if (selectedDelegate === 'CPU' || generation !== cameraGeneration.current) throw error
+          return loadHand('CPU')
+        })
+        .then((detector) => {
+          if (generation !== cameraGeneration.current) {
+            detector.close()
+            return
+          }
+          handRef.current = detector
+          setHandStatus('手部待识别')
+        })
+        .catch(() => {
+          if (generation === cameraGeneration.current) setHandStatus('仅姿态定位')
+        })
       setDelegate(selectedDelegate)
       setStatus('running')
     } catch (error) {
@@ -247,12 +309,12 @@ export default function CameraPreview({
         </div>
         {status === 'running' && (
           <div className="fps-pill">
-            {delegate} · {fps} FPS · 中位 {medianMs} ms
+            {delegate} · {fps} FPS · 中位 {medianMs} ms · {handStatus}
           </div>
         )}
         <div className="camera-guide">
           <span />
-          站在镜头前，让肩部与上半身保持在圆形区域内
+          坐姿也可以，请让双肩完整入镜
           <span />
         </div>
       </div>
