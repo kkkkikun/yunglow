@@ -173,4 +173,33 @@
     font-size: 12px;
     flex-wrap: wrap;
   }
+  .discover-content {
+    margin-inline: -20px;
+  }
+  .discover-content .discover-toolbar {
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .discover-content .discovery-switch {
+    margin-block: 10px;
+  }
+  .discover-content .inspiration-card {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .discover-content .scene-art {
+    height: auto;
+  }
+  .discover-content .scene-art img {
+    height: 100%;
+    object-fit: cover;
+    object-position: 15% center;
+  }
+  .discover-content .scene-meta {
+    padding: 14px 20px 20px;
+  }
+  .discover-content .discover-grid[data-columns='2'] {
+    padding-inline: 8px;
+  }
 }

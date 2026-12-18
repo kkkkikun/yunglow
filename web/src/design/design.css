@@ -154,3 +154,32 @@
   border-radius: 50%;
   vertical-align: -0.14rem;
 }
+
+@media (max-width: 760px) {
+  .yd-controls,
+  .yd-preview {
+    padding: 14px;
+  }
+  .yd-artwork {
+    min-block-size: 0;
+  }
+  .yd-artwork-photo,
+  .yd-artwork-fallback {
+    block-size: 36vh;
+  }
+  .yd-actions {
+    position: fixed;
+    right: 16px;
+    bottom: 80px;
+    left: 16px;
+    z-index: 3;
+    padding: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+  }
+  .yd-actions .button {
+    flex: 1;
+  }
+}
