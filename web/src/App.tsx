@@ -16,11 +16,19 @@ import { TryOnPosterShare } from './share/TryOnPosterShare'
 import GarmentOverlay from './tryon/GarmentOverlay'
 import type { PoseFrame } from './tryon/garment'
 import { Stylist } from './stylist/Stylist'
-import { clearSavedAdvice } from './stylist/advice'
+import { clearSavedAdvice, type Advice } from './stylist/advice'
 import { DesignPanel } from './design/DesignPanel'
 import { matchingSavedDesignId, selectionFor } from './design/design'
 import type { Preview, SavedDesign } from './design/design'
 import { OrdersPanel } from './orders/OrdersPanel'
+import {
+  deleteFavorite,
+  listFavorites,
+  putFavorite,
+  type Favorite,
+  type FavoriteKind,
+} from './profile/api'
+import { Profile } from './profile/Profile'
 import type { Scene, Sku } from './types'
 import { Discover } from './discover/Discover'
 import { useDiscovery } from './discover/useDiscovery'
@@ -48,10 +56,58 @@ export default function App() {
   const [selectedSceneId, setSelectedSceneId] = useState<string | undefined>()
   const [tryOnSelection, setTryOnSelection] = useState<Preview | null>(null)
   const [savedDesign, setSavedDesign] = useState<SavedDesign | null>(null)
+  const [favorites, setFavorites] = useState<Favorite[]>([])
+  const [savedAdvice, setSavedAdvice] = useState<Advice | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
   const mockMode = import.meta.env.VITE_USE_MOCK === 'true'
+
+  function rememberFavorite(favorite: Favorite) {
+    setFavorites((current) =>
+      current.some(
+        (item) => item.kind === favorite.kind && item.target_id === favorite.target_id,
+      )
+        ? current
+        : [...current, favorite],
+    )
+  }
+
+  function syncFavorite(kind: FavoriteKind, targetId: string) {
+    putFavorite(kind, targetId)
+      .then(rememberFavorite)
+      .catch(() => {})
+  }
+
+  function toggleFavorite(kind: FavoriteKind, targetId: string) {
+    const exists = favorites.some((item) => item.kind === kind && item.target_id === targetId)
+    if (!exists) {
+      syncFavorite(kind, targetId)
+      return
+    }
+    setFavorites((current) =>
+      current.filter((item) => !(item.kind === kind && item.target_id === targetId)),
+    )
+    deleteFavorite(kind, targetId).catch(() => {})
+  }
+
+  function handleSavedDesign(design: SavedDesign) {
+    setSavedDesign(design)
+    syncFavorite('design', design.design_id)
+  }
+
+  function toggleAdviceFavorite(advice: Advice) {
+    const exists = favorites.some(
+      (item) => item.kind === 'advice' && item.target_id === advice.advice_id,
+    )
+    if (exists) {
+      toggleFavorite('advice', advice.advice_id)
+      if (savedAdvice?.advice_id === advice.advice_id) setSavedAdvice(null)
+      return
+    }
+    setSavedAdvice(advice)
+    syncFavorite('advice', advice.advice_id)
+  }
 
   const [stageMode, setStageMode] = useState(false)
   const [locked, setLocked] = useState(() => localStorage.getItem(stageSessionKey) !== null)
@@ -66,6 +122,7 @@ export default function App() {
           : [...current, scene],
       )
       setToast('已记下你的灵感偏好')
+      syncFavorite('scene', scene.scene_id)
     } else {
       setToast('已为你跳过这组灵感')
     }
@@ -102,7 +159,14 @@ export default function App() {
     setError('')
     try {
       const experience = await loadExperience(request.signal)
-      if (!request.signal.aborted) applyExperience(experience)
+      if (!request.signal.aborted) {
+        applyExperience(experience)
+        listFavorites()
+          .then((items) => {
+            if (!request.signal.aborted) setFavorites(items)
+          })
+          .catch(() => {})
+      }
     } catch (reason) {
       if (!request.signal.aborted) {
         setError(reason instanceof Error ? reason.message : '内容加载失败，请重试。')
@@ -128,6 +192,8 @@ export default function App() {
     setSelectedSceneId(undefined)
     setTryOnSelection(null)
     setSavedDesign(null)
+    setFavorites([])
+    setSavedAdvice(null)
     clearSavedAdvice()
     setError('')
     setToast('')
@@ -135,6 +201,7 @@ export default function App() {
       try {
         await revokeExperience()
         applyExperience(await loadExperience())
+        setFavorites(await listFavorites().catch(() => []))
         localStorage.removeItem(stageSessionKey)
         setLoading(false)
         setLocked(false)
@@ -196,6 +263,18 @@ export default function App() {
   }, [selectedSku, tryOnSelection])
   const activePreview = tryOnSelection?.sku.sku_id === selectedSku ? tryOnSelection : null
   const matchingSavedId = matchingSavedDesignId(savedDesign, selectedDesign)
+  const favoriteProductIds = useMemo(
+    () =>
+      new Set(
+        favorites.filter((item) => item.kind === 'product').map((item) => item.target_id),
+      ),
+    [favorites],
+  )
+  const favoriteAdviceIds = useMemo(
+    () =>
+      new Set(favorites.filter((item) => item.kind === 'advice').map((item) => item.target_id)),
+    [favorites],
+  )
 
   function selectSku(sku: Sku) {
     setSelectedSku(sku.sku_id)
@@ -318,7 +397,9 @@ export default function App() {
               initialSkuId={selectedSku || undefined}
               initialSceneId={selectedSceneId}
               savedDesignId={matchingSavedId}
-              onSaved={setSavedDesign}
+              onSaved={handleSavedDesign}
+              favoritedProductIds={favoriteProductIds}
+              onToggleProductFavorite={(productId) => toggleFavorite('product', productId)}
               onTryOn={(preview: Preview) => {
                 setSelectedSku(preview.sku.sku_id)
                 setTryOnSelection(preview)
@@ -348,6 +429,8 @@ export default function App() {
               color={activePreview?.sku.color_name ?? selected?.color_name}
               craft={activePreview?.craft?.name}
               scenes={[...scenes, ...saved]}
+              favoritedAdviceIds={favoriteAdviceIds}
+              onToggleAdviceFavorite={toggleAdviceFavorite}
             >
               {activeTab === 'stylist' && (
                 <button className="button" onClick={() => navigate('tryon')}>
@@ -356,10 +439,21 @@ export default function App() {
               )}
             </Stylist>
           )}
-          {activeTab === 'saved' && <Saved saved={saved} skus={skus} onSelect={selectSku} />}
+          {activeTab === 'saved' && (
+            <Saved
+              favorites={favorites}
+              scenes={scenes}
+              saved={saved}
+              skus={skus}
+              savedDesign={savedDesign}
+              savedAdvice={savedAdvice}
+              onSelect={selectSku}
+              onRemove={toggleFavorite}
+            />
+          )}
           {activeTab === 'profile' && (
             <>
-              <Profile mockMode={mockMode} />
+              <Profile mockMode={mockMode} onToast={setToast} />
               <OrdersPanel />
             </>
           )}
@@ -604,36 +698,160 @@ function TryOn({
 }
 
 function Saved({
+  favorites,
+  scenes,
   saved,
   skus,
+  savedDesign,
+  savedAdvice,
   onSelect,
+  onRemove,
 }: {
+  favorites: Favorite[]
+  scenes: Scene[]
   saved: Scene[]
-  skus: Sku[]
+  skus: CatalogSku[]
+  savedDesign: SavedDesign | null
+  savedAdvice: Advice | null
   onSelect: (sku: Sku) => void
+  onRemove: (kind: FavoriteKind, targetId: string) => void
 }) {
-  const savedScenes = saved
-  return savedScenes.length ? (
-    <section className="saved-grid">
-      {savedScenes.map((scene) => (
-        <article className="saved-card" key={scene.scene_id}>
-          <span className="tiny-tag">AI 搭配灵感图 · 测试素材</span>
-          <h2>{scene.tags.join(' / ')}</h2>
-          <p>{scene.reason}</p>
-          <button
-            className="link-action"
-            onClick={() => {
-              const sku = skus.find((item) => item.sku_id === scene.hotspots[0]?.sku_id)
-              if (sku) onSelect(sku)
-            }}
-          >
-            查看关联测试款 <ChevronRight size={15} />
-          </button>
-        </article>
-      ))}
-    </section>
-  ) : (
-    <Empty title="喜欢的灵感会留在这里" copy="回到灵感页，收藏一组你喜欢的颜色。" />
+  const sceneById = new Map([...scenes, ...saved].map((scene) => [scene.scene_id, scene]))
+  const sceneFavorites = favorites.filter((item) => item.kind === 'scene')
+  const productFavorites = favorites.filter((item) => item.kind === 'product')
+  const designFavorites = favorites.filter((item) => item.kind === 'design')
+  const adviceFavorites = favorites.filter((item) => item.kind === 'advice')
+
+  if (!favorites.length) {
+    return (
+      <Empty
+        title="喜欢的灵感会留在这里"
+        copy="回到灵感页点喜欢，或在定制与搭配页收藏，内容会出现在这四组清单里。"
+      />
+    )
+  }
+
+  return (
+    <div>
+      {sceneFavorites.length > 0 && (
+        <>
+          <h2 className="saved-heading">灵感场景</h2>
+          <section className="saved-grid">
+            {sceneFavorites.map((favorite) => {
+              const scene = sceneById.get(favorite.target_id)
+              return (
+                <article className="saved-card" key={`scene-${favorite.target_id}`}>
+                  <span className="tiny-tag">AI 搭配灵感图 · 测试素材</span>
+                  <h2>{scene ? scene.tags.join(' / ') : '已收藏灵感'}</h2>
+                  <p>{scene ? scene.reason : `场景编号：${favorite.target_id}`}</p>
+                  {scene && (
+                    <button
+                      className="link-action"
+                      onClick={() => {
+                        const sku = skus.find(
+                          (item) => item.sku_id === scene.hotspots[0]?.sku_id,
+                        )
+                        if (sku) onSelect(sku)
+                      }}
+                    >
+                      查看关联测试款 <ChevronRight size={15} />
+                    </button>
+                  )}
+                  <button
+                    className="saved-remove"
+                    onClick={() => onRemove('scene', favorite.target_id)}
+                  >
+                    取消收藏
+                  </button>
+                </article>
+              )
+            })}
+          </section>
+        </>
+      )}
+      {productFavorites.length > 0 && (
+        <>
+          <h2 className="saved-heading">商品</h2>
+          <section className="saved-grid">
+            {productFavorites.map((favorite) => {
+              const productSku = skus.find((item) => item.product_id === favorite.target_id)
+              return (
+                <article className="saved-card" key={`product-${favorite.target_id}`}>
+                  <span className="tiny-tag">已收藏商品</span>
+                  <h2>{productSku?.productName ?? favorite.target_id}</h2>
+                  <p>已收藏的商品，可在定制页直接选款。</p>
+                  {productSku && (
+                    <button className="link-action" onClick={() => onSelect(productSku)}>
+                      查看关联款式 <ChevronRight size={15} />
+                    </button>
+                  )}
+                  <button
+                    className="saved-remove"
+                    onClick={() => onRemove('product', favorite.target_id)}
+                  >
+                    取消收藏
+                  </button>
+                </article>
+              )
+            })}
+          </section>
+        </>
+      )}
+      {designFavorites.length > 0 && (
+        <>
+          <h2 className="saved-heading">定制方案</h2>
+          <section className="saved-grid">
+            {designFavorites.map((favorite) => {
+              const design = savedDesign?.design_id === favorite.target_id ? savedDesign : null
+              const sku = design
+                ? skus.find((item) => item.sku_id === design.sku_id)
+                : undefined
+              return (
+                <article className="saved-card" key={`design-${favorite.target_id}`}>
+                  <span className="tiny-tag">已保存方案</span>
+                  <h2>{sku ? `${sku.productName} · ${sku.color_name}` : '已保存的定制方案'}</h2>
+                  <p>方案编号：{favorite.target_id}</p>
+                  {sku && (
+                    <button className="link-action" onClick={() => onSelect(sku)}>
+                      查看并试穿 <ChevronRight size={15} />
+                    </button>
+                  )}
+                  <button
+                    className="saved-remove"
+                    onClick={() => onRemove('design', favorite.target_id)}
+                  >
+                    取消收藏
+                  </button>
+                </article>
+              )
+            })}
+          </section>
+        </>
+      )}
+      {adviceFavorites.length > 0 && (
+        <>
+          <h2 className="saved-heading">搭配建议</h2>
+          <section className="saved-grid">
+            {adviceFavorites.map((favorite) => {
+              const advice = savedAdvice?.advice_id === favorite.target_id ? savedAdvice : null
+              return (
+                <article className="saved-card" key={`advice-${favorite.target_id}`}>
+                  <span className="tiny-tag">搭配建议</span>
+                  <h2>{advice ? `搭配建议 · ${advice.hair}` : '已收藏的搭配建议'}</h2>
+                  <p>{advice ? advice.reason : `建议编号：${favorite.target_id}`}</p>
+                  <button
+                    className="saved-remove"
+                    onClick={() => onRemove('advice', favorite.target_id)}
+                  >
+                    取消收藏
+                  </button>
+                </article>
+              )
+            })}
+          </section>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -675,35 +893,6 @@ async function probeFileShare(onToast: (message: string) => void) {
         : '系统分享未完成',
     )
   }
-}
-
-function Profile({ mockMode }: { mockMode: boolean }) {
-  return (
-    <section className="profile-card">
-      <div className="profile-avatar">
-        <UserRound size={27} />
-      </div>
-      <div>
-        <p className="eyebrow">YOUR PRIVATE SPACE</p>
-        <h2>今天也辛苦了。</h2>
-        <p>当前为匿名体验，无需注册。</p>
-      </div>
-      <div className="profile-divider" />
-      <div className="profile-line">
-        <span>体验模式</span>
-        <strong>{mockMode ? '隔离测试样例' : '本地 API'}</strong>
-      </div>
-      <div className="profile-line">
-        <span>影像处理</span>
-        <strong>仅本机，不上传</strong>
-      </div>
-      <div className="profile-line">
-        <span>相机状态</span>
-        <strong>离开试穿页时关闭</strong>
-      </div>
-      <p className="profile-footnote">订单仅用于演示，不接入真实支付或履约。</p>
-    </section>
-  )
 }
 
 function Empty({ title, copy }: { title: string; copy: string }) {

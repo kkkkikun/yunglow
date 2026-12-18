@@ -19,9 +19,19 @@ type Props = {
   craft?: string
   scenes: Scene[]
   children?: ReactNode
+  favoritedAdviceIds?: ReadonlySet<string>
+  onToggleAdviceFavorite?: (advice: Advice) => void
 }
 
-export function Stylist({ selection, color, craft, scenes, children }: Props) {
+export function Stylist({
+  selection,
+  color,
+  craft,
+  scenes,
+  children,
+  favoritedAdviceIds,
+  onToggleAdviceFavorite,
+}: Props) {
   const [chosen, setChosen] = useState('')
   const options = selection ? matchingScenes(scenes, selection.sku_id) : []
   const sceneId = options.some((scene) => scene.scene_id === chosen) ? chosen : null
@@ -53,7 +63,12 @@ export function Stylist({ selection, color, craft, scenes, children }: Props) {
           {import.meta.env.VITE_USE_MOCK === 'true' ? (
             <p>演示环境未连接搭配服务。</p>
           ) : (
-            <AdviceNote key={sceneId ?? ''} selection={{ ...selection, scene_id: sceneId }} />
+            <AdviceNote
+              key={sceneId ?? ''}
+              selection={{ ...selection, scene_id: sceneId }}
+              favoritedAdviceIds={favoritedAdviceIds}
+              onToggleAdviceFavorite={onToggleAdviceFavorite}
+            />
           )}
         </>
       )}
@@ -63,7 +78,15 @@ export function Stylist({ selection, color, craft, scenes, children }: Props) {
 }
 
 // 每次更换 SKU、工艺或场景均重新挂载。只读回看可自动发起，新建只能由用户点击。
-function AdviceNote({ selection }: { selection: Selection }) {
+function AdviceNote({
+  selection,
+  favoritedAdviceIds,
+  onToggleAdviceFavorite,
+}: {
+  selection: Selection
+  favoritedAdviceIds?: ReadonlySet<string>
+  onToggleAdviceFavorite?: (advice: Advice) => void
+}) {
   const [advice, setAdvice] = useState<Advice | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -119,6 +142,17 @@ function AdviceNote({ selection }: { selection: Selection }) {
             <span>配饰 · {advice.accessories}</span>
           </div>
           <p>{advice.reason}</p>
+          {onToggleAdviceFavorite && (
+            <button
+              className="link-action"
+              type="button"
+              onClick={() => onToggleAdviceFavorite(advice)}
+            >
+              {favoritedAdviceIds?.has(advice.advice_id)
+                ? '已收藏这条建议（点击取消）'
+                : '收藏这条建议'}
+            </button>
+          )}
         </>
       )}
       <button

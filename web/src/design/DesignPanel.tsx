@@ -22,6 +22,8 @@ type Props = {
   savedDesignId?: string
   onSaved?: (design: SavedDesign) => void
   onTryOn?: (preview: Preview) => void
+  favoritedProductIds?: ReadonlySet<string>
+  onToggleProductFavorite?: (productId: string) => void
 }
 
 const currency = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' })
@@ -62,6 +64,8 @@ function DesignExperience({
   savedDesignId,
   onSaved,
   onTryOn,
+  favoritedProductIds,
+  onToggleProductFavorite,
 }: Props) {
   const [products, setProducts] = useState<Product[]>([])
   const [preview, setPreview] = useState<Preview | null>(null)
@@ -330,6 +334,17 @@ function DesignExperience({
                 ))}
               </select>
             </label>
+            {onToggleProductFavorite && (
+              <button
+                className="link-action"
+                type="button"
+                onClick={() => onToggleProductFavorite(preview.product.product_id)}
+              >
+                {favoritedProductIds?.has(preview.product.product_id)
+                  ? '已收藏此商品（点击取消）'
+                  : '收藏此商品'}
+              </button>
+            )}
             <label>
               颜色与尺码
               <select

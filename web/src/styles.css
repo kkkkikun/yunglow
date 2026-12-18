@@ -970,6 +970,69 @@ p {
   color: #aaaaaa;
   font-size: 9px;
 }
+.profile-editor {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.profile-editor label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+.profile-editor input {
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.profile-error {
+  margin: 0;
+  color: #a34a3c;
+  font-size: 11px;
+}
+.profile-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.saved-heading {
+  margin: 26px 0 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.saved-heading + .saved-grid {
+  padding-top: 14px;
+  padding-bottom: 28px;
+}
+.saved-remove {
+  display: block;
+  margin-top: 14px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 0 0 2px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+  cursor: pointer;
+}
+.saved-remove:hover {
+  color: var(--ink);
+}
 .empty-state {
   display: flex;
   flex-direction: column;
