@@ -11,6 +11,10 @@ export type SnapshotRef = {
   current: ((frame: PoseFrame, video: HTMLVideoElement) => void) | null
 }
 
+export type StillCaptureRef = {
+  current: { capture: () => Promise<Blob>; stop: () => void } | null
+}
+
 type Props = {
   onRunningChange?: (running: boolean) => void
   onFinish?: () => void
@@ -18,6 +22,7 @@ type Props = {
   onHandGesture?: (direction: HandSwipeDirection) => void
   // 仅在用户请求合成时读取下一次识别所用的视频帧，不持续转交相机流。
   snapshotRef?: SnapshotRef
+  stillCaptureRef?: StillCaptureRef
   overlay?: ReactNode
 }
 type Status = 'idle' | 'starting' | 'running' | 'denied' | 'error'
@@ -28,6 +33,7 @@ export default function CameraPreview({
   onPoseFrame,
   onHandGesture,
   snapshotRef,
+  stillCaptureRef,
   overlay,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -165,10 +171,11 @@ export default function CameraPreview({
     landmarkerRef.current = null
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
+    if (stillCaptureRef) stillCaptureRef.current = null
     if (videoRef.current) videoRef.current.srcObject = null
     const canvas = canvasRef.current
     if (canvas) canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
-  }, [])
+  }, [stillCaptureRef])
 
   const stopCamera = useCallback(() => {
     releaseCamera()
@@ -199,6 +206,35 @@ export default function CameraPreview({
       video.srcObject = stream
       await video.play()
       if (generation !== cameraGeneration.current) return
+      if (stillCaptureRef) {
+        stillCaptureRef.current = {
+          capture: async () => {
+            const currentVideo = videoRef.current
+            if (
+              !currentVideo ||
+              currentVideo.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+              currentVideo.videoWidth < 1 ||
+              currentVideo.videoHeight < 1
+            ) {
+              throw new Error('相机画面尚未就绪，请稍后重试。')
+            }
+            const still = document.createElement('canvas')
+            still.width = currentVideo.videoWidth
+            still.height = currentVideo.videoHeight
+            const context = still.getContext('2d')
+            if (!context) throw new Error('无法读取当前相机画面。')
+            context.drawImage(currentVideo, 0, 0)
+            const blob = await new Promise<Blob | null>((resolve) =>
+              still.toBlob(resolve, 'image/jpeg', 0.92),
+            )
+            still.width = 0
+            still.height = 0
+            if (!blob) throw new Error('相机画面转换失败。')
+            return blob
+          },
+          stop: stopCamera,
+        }
+      }
       const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
       if (generation !== cameraGeneration.current) return
       let landmarker: PoseLandmarker
