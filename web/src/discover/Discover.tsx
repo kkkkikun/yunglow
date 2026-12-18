@@ -1,4 +1,4 @@
-import { Grid2X2, Heart, Plus, RectangleVertical, Sparkles, X } from 'lucide-react'
+import { Grid2X2, Heart, Plus, RectangleVertical, Search, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Sku } from '../types'
 import { sceneHotspots, testScene } from './feed'
@@ -82,12 +82,28 @@ export function Discover({
   onDesign,
 }: Props) {
   const [compact, setCompact] = useState(false)
+  const [query, setQuery] = useState('')
+  const [activeTag, setActiveTag] = useState('')
   const [detail, setDetail] = useState<{ sku: Sku; sample: boolean; sceneId: string } | null>(
     null,
   )
+  const allTags = [...new Set(scenes.flatMap((scene) => scene.tags))]
+  const needle = query.trim().toLowerCase()
   const cards = scenes
     .map((scene) => ({ scene, points: sceneHotspots(scene, skus) }))
     .filter((card) => card.points.length)
+    .filter((card) => {
+      if (activeTag && !card.scene.tags.includes(activeTag)) return false
+      if (!needle) return true
+      const haystack = [
+        card.scene.tags.join(' '),
+        card.scene.reason,
+        ...card.points.map((point) => `${point.sku.color_name} ${point.sku.size ?? ''}`),
+      ]
+        .join(' ')
+        .toLowerCase()
+      return needle.split(/\s+/).every((word) => haystack.includes(word))
+    })
   const disabled = busy || Boolean(error)
   return (
     <section className="discover-content" aria-label="搭配灵感">
@@ -110,16 +126,66 @@ export function Discover({
           双列
         </button>
       </div>
+      <div className="discovery-search" role="search">
+        <Search size={16} />
+        <input
+          aria-label="搜索灵感"
+          placeholder="搜索颜色、风格或场景"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {(query || activeTag) && (
+          <button
+            onClick={() => {
+              setQuery('')
+              setActiveTag('')
+            }}
+          >
+            清除
+          </button>
+        )}
+      </div>
+      {allTags.length > 1 && (
+        <div className="discovery-tags" aria-label="按标签筛选">
+          <button aria-pressed={!activeTag} onClick={() => setActiveTag('')}>
+            全部
+          </button>
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              aria-pressed={activeTag === tag}
+              onClick={() => setActiveTag(activeTag === tag ? '' : tag)}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      )}
       {error && (
         <div className="discovery-error" role="alert">
           {error} <button onClick={retry}>重试</button>
         </div>
       )}
       {busy && <p role="status">正在更新灵感…</p>}
-      {!cards.length && (
+      {!cards.length && !query && !activeTag && (
         <div className="empty-state">
           <h2>今天的灵感看完啦</h2>
           <p>也可以直接选款，试试喜欢的颜色。</p>
+        </div>
+      )}
+      {!cards.length && (query || activeTag) && (
+        <div className="empty-state">
+          <h2>没有符合的灵感</h2>
+          <p>换个关键词，或清除筛选看看全部灵感。</p>
+          <button
+            className="button"
+            onClick={() => {
+              setQuery('')
+              setActiveTag('')
+            }}
+          >
+            清除搜索
+          </button>
         </div>
       )}
       <div className="discover-grid" data-columns={compact ? 2 : 1} aria-busy={busy}>

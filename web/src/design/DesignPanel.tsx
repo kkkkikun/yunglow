@@ -346,6 +346,27 @@ function DesignExperience({
                 ))}
               </select>
             </label>
+            {currentColors.length > 1 && (
+              <div className="yd-thumbs" role="group" aria-label="颜色缩略图">
+                {currentColors.map((item) => (
+                  <button
+                    key={item.sku_id}
+                    type="button"
+                    className={
+                      'yd-thumb' + (item.sku_id === preview.sku.sku_id ? ' active' : '')
+                    }
+                    aria-pressed={item.sku_id === preview.sku.sku_id}
+                    aria-label={`${item.color_name}${item.size ? ' / ' + item.size : ''}`}
+                    title={`${item.color_name}${item.size ? ' / ' + item.size : ''}`}
+                    onClick={() =>
+                      select(choose([preview.product], item.sku_id, preview.craft?.craft_id))
+                    }
+                  >
+                    <img src={item.photo_url} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
             <label>
               工艺
               <select
@@ -364,6 +385,35 @@ function DesignExperience({
                 ))}
               </select>
             </label>
+            <div className="yd-chips" role="group" aria-label="工艺快捷选择">
+              <button
+                type="button"
+                className={'yd-chip' + (!preview.craft ? ' active' : '')}
+                aria-pressed={!preview.craft}
+                onClick={() => select(choose([preview.product], preview.sku.sku_id, null))}
+              >
+                不加工艺
+              </button>
+              {crafts.map((item) => (
+                <button
+                  key={item.craft_id}
+                  type="button"
+                  disabled={!item.enabled}
+                  className={
+                    'yd-chip' + (preview.craft?.craft_id === item.craft_id ? ' active' : '')
+                  }
+                  aria-pressed={preview.craft?.craft_id === item.craft_id}
+                  onClick={() =>
+                    select(choose([preview.product], preview.sku.sku_id, item.craft_id))
+                  }
+                >
+                  {item.name}
+                  {typeof item.extra_fen === 'number'
+                    ? ` · ¥${(item.extra_fen / 100).toFixed(2)}`
+                    : ''}
+                </button>
+              ))}
+            </div>
             <label>
               刺绣文字（1–8 个中英文或数字）
               <input

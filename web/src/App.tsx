@@ -650,9 +650,9 @@ async function probeFileShare(onToast: (message: string) => void) {
     onToast('无法生成分享探测图片')
     return
   }
-  context.fillStyle = '#e9ede6'
+  context.fillStyle = '#f5f5f7'
   context.fillRect(0, 0, canvas.width, canvas.height)
-  context.fillStyle = '#526953'
+  context.fillStyle = '#0a0a0a'
   context.font = '24px sans-serif'
   context.fillText('YUNGLOW 分享能力探测', 32, 150)
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
