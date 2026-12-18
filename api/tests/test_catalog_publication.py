@@ -195,9 +195,7 @@ def test_sample_data_is_explicit_and_cannot_fall_back_in_production(tmp_path, mo
     try:
         local = load_catalog()
         assert len(local.products) == 83 and len(local.scenes) == 6
-        assert {
-            product_id for product_id in local.products if product_id.startswith("demo-")
-        } >= {
+        assert {product_id for product_id in local.products if product_id.startswith("demo-")} >= {
             "demo-knit-lavender",
             "demo-top-charcoal",
             "demo-top-light-blue",
@@ -211,9 +209,7 @@ def test_sample_data_is_explicit_and_cannot_fall_back_in_production(tmp_path, mo
         }
         assert len(gallery_products) == 76
         gallery_skus = [
-            sku
-            for product_id in gallery_products
-            for sku in local.products[product_id]["skus"]
+            sku for product_id in gallery_products for sku in local.products[product_id]["skus"]
         ]
         assert len({sku["photo_url"] for sku in gallery_skus}) == 76
         assert all(
