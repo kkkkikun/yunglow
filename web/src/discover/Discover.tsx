@@ -184,7 +184,7 @@ export function Discover({
           <h2>没有符合的灵感</h2>
           <p>换个关键词，或清除筛选看看全部灵感。</p>
           <button
-            className="button"
+            className="button button-dark"
             onClick={() => {
               setQuery('')
               setActiveTag('')
