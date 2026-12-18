@@ -1,19 +1,26 @@
 @import 'tailwindcss';
 
 :root {
-  font-family: 'Avenir Next', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  color: #29342e;
-  background: #f7f6f2;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  color: #0a0a0a;
+  background: #ffffff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ink: #29342e;
-  --muted: #8b9189;
-  --line: #e8e6df;
-  --paper: #fffefa;
-  --green: #657867;
-  --deep: #34463b;
-  --gold: #cfad71;
+  --ink: #0a0a0a;
+  --ink-2: #3a3a3c;
+  --muted: #7c7c82;
+  --line: rgba(10, 10, 10, 0.07);
+  --line-strong: rgba(10, 10, 10, 0.14);
+  --paper: #ffffff;
+  --surface: #f5f5f7;
+  --surface-2: #ebebee;
+  --glass: rgba(255, 255, 255, 0.84);
+  --green: #3a3a3c;
+  --deep: #0a0a0a;
+  --gold: #b08d4f;
 }
 
 * {
@@ -30,7 +37,7 @@ button {
   cursor: pointer;
 }
 button:focus-visible {
-  outline: 2px solid #819684;
+  outline: 2px solid #0a0a0a;
   outline-offset: 3px;
 }
 .app-shell {
@@ -63,9 +70,9 @@ button:focus-visible {
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1px solid #a7b0a4;
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
-  color: #778876;
+  color: var(--deep);
   font-family: Georgia, serif;
   font-size: 17px;
   font-weight: 400;
@@ -73,7 +80,7 @@ button:focus-visible {
 .brand-en {
   display: block;
   margin-top: 3px;
-  color: #9ba196;
+  color: var(--muted);
   font-size: 8px;
   letter-spacing: 0.26em;
   font-weight: 500;
@@ -82,7 +89,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #8c9389;
+  color: var(--muted);
   font-size: 12px;
   letter-spacing: 0.05em;
 }
@@ -100,8 +107,8 @@ button:focus-visible {
   place-items: center;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: #fbfaf6;
-  color: #69766b;
+  background: var(--surface);
+  color: var(--ink-2);
 }
 .mode-banner {
   margin: 14px auto -11px;
@@ -138,8 +145,8 @@ p {
 }
 .welcome-row h1 {
   margin: 0;
-  color: #38473c;
-  font-family: 'Noto Serif SC', 'Songti SC', serif;
+  color: var(--ink);
+  font-family: inherit;
   font-size: clamp(32px, 4vw, 43px);
   font-weight: 500;
   letter-spacing: 0.075em;
@@ -163,8 +170,8 @@ p {
   letter-spacing: 0.08em;
 }
 .date-chip strong {
-  color: #69796b;
-  font-family: 'Noto Serif SC', serif;
+  color: var(--ink-2);
+  font-family: inherit;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -184,17 +191,17 @@ p {
   border-radius: 99px;
   padding: 9px 14px;
   background: transparent;
-  color: #96998f;
+  color: var(--muted);
   font-size: 12px;
   transition: 0.2s ease;
 }
 .tab:hover {
   color: var(--deep);
-  background: #efeee8;
+  background: var(--surface);
 }
 .tab.active {
-  background: #e9ede6;
-  color: #526953;
+  background: var(--deep);
+  color: #ffffff;
 }
 .discover-grid {
   display: grid;
@@ -207,10 +214,10 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border: 1px solid #ebe9e2;
-  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
   padding: 16px 18px;
-  background: #fffefa;
+  background: var(--surface);
 }
 .discover-toolbar > div {
   display: grid;
@@ -225,10 +232,10 @@ p {
 }
 .inspiration-card {
   overflow: hidden;
-  border: 1px solid #ebe9e2;
-  border-radius: 5px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
   background: var(--paper);
-  box-shadow: 0 7px 22px #65644c08;
+  box-shadow: 0 10px 30px rgba(10, 10, 10, 0.08);
 }
 .scene-art {
   position: relative;
@@ -338,7 +345,7 @@ p {
   flex-direction: column;
   gap: 5px;
   color: #74776d;
-  font-family: 'Noto Serif SC', serif;
+  font-family: inherit;
   font-size: 11px;
   letter-spacing: 0.12em;
 }
@@ -372,8 +379,8 @@ p {
 }
 .scene-title h2 {
   margin: 0;
-  color: #536253;
-  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+  font-family: inherit;
   font-size: 17px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -468,8 +475,8 @@ p {
 }
 .tryon-intro h2 {
   margin-bottom: 15px;
-  color: #4b5d4e;
-  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+  font-family: inherit;
   font-size: 28px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -560,7 +567,7 @@ p {
   align-items: center;
   gap: 12px;
   color: #849083;
-  font-family: 'Noto Serif SC', serif;
+  font-family: inherit;
   font-size: 12px;
   letter-spacing: 0.08em;
 }
@@ -635,6 +642,24 @@ p {
   gap: 12px;
   padding: 13px 15px;
 }
+.camera-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px solid #efeee8;
+  padding: 9px 15px 12px;
+  color: #7b8177;
+  font-size: 10px;
+}
+.camera-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.camera-options input {
+  accent-color: #526a57;
+}
 .privacy-note {
   display: flex;
   align-items: center;
@@ -649,17 +674,17 @@ p {
   gap: 8px;
   min-height: 40px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 999px;
   padding: 0 16px;
   font-size: 11px;
   transition: 0.2s ease;
 }
 .button-dark {
-  color: #fffefa;
-  background: #526a57;
+  color: #ffffff;
+  background: var(--deep);
 }
 .button-dark:hover {
-  background: #3c5542;
+  background: var(--ink-2);
 }
 .button-dark:disabled {
   opacity: 0.65;
@@ -696,7 +721,7 @@ p {
 .section-heading h3 {
   margin: 0;
   color: #566555;
-  font-family: 'Noto Serif SC', serif;
+  font-family: inherit;
   font-size: 16px;
   font-weight: 500;
 }
@@ -828,7 +853,7 @@ p {
 .editorial-card h2 {
   margin: 35px 0 17px;
   color: #556653;
-  font-family: 'Noto Serif SC', serif;
+  font-family: inherit;
   font-size: 30px;
   font-weight: 500;
   line-height: 1.65;
@@ -883,7 +908,7 @@ p {
 .saved-card h2 {
   margin: 17px 0 8px;
   color: #5c6c59;
-  font-family: 'Noto Serif SC', serif;
+  font-family: inherit;
   font-size: 18px;
   font-weight: 500;
 }
@@ -911,7 +936,7 @@ p {
 .profile-card h2 {
   margin: 0 0 7px;
   color: #596a58;
-  font-family: 'Noto Serif SC', serif;
+  font-family: inherit;
   font-weight: 500;
 }
 .profile-card p:not(.eyebrow) {
@@ -960,7 +985,7 @@ p {
 .empty-state h2 {
   margin: 0 0 7px;
   color: #627260;
-  font-family: 'Noto Serif SC', serif;
+  font-family: inherit;
   font-size: 17px;
   font-weight: 500;
 }
@@ -1026,7 +1051,7 @@ p {
 
 @media (max-width: 760px) {
   .app-shell {
-    padding: 0 20px 80px;
+    padding: 0 20px 104px;
   }
   .topbar {
     height: 66px;
@@ -1088,16 +1113,18 @@ p {
   }
   .mobile-tabs {
     position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    right: 16px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 16px;
     z-index: 5;
     display: flex;
     justify-content: space-around;
-    border-top: 1px solid #e7e5dd;
-    padding: 8px 4px max(8px, env(safe-area-inset-bottom));
-    background: #fbfaf6f2;
-    backdrop-filter: blur(14px);
+    border: 1px solid rgba(10, 10, 10, 0.08);
+    border-radius: 999px;
+    padding: 6px;
+    background: var(--glass);
+    box-shadow: 0 10px 30px rgba(10, 10, 10, 0.12);
+    backdrop-filter: blur(18px);
   }
   .mobile-tab {
     display: flex;
@@ -1106,13 +1133,15 @@ p {
     align-items: center;
     gap: 4px;
     border: 0;
-    padding: 3px 0;
+    border-radius: 999px;
+    padding: 6px 0;
     background: none;
-    color: #a1a399;
+    color: var(--muted);
     font-size: 9px;
   }
   .mobile-tab.active {
-    color: #526b57;
+    background: var(--deep);
+    color: #ffffff;
   }
   .tryon-layout {
     grid-template-columns: 1fr;

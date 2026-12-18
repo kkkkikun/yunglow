@@ -20,9 +20,11 @@ import { clearSavedAdvice } from './stylist/advice'
 import { DesignPanel } from './design/DesignPanel'
 import { matchingSavedDesignId, selectionFor } from './design/design'
 import type { Preview, SavedDesign } from './design/design'
+import { OrdersPanel } from './orders/OrdersPanel'
 import type { Scene, Sku } from './types'
 import { Discover } from './discover/Discover'
 import { useDiscovery } from './discover/useDiscovery'
+import { appearanceFromSelection, type GarmentAppearance } from './tryon/garment'
 
 type CatalogSku = Sku & { productName: string }
 type Tab = 'discover' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
@@ -43,6 +45,7 @@ export default function App() {
   const [skus, setSkus] = useState<CatalogSku[]>([])
   const [saved, setSaved] = useState<Scene[]>([])
   const [selectedSku, setSelectedSku] = useState('')
+  const [selectedSceneId, setSelectedSceneId] = useState<string | undefined>()
   const [tryOnSelection, setTryOnSelection] = useState<Preview | null>(null)
   const [savedDesign, setSavedDesign] = useState<SavedDesign | null>(null)
   const [loading, setLoading] = useState(true)
@@ -122,6 +125,7 @@ export default function App() {
     setSkus([])
     setSaved([])
     setSelectedSku('')
+    setSelectedSceneId(undefined)
     setTryOnSelection(null)
     setSavedDesign(null)
     clearSavedAdvice()
@@ -193,6 +197,7 @@ export default function App() {
 
   function selectSku(sku: Sku) {
     setSelectedSku(sku.sku_id)
+    setSelectedSceneId(undefined)
     setTryOnSelection(null)
     setActiveTab('tryon')
   }
@@ -296,11 +301,12 @@ export default function App() {
             <Discover
               {...discovery}
               skus={skus}
-              onDesign={(skuId) => {
+              onDesign={(skuId, sceneId) => {
                 if (skuId) {
                   setSelectedSku(skuId)
                   setTryOnSelection(null)
                 }
+                setSelectedSceneId(sceneId)
                 setActiveTab('design')
               }}
             />
@@ -308,6 +314,7 @@ export default function App() {
           {activeTab === 'design' && (
             <DesignPanel
               initialSkuId={selectedSku || undefined}
+              initialSceneId={selectedSceneId}
               savedDesignId={matchingSavedId}
               onSaved={setSavedDesign}
               onTryOn={(preview: Preview) => {
@@ -348,7 +355,12 @@ export default function App() {
             </Stylist>
           )}
           {activeTab === 'saved' && <Saved saved={saved} skus={skus} onSelect={selectSku} />}
-          {activeTab === 'profile' && <Profile mockMode={mockMode} />}
+          {activeTab === 'profile' && (
+            <>
+              <Profile mockMode={mockMode} />
+              <OrdersPanel />
+            </>
+          )}
         </>
       )}
 
@@ -397,20 +409,55 @@ function TryOn({
   onFinishStage: () => void
 }) {
   const [cameraRunning, setCameraRunning] = useState(false)
-  const [leafCraft, setLeafCraft] = useState(false)
+  const [leafCraftOverride, setLeafCraftOverride] = useState<{
+    selectionKey: string
+    value: boolean
+  } | null>(null)
   const poseFrameRef = useRef<PoseFrame | null>(null)
   const activeDesignSelection =
     designSelection?.sku.sku_id === selected?.sku_id ? designSelection : null
   const color = activeDesignSelection?.sku.swatch_hex ?? selected?.swatch_hex ?? '#a8a18d'
-  const craft = leafCraft ? 'leaf' : 'none'
+  const selectionKey = activeDesignSelection
+    ? `${activeDesignSelection.sku.sku_id}:${activeDesignSelection.craft?.craft_id ?? ''}`
+    : ''
+  const baseAppearance = useMemo(
+    () =>
+      activeDesignSelection
+        ? {
+            ...appearanceFromSelection(activeDesignSelection),
+            embroideryText: activeDesignSelection.embroidery_text ?? undefined,
+            embroideryPosition: activeDesignSelection.embroidery_position ?? undefined,
+            embroideryColor: activeDesignSelection.embroidery_color
+              ? {
+                  warm_gold: '#b18443',
+                  ivory: '#fff3d8',
+                  dark_brown: '#594133',
+                }[activeDesignSelection.embroidery_color]
+              : undefined,
+          }
+        : null,
+    [activeDesignSelection],
+  )
+  const override =
+    leafCraftOverride?.selectionKey === selectionKey ? leafCraftOverride.value : null
+  const leafCraft = override ?? baseAppearance?.craft === 'leaf'
+  const appearance = useMemo<GarmentAppearance>(() => {
+    if (baseAppearance) {
+      return {
+        ...baseAppearance,
+        craft: leafCraft ? 'leaf' : 'none',
+      }
+    }
+    return { color, craft: leafCraft ? 'leaf' : 'none' }
+  }, [baseAppearance, color, leafCraft])
   const selectedCraft = activeDesignSelection?.craft?.name
   const craftName =
     (leafCraft ? '示意叶纹' : '无叠加') + (selectedCraft ? ` · 定制选择：${selectedCraft}` : '')
   const [garmentVisible, setGarmentVisible] = useState(false)
   const snapshotRef = useRef<SnapshotRef['current']>(null)
   const capture = useCallback(
-    (signal: AbortSignal) => requestSnapshot(snapshotRef, { color, craft }, signal),
-    [color, craft],
+    (signal: AbortSignal) => requestSnapshot(snapshotRef, appearance, signal),
+    [appearance],
   )
   const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
   const capturePose = useCallback((frame: PoseFrame | null) => {
@@ -460,7 +507,7 @@ function TryOn({
           overlay={
             <GarmentOverlay
               frameRef={poseFrameRef}
-              appearance={{ color, craft }}
+              appearance={appearance}
               onVisibleChange={setGarmentVisible}
             />
           }
@@ -478,6 +525,7 @@ function TryOn({
                     productName: activeDesignSelection?.product.name ?? selected.productName,
                     colorName: activeDesignSelection?.sku.color_name ?? selected.color_name,
                     craftName,
+                    embroideryText: activeDesignSelection?.embroidery_text ?? undefined,
                     brandLabel: 'YUNGLOW 暖绒',
                     testMaterial: true,
                   }
@@ -534,7 +582,7 @@ function TryOn({
           className="button button-dark"
           type="button"
           aria-pressed={leafCraft}
-          onClick={() => setLeafCraft((current) => !current)}
+          onClick={() => setLeafCraftOverride({ selectionKey, value: !leafCraft })}
           style={{ marginTop: 8 }}
         >
           {leafCraft ? '取消叶片刺绣' : '添加叶片刺绣'}
@@ -651,7 +699,7 @@ function Profile({ mockMode }: { mockMode: boolean }) {
         <span>相机状态</span>
         <strong>离开试穿页时关闭</strong>
       </div>
-      <p className="profile-footnote">本页面未接入真实商品、订单或支付。</p>
+      <p className="profile-footnote">订单仅用于演示，不接入真实支付或履约。</p>
     </section>
   )
 }

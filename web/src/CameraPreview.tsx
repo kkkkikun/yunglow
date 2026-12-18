@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
 import type { PoseFrame } from './tryon/garment'
+import { PoseSmoother } from './tryon/oneEuro'
 
 export type SnapshotRef = {
   current: ((frame: PoseFrame, video: HTMLVideoElement) => void) | null
@@ -35,13 +36,19 @@ export default function CameraPreview({
   onPoseFrameRef.current = onPoseFrame
   const [status, setStatus] = useState<Status>('idle')
   const [fps, setFps] = useState(0)
+  const [medianMs, setMedianMs] = useState(0)
+  const [delegate, setDelegate] = useState<'GPU' | 'CPU'>('CPU')
+  const [smoothPose, setSmoothPose] = useState(true)
+  const [showPosePoints, setShowPosePoints] = useState(false)
   const [message, setMessage] = useState('')
 
   useEffect(() => {
     if (status !== 'running') return
     let frames = 0
+    const durations: number[] = []
     let lastReport = performance.now()
     let lastVideoTime = -1
+    const smoother = new PoseSmoother()
     const draw = () => {
       const video = videoRef.current
       const canvas = canvasRef.current
@@ -58,32 +65,40 @@ export default function CameraPreview({
         const context = canvas.getContext('2d')
         if (context) {
           context.clearRect(0, 0, canvas.width, canvas.height)
-          const result = landmarker.detectForVideo(video, performance.now())
+          const inferenceStart = performance.now()
+          const result = landmarker.detectForVideo(video, inferenceStart)
+          durations.push(performance.now() - inferenceStart)
+          if (durations.length > 120) durations.shift()
           const points = result.landmarks[0]
           const timestamp = performance.now()
-          const frame: PoseFrame = {
+          const rawFrame: PoseFrame = {
             timestamp,
             width: video.videoWidth,
             height: video.videoHeight,
             mirrored: true,
             landmarks: points?.map(({ x, y, visibility }) => ({ x, y, visibility })) ?? [],
           }
+          const frame = smoothPose ? smoother.filter(rawFrame) : rawFrame
           onPoseFrameRef.current?.(frame)
           snapshotRef?.current?.(frame, video)
-          if (points) {
+          if (points && showPosePoints) {
             context.fillStyle = '#f5c66a'
-            for (const point of points) {
+            for (const point of frame.landmarks) {
               context.beginPath()
               context.arc(point.x * canvas.width, point.y * canvas.height, 4, 0, Math.PI * 2)
               context.fill()
             }
-            frames += 1
           }
+          if (points) frames += 1
         }
       }
       const now = performance.now()
       if (now - lastReport >= 1000) {
         setFps(frames)
+        const ordered = [...durations].sort((a, b) => a - b)
+        setMedianMs(
+          ordered.length ? Number(ordered[Math.floor(ordered.length / 2)].toFixed(1)) : 0,
+        )
         frames = 0
         lastReport = now
       }
@@ -93,7 +108,7 @@ export default function CameraPreview({
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
     }
-  }, [status, snapshotRef])
+  }, [status, snapshotRef, smoothPose, showPosePoints])
 
   useEffect(() => {
     onRunningChange?.(status === 'running')
@@ -116,6 +131,7 @@ export default function CameraPreview({
   const stopCamera = useCallback(() => {
     releaseCamera()
     setFps(0)
+    setMedianMs(0)
     setStatus('idle')
   }, [releaseCamera])
 
@@ -143,16 +159,45 @@ export default function CameraPreview({
       if (generation !== cameraGeneration.current) return
       const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
       if (generation !== cameraGeneration.current) return
-      const landmarker = await PoseLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: '/models/pose_landmarker_lite.task', delegate: 'CPU' },
-        runningMode: 'VIDEO',
-        numPoses: 1,
-      })
+      let landmarker: PoseLandmarker
+      let selectedDelegate: 'GPU' | 'CPU' = 'CPU'
+      const probeCanvas = document.createElement('canvas')
+      const gpuContext = probeCanvas.getContext('webgl2')
+      gpuContext?.getExtension('WEBGL_lose_context')?.loseContext()
+      if (gpuContext) {
+        try {
+          landmarker = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: '/models/pose_landmarker_lite.task',
+              delegate: 'GPU',
+            },
+            runningMode: 'VIDEO',
+            numPoses: 1,
+          })
+          selectedDelegate = 'GPU'
+        } catch {
+          landmarker = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: '/models/pose_landmarker_lite.task',
+              delegate: 'CPU',
+            },
+            runningMode: 'VIDEO',
+            numPoses: 1,
+          })
+        }
+      } else {
+        landmarker = await PoseLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: '/models/pose_landmarker_lite.task', delegate: 'CPU' },
+          runningMode: 'VIDEO',
+          numPoses: 1,
+        })
+      }
       if (generation !== cameraGeneration.current) {
         landmarker.close()
         return
       }
       landmarkerRef.current = landmarker
+      setDelegate(selectedDelegate)
       setStatus('running')
     } catch (error) {
       if (generation !== cameraGeneration.current) return
@@ -200,7 +245,11 @@ export default function CameraPreview({
         <div className="camera-topline">
           <span className="live-dot" /> 本地实时模式
         </div>
-        {status === 'running' && <div className="fps-pill">CPU · {fps} FPS</div>}
+        {status === 'running' && (
+          <div className="fps-pill">
+            {delegate} · {fps} FPS · 中位 {medianMs} ms
+          </div>
+        )}
         <div className="camera-guide">
           <span />
           站在镜头前，让肩部与上半身保持在圆形区域内
@@ -244,6 +293,24 @@ export default function CameraPreview({
                 : '开启本地相机'}
           </button>
         )}
+      </div>
+      <div className="camera-options">
+        <label>
+          <input
+            type="checkbox"
+            checked={smoothPose}
+            onChange={(event) => setSmoothPose(event.target.checked)}
+          />
+          关键点平滑
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showPosePoints}
+            onChange={(event) => setShowPosePoints(event.target.checked)}
+          />
+          显示姿态点
+        </label>
       </div>
     </section>
   )

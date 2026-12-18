@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   affineTransformFromTriangles,
+  appearanceFromSelection,
   buildGarmentGeometry,
   drawGarment,
   type PoseFrame,
@@ -40,6 +41,17 @@ function makeContext() {
     drawImage: vi.fn(),
     fill: vi.fn(),
     bezierCurveTo: vi.fn(),
+    ellipse: vi.fn(),
+    rotate: vi.fn(),
+    fillRect: vi.fn(),
+    strokeText: vi.fn(),
+    fillText: vi.fn(),
+    createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    lineCap: 'butt',
+    globalCompositeOperation: 'source-over',
+    textAlign: 'start',
+    textBaseline: 'alphabetic',
+    font: '',
   }
   return context as unknown as CanvasRenderingContext2D & typeof context
 }
@@ -47,6 +59,24 @@ function makeContext() {
 const testTexture = () => ({ width: 256, height: 384 }) as HTMLCanvasElement
 
 describe('garment geometry', () => {
+  it('maps the design selection into the try-on garment appearance', () => {
+    expect(
+      appearanceFromSelection({
+        sku: { swatch_hex: '#987654', texture_url: '/test-assets/front.png' },
+        craft: { craft_id: 'test-leaf', overlay_url: '/test-assets/leaf.png' },
+      }),
+    ).toEqual({
+      color: '#987654',
+      craft: 'leaf',
+      textureUrl: '/test-assets/front.png',
+      overlayUrl: '/test-assets/leaf.png',
+    })
+    expect(appearanceFromSelection({ sku: {}, craft: null })).toMatchObject({
+      color: '#a8a18d',
+      craft: 'none',
+    })
+  })
+
   it('builds torso and sleeve triangles from pose landmarks', () => {
     const geometry = buildGarmentGeometry(makeFrame())
 
@@ -132,7 +162,40 @@ describe('triangle texture mapping', () => {
     expect(context.drawImage).toHaveBeenCalledTimes(geometry?.triangles.length ?? 0)
     expect(context.translate).toHaveBeenCalledWith(frame.width, 0)
     expect(context.scale).toHaveBeenCalledWith(-1, 1)
-    expect(context.bezierCurveTo).toHaveBeenCalledTimes(2)
+    expect(context.bezierCurveTo).toHaveBeenCalledTimes(4)
+  })
+
+  it('draws the texture image selected by the active SKU', () => {
+    class MockImage {
+      complete = true
+      naturalWidth = 1024
+      naturalHeight = 768
+      src = ''
+    }
+    vi.stubGlobal('Image', MockImage)
+    const context = makeContext()
+    const frame = makeFrame()
+    const geometry = buildGarmentGeometry(frame)
+
+    try {
+      expect(
+        drawGarment(
+          context,
+          frame,
+          { color: '#b88d66', craft: 'none', textureUrl: '/test-assets/current-sku.png' },
+          testTexture(),
+        ),
+      ).toBe(true)
+      expect(context.drawImage).toHaveBeenCalledTimes(geometry?.triangles.length ?? 0)
+      expect(context.drawImage.mock.calls.every(([image]) => image instanceof MockImage)).toBe(
+        true,
+      )
+      expect((context.drawImage.mock.calls[0]?.[0] as MockImage).src).toBe(
+        '/test-assets/current-sku.png',
+      )
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('clears the prior mapped texture when pose confidence is lost', () => {
@@ -150,5 +213,36 @@ describe('triangle texture mapping', () => {
     ).toBe(false)
     expect(context.clearRect).toHaveBeenCalledWith(0, 0, frame.width, frame.height)
     expect(context.drawImage).not.toHaveBeenCalled()
+  })
+
+  it('anchors embroidery beside the left chest and supports text and image layers', () => {
+    const geometry = buildGarmentGeometry(makeFrame())
+    expect(geometry?.leftChest.x).toBeLessThan(geometry?.motif.x ?? 0)
+    expect(geometry?.shoulderSpan).toBeGreaterThan(0)
+    const context = makeContext()
+    const image = {} as CanvasImageSource
+    expect(
+      drawGarment(
+        context,
+        makeFrame(),
+        {
+          color: '#b88d66',
+          craft: 'none',
+          overlayImage: image,
+          embroideryText: '暖绒',
+        },
+        testTexture(),
+      ),
+    ).toBe(true)
+    expect(context.drawImage).toHaveBeenCalledWith(
+      image,
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(Number),
+    )
+    expect(context.fillText).toHaveBeenCalledWith('暖绒', 0, 0)
+    expect(context.ellipse).toHaveBeenCalled()
+    expect(context.globalCompositeOperation).toBe('source-over')
   })
 })

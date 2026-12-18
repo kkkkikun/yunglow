@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from catalog.service import SAMPLE_DIR, load_items
 from core.config import get_settings
-from core.models import QuoteRecord
+from core.models import MerchantProduct, QuoteRecord
 from main import create_app
 from orders.models import OrderKey, OrderRecord
 
@@ -68,6 +68,14 @@ def order(client, quote_id, key="k"):
     )
 
 
+def persist_catalog_product(app, product):
+    with app.state.session_factory.begin() as db:
+        record = db.get(MerchantProduct, product["product_id"])
+        assert record is not None
+        record.data = json.loads(json.dumps(product))
+        record.version = product["version"]
+
+
 def test_configured_sku_drives_design_quote_and_order(app_db, catalog):
     app, _ = app_db
     product, save = catalog
@@ -97,6 +105,54 @@ def test_configured_sku_drives_design_quote_and_order(app_db, catalog):
         assert snapshot["craft_id"] == craft["craft_id"]
         assert snapshot["product_version"] == 7
         assert snapshot["total_fen"] == 12900
+
+
+@pytest.mark.parametrize("text", ["暖绒", "YG2026"])
+def test_custom_embroidery_is_validated_priced_and_snapshotted(app_db, text):
+    app, _ = app_db
+    selection = {
+        **SELECTION,
+        "embroidery_text": text,
+        "embroidery_position": "left_chest",
+        "embroidery_color": "warm_gold",
+    }
+    with TestClient(app) as client:
+        login(client)
+        quoted = quote(client, selection)
+        assert quoted["extra_fen"] == 1300
+        created = order(client, quoted["quote_id"]).json()
+        assert created["snapshot"]["embroidery_text"] == text
+        assert created["snapshot"]["embroidery_position"] == "left_chest"
+        assert created["snapshot"]["embroidery_color"] == "warm_gold"
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"embroidery_text": "too-long-文字"},
+        {
+            "embroidery_text": "<script>",
+            "embroidery_position": "left_chest",
+            "embroidery_color": "warm_gold",
+        },
+        {
+            "embroidery_text": "暖绒",
+            "embroidery_position": "center",
+            "embroidery_color": "warm_gold",
+        },
+        {"embroidery_text": "暖绒", "embroidery_position": "left_chest"},
+    ],
+)
+def test_invalid_embroidery_fields_return_422(app_db, extra):
+    app, _ = app_db
+    with TestClient(app) as client:
+        login(client)
+        response = client.post(
+            "/api/v1/designs",
+            headers=ORIGIN,
+            json={**SELECTION, **extra},
+        )
+    assert response.status_code == 422
 
 
 def test_create_replay_alias_conflict_and_pagination(app_db):
@@ -180,6 +236,7 @@ def test_invalid_quote_rejected_without_partial_writes(app_db, catalog, change):
             else:
                 product["skus"][0]["stock"] = 0
             save()
+            persist_catalog_product(app, product)
 
         response = order(client, quote_id)
         assert response.status_code == 409
@@ -201,6 +258,7 @@ def test_restart_and_price_change_keep_history(app_db, catalog):
     product["version"] += 1
     product["skus"][0]["base_fen"] += 1200
     save()
+    persist_catalog_product(app, product)
     app.state.session_factory.kw["bind"].dispose()
     with TestClient(create_app(url)) as restarted:
         restarted.cookies.set("yunglow_session", token)

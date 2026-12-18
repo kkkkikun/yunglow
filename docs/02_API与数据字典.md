@@ -63,18 +63,18 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 | Product | product_id:ID，name、fabric:text，version:int≥1，authorized:bool，status:draft/published/rejected，is_test_data:bool，rights_ref:ID（内部授权凭据），skus、crafts 见接口表 |
 | SkuSummary | sku_id、product_id:ID，color_name:text，base_fen:int，photo_url:text（授权实拍），image_kind 固定 real_photo |
 | Sku | SkuSummary 加 size、swatch_hex（#RRGGBB）、texture_url:text，stock:int≥0，allowed_craft_ids:ID[]。颜色规格由 SKU 唯一确定，纹理仅供预览 |
-| Craft | craft_id:ID，name、position、overlay_url:text，extra_fen:int，enabled:bool。仅允许 SKU 白名单内已启用项。overlay_url 表示预设纹样或刺绣图，未开放自填文字 |
+| Craft | craft_id:ID，name、position、overlay_url:text，extra_fen:int，enabled:bool。仅允许 SKU 白名单内已启用项。overlay_url 表示预设纹样或刺绣图 |
 | Scene | scene_id:ID，image_url:text，image_kind 固定 ai_inspiration，tags:text[]，hotspots:Hotspot[]，status:draft/published/rejected，is_test_data:bool，version:int，reason:text?（动态），内部 rights_ref:ID、reviewer_id:ID?、reviewed_at:time? |
 | Hotspot | x、y 为原图左上起算的 0–1 小数，sku_id:ID。读时附 sku:SkuSummary，写时不得附价格、属性或实拍。至少一个有效热点才可发布 |
 | Preferences | colors、styles、occasions:text[]，budget_max_fen:int?。空数组代表不限 |
 | Event | event_id:ID，type:like/skip/dwell/save/product_click/cart/purchase，scene_id:ID，sku_id:ID?，dwell_ms:int? 仅停留必填且非负。服务端附 created_at:time、revision:int，purchase 只允许订单服务在有场景时产生，同一订单只记一次。无场景订单不写场景事件，商家计数按订单表统计。演示购买不强化个人喜好 |
 | Favorite | kind:scene/product/design/advice，target_id:ID，created_at:time，按用户、类型、目标联合唯一。私有对象须属本人 |
-| Selection | sku_id:ID，craft_id:ID?（空表示无附加工艺），scene_id:ID?。场景若有须绑定同款，可切换该款真实颜色 |
-| Design | Selection 加 design_id:ID、product_version:int、created_at:time，保存后不可原地换色，修改生成新方案 |
-| Quote | quote_id、design_id:ID，product_version、base_fen、extra_fen、total_fen:int，currency 固定 CNY，expires_at:time，建议 15 分钟，合计为基础价加选中工艺费 |
+| Selection | sku_id:ID，craft_id:ID?（空表示无附加工艺），scene_id:ID?。场景若有须为已发布场景且热点绑定同款；文字刺绣可选提供 embroidery_text（1–8 个中文、英文字母或数字）、embroidery_position（left_chest/sleeve）、embroidery_color（warm_gold/ivory/dark_brown），三项需与已选工艺一并提供 |
+| Design | Selection 加 design_id:ID、product_version:int、created_at:time，保存后不可原地修改，修改生成新方案 |
+| Quote | quote_id、design_id:ID，product_version、base_fen、extra_fen、total_fen:int，currency 固定 CNY，expires_at:time，建议 15 分钟；extra_fen 为预设工艺费加文字刺绣固定 800 分 |
 | Advice | advice_id:ID，selection:Selection，hair、makeup、accessories、reason:text，source:model/rules，fallback:disabled/timeout/upstream/invalid/null，仅模型成功为 null，created_at:time |
 | Order | order_no:text 全局唯一，quote_id:ID 唯一，created_at:time，is_demo 固定 true，status 固定 demo_created，snapshot:Snapshot，内部保留 merchant_id、user_id、幂等键和请求摘要 |
-| Snapshot | product_id、sku_id、design_id:ID，name、fabric、size、color_name、swatch_hex、photo_url:text（不可覆盖资产地址），craft_id:ID?、craft_name、position:text?，product_version、base_fen、extra_fen、total_fen:int，currency:CNY。逐值复制，不动态回查 |
+| Snapshot | product_id、sku_id、design_id:ID，name、fabric、size、color_name、swatch_hex、photo_url:text（不可覆盖资产地址），craft_id:ID?、craft_name、position:text?、embroidery_text、embroidery_position、embroidery_color:text?，product_version、base_fen、extra_fen、total_fen:int，currency:CNY。逐值复制，不动态回查 |
 
 ## 联调样例与不变量
 
@@ -97,7 +97,7 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 1. 写单示例头 Idempotency-Key 为 test-k1。先按用户和键查旧结果，同键同载荷直接重放，异载荷拒绝。同用户同报价换键仍返回原单。新单在 SQLite 文件单事务内重查授权、归属、版本、库存、有效期和金额，失效返回 REQUOTE 或 SOLD_OUT。唯一约束兜底并发，提交后才响应，失败全回滚。演示库独立，不扣真实库存、不触发支付或履约。
 2. Feed 两视图共享候选和游标。固定测试中同标签点赞每项加 3 分，同分按 scene_id，已提交 like/skip 的场景从当前用户后续候选中移除，同款仅一款时仍展示不同场景。排序版本变化丢弃旧游标，reason 明示命中标签。仅为测试基线。
 3. 搭配由服务端解出商品、真色和工艺。存在 scene_id 时核验已发布且绑定同款，再使用场景标签。缺省时仅按商品方案给建议，不编造场景。建议上游限时 3 秒，无配置直接规则，超时、非成功、空字段或非法输出均回退。前端显示“规则建议”和原因，切换选择后忽略过期响应。不得用建议写回商品。`Advice` 按用户持久化，读取时校验所有权。
-4. 本地组件输入 Selection、Sku、Craft?、品牌和商品名。试穿组件按 sku_id 加载本地锚点与纹理，输出 ready/denied/lost/stopped 和用户主动生成的 PNG Blob。页面离开时调用 stop，释放轨道和临时 URL。海报渲染品牌、商品、色、工艺与“试穿效果示意”，附图按来源标注。手机由用户点击分享文件，桌面下载。无实时视频、海报或照片上传端点。手机轻量与门店大屏共用以上契约。推理设备、帧率和降级状态仅作本地诊断，不改 Selection 或订单。
+4. 本地组件输入 Selection、Sku、Craft?、刺绣文字选项、品牌和商品名。试穿组件按 sku_id 加载本地锚点与纹理，输出 ready/denied/lost/stopped 和用户主动生成的 PNG Blob。页面离开时调用 stop，释放轨道和临时 URL。海报渲染品牌、商品、色、工艺、刺绣文字与“试穿效果示意”，附图按来源标注。手机由用户点击分享文件，桌面下载。无实时视频、海报或照片上传端点。手机轻量与门店大屏共用以上契约。推理设备、帧率和降级状态仅作本地诊断，不改 Selection 或订单。
 5. 大屏结束体验先停相机、清画布与内存中的选择、建议、海报和用户缓存，忽略迟到响应，再撤销 U。成功后才能开启新会话。网络失败保持遮挡、提示重试，刷新或后退仍须先检查未完成退出状态，不得恢复上一位内容。下载到本机的文件由现场人员另行清理。
 
 ## P1 GPU 高清照片边界

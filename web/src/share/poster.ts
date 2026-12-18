@@ -13,6 +13,7 @@ export interface PosterInput {
   productName: string
   colorName: string
   craftName: string
+  embroideryText?: string
   brandLabel: string
   /** 素材未获本用途授权前保持为 true。 */
   testMaterial: boolean
@@ -187,11 +188,14 @@ export async function renderPoster(
     label(ctx, input.productName, x, 1150, textWidth, '700 44px', '#fff7e6')
     label(ctx, `颜色：${input.colorName}`, x, 1213, textWidth, '500 32px', '#dbe8f4')
     label(ctx, `工艺：${input.craftName}`, x, 1268, textWidth, '500 32px', '#dbe8f4')
+    if (input.embroideryText) {
+      label(ctx, `刺绣文字：${input.embroideryText}`, x, 1320, textWidth, '600 30px', '#f2d8a2')
+    }
     label(
       ctx,
       input.testMaterial ? '隔离测试素材 · 不代表企业授权商品' : '本地生成 · 原始画面未上传',
       64,
-      1380,
+      input.embroideryText ? 1390 : 1380,
       952,
       '600 30px',
       '#f9c78e',
