@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from profile.routes import router as profile_router
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -32,6 +33,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(design_router, prefix="/api/v1")
     app.include_router(discovery_router, prefix="/api/v1")
     app.include_router(orders_router, prefix="/api/v1")
+    app.include_router(profile_router, prefix="/api/v1")
     app.include_router(stylist_router, prefix="/api/v1")
     app.include_router(merchant_router, prefix="/api/v1")
 

@@ -37,3 +37,7 @@
 .stylist-note p {
   margin-bottom: 16px;
 }
+.stylist-note .link-action {
+  display: block;
+  margin-bottom: 14px;
+}
