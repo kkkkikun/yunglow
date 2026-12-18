@@ -368,7 +368,7 @@ export function drawGarment(
       transform.e,
       transform.f,
     )
-    context.drawImage(texture, 0, 0)
+    context.drawImage(overlayTexture, 0, 0)
     context.restore()
   }
   if (appearance.craft === 'leaf') drawLeafMotif(context, geometry.motif, frame.width * 0.035)
