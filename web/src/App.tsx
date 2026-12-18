@@ -448,8 +448,8 @@ function TryOn({
         craft: leafCraft ? 'leaf' : 'none',
       }
     }
-    return { color, craft: leafCraft ? 'leaf' : 'none' }
-  }, [baseAppearance, color, leafCraft])
+    return { skuId: selected?.sku_id, color, craft: leafCraft ? 'leaf' : 'none' }
+  }, [baseAppearance, color, leafCraft, selected?.sku_id])
   const selectedCraft = activeDesignSelection?.craft?.name
   const craftName =
     (leafCraft ? '示意叶纹' : '无叠加') + (selectedCraft ? ` · 定制选择：${selectedCraft}` : '')
@@ -514,7 +514,7 @@ function TryOn({
         />
         <div className="poster-entry">
           <p className="poster-entry-note">
-            保持肩部和上半身在镜头内，衣片出现后点击生成。海报不包含姿态点。
+            保持双肩入镜，坐姿时可只露出上半身，衣片出现后点击生成。海报不包含姿态点。
           </p>
           <TryOnPosterShare
             key={`${stageMode}:${selected?.sku_id}`}
@@ -586,12 +586,12 @@ function TryOn({
           style={{ marginTop: 8 }}
         >
           {leafCraft ? '取消叶片刺绣' : '添加叶片刺绣'}
-          <span className="tiny-tag">测试工艺 · 测试织物纹理</span>
+          <span className="tiny-tag">测试工艺 · 样衣试穿示意</span>
         </button>
       </div>
       <div className="tryon-status">
         <span className={cameraRunning ? 'status-indicator on' : 'status-indicator'} />
-        {cameraRunning ? '相机运行中 · CPU 姿态点基线' : '相机已关闭'}
+        {cameraRunning ? '相机运行中 · 本地姿态识别' : '相机已关闭'}
         <button className="share-probe" onClick={() => void probeFileShare(onToast)}>
           测试手机文件分享
         </button>
