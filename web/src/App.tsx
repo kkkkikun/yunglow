@@ -45,7 +45,7 @@ import {
   type Item,
 } from './collection'
 import { Intro, Hero, ProductImage, Brand, Knit } from './Pieces'
-import Editor from './fitting/Editor'
+import Editor, { type DesignInput } from './fitting/Editor'
 import Checkout from './fitting/Checkout'
 import Dialog from './fitting/Dialog'
 import Display from './Display'
@@ -126,6 +126,7 @@ export default function App() {
     [checkout, buy] = useState(false),
     [query, q] = useState(''),
     [search, find] = useState(false)
+  const [designInput, setDesignInput] = useState<DesignInput | null>(null)
   const [group, category] = useState('女装'),
     [filter, filterBy] = useState(''),
     [type, kind] = useState(-1),
@@ -436,11 +437,15 @@ export default function App() {
   const favorites = ids.map((id) => all.find((i) => i.id === id)).filter((i): i is Item => !!i)
   const designModal = (
     <Editor
-      look={look}
       close={() => (p === 8 ? back() : design(false))}
-      apply={(next, store) => {
-        wear(next)
-        if (store) keep(next)
+      initialValue={designInput}
+      submit={(request) => {
+        setDesignInput(request)
+        notify(
+          request.mode === 'image'
+            ? `参考图片「${request.fileName}」已保存在当前页面内存中`
+            : '文字描述已保存在当前页面内存中',
+        )
         design(false)
         if (p === 8) go(2)
       }}

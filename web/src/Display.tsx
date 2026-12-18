@@ -60,7 +60,29 @@ export default function Display({
   const gallery = theme === 1 ? [photos[2], photos[4], photos[5], photos[6]] : photos
   const slides = [...gallery, ...featured.map((i) => i.detail)]
   const k = (index + (!theme && innerWidth < innerHeight ? 2 : 0)) % slides.length
-  const label = featured[k - gallery.length]?.title
+  const featuredItem = featured[k - gallery.length]
+  const garmentTypes = [
+    'Cashmere Sweater',
+    'Cashmere Cardigan',
+    'Cashmere Coat',
+    'Cashmere Jacket',
+    'Cashmere Vest',
+    'Cashmere Trousers',
+    'Cashmere Skirt',
+    'Cashmere Set',
+    'Cashmere Scarf',
+  ]
+  const label = featuredItem
+    ? `${
+        featuredItem.group === '女装'
+          ? "Women's"
+          : featuredItem.group === '男装'
+            ? "Men's"
+            : featuredItem.group === '中性'
+              ? 'Unisex'
+              : 'Featured'
+      } ${garmentTypes[featuredItem.type] || 'Cashmere Style'}`
+    : undefined
   const canTry = manual === 1 || (!manual && online)
   return live ? (
     <Mirror
@@ -103,7 +125,7 @@ export default function Display({
         </text>
       </svg>
       <div className="campaignArt" key={index}>
-        <img src={slides[k]} alt={label || '羊绒精选'} />
+        <img src={slides[k]} alt={label || 'Featured cashmere style'} />
         <div className="loupe" style={{ backgroundImage: 'url(' + slides[k] + ')' }} />
         <small>{theme ? 'PRINT DETAIL' : 'FINE KNIT'}</small>
       </div>

@@ -10,11 +10,31 @@ export type FittingServices = {
   ) => Promise<{ shape: Shape; colors: string[]; similarSkuIds: string[] }>
   syncWardrobe?: (looks: Look[], signal: AbortSignal) => Promise<void>
   renderPhoto?: (
-    input: { consentedPhoto: Blob; look: Look },
+    input: {
+      consentedPhoto: Blob
+      look: Look
+      selection?: { topId: string | null; bottomId: string | null }
+    },
     signal: AbortSignal,
   ) => Promise<Blob>
 }
-export const services: FittingServices = {}
+const renderUrl = import.meta.env.VITE_FITTING_RENDER_URL?.trim()
+
+export const services: FittingServices = renderUrl
+  ? {
+      async renderPhoto(input, signal) {
+        const body = new FormData()
+        body.append('photo', input.consentedPhoto, 'try-on-input.png')
+        body.append('look', JSON.stringify(input.look))
+        if (input.selection) body.append('selection', JSON.stringify(input.selection))
+        const response = await fetch(renderUrl, { method: 'POST', body, signal })
+        if (!response.ok) throw new Error('换装图片生成失败，请重试')
+        const result = await response.blob()
+        if (!result.type.startsWith('image/')) throw new Error('换装服务没有返回图片')
+        return result
+      },
+    }
+  : {}
 
 export type DemoOrder = {
   quote_id: string

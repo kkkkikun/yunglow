@@ -321,12 +321,19 @@
 .liveBack:after {
   content: '';
   background: linear-gradient(90deg, #21140875, transparent 34%, transparent 59%, #22160f8a);
-  backdrop-filter: blur(7px);
   mask-image: linear-gradient(90deg, #000, transparent 32%, transparent 65%, #000);
 }
 .liveBack .fabric {
   width: 51%;
   margin-left: 18%;
+}
+.liveBack .tryon-result {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: contain;
 }
 .liveTop,
 .sources,
@@ -347,6 +354,23 @@
 }
 .liveTop span:first-letter {
   color: var(--lime);
+}
+.liveTop .gesture-next {
+  position: absolute;
+  top: 0;
+  right: 54px;
+  max-width: min(32vw, 320px);
+  overflow: hidden;
+  padding: 7px 12px;
+  border: 1px solid #ffffff69;
+  border-radius: 999px;
+  background: #281d1559;
+  color: white;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .lookTitle {
   left: 4%;
@@ -568,6 +592,12 @@
     font-size: 12px;
     min-height: 35px;
     padding: 5px 10px;
+  }
+  .liveTop .gesture-next {
+    right: 46px;
+    max-width: 44vw;
+    padding: 6px 9px;
+    font-size: 10px;
   }
   .liveStatus {
     max-width: 90%;

@@ -1,4 +1,5 @@
 import { allowedCrafts, sellableSkus, type Preview, type Product } from '../design/design'
+import type { GarmentSample } from './garments'
 
 export const styles = {
   crewneck: { name: '经典圆领羊绒衫', short: '圆领', tint: '#b89069' },
@@ -31,6 +32,7 @@ export type Look = {
   leaf: boolean
   embroidery: string
   name: string
+  sampleAsset?: GarmentSample
 }
 
 export const initialLook: Look = {
@@ -79,6 +81,7 @@ export function signature(look: Look) {
     look.leaf,
     look.embroidery,
     look.name,
+    ...(look.sampleAsset ? [look.sampleAsset.id] : []),
     ...(look.photoId ? [look.photoId] : []),
   ])
 }
@@ -113,6 +116,7 @@ export function isLook(value: unknown): value is Look {
     /^#[0-9a-f]{6}$/.test(v.color) &&
     typeof v.embroidery === 'string' &&
     v.embroidery.length <= 8 &&
+    (!v.sampleAsset || /^[WM]\d{2}-[A-D]-C\d{2}-S$/.test(v.sampleAsset.id)) &&
     (!v.leaf || !v.embroidery)
   )
 }

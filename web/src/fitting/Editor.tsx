@@ -1,276 +1,169 @@
-import { Check, ImagePlus, Pipette, Plus, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
-import {
-  colorName,
-  knits,
-  palette,
-  setShape,
-  shapes,
-  styleName,
-  styles,
-  type Look,
-} from './looks'
-import { acceptedImages, localImage, pickColor } from './media'
+import { useEffect, useRef, useState } from 'react'
+import { FileText, ImagePlus, Trash2 } from 'lucide-react'
 import Dialog from './Dialog'
-import { Knit } from '../Pieces'
+import { acceptedImages, localImage } from './media'
+import './design-input.css'
 
-type EditProps = { value: Look; change: (next: Look) => void }
-
-export function Palette({ value, change }: EditProps) {
-  const extra = !palette.some((p) => p[1] === value.color)
-  return (
-    <div className="palette" role="group" aria-label="颜色选择">
-      {palette.map(([name, hex]) => (
-        <button
-          type="button"
-          className="color"
-          key={hex}
-          title={name}
-          aria-label={name}
-          aria-pressed={value.color === hex}
-          onClick={() => change({ ...value, color: hex })}
-        >
-          <span style={{ backgroundColor: hex }}>
-            {value.color === hex && (
-              <Check
-                strokeWidth={2.25}
-                color={parseInt(hex.slice(3, 5), 16) > 159 ? '#766e61' : 'white'}
-              />
-            )}
-          </span>
-        </button>
-      ))}
-      <label className={'color custom-color ' + (extra ? 'extra' : '')} title="自选颜色">
-        <span style={extra ? { backgroundColor: value.color } : {}}>
-          {extra ? (
-            <Check color={parseInt(value.color.slice(3, 5), 16) > 159 ? '#766e61' : 'white'} />
-          ) : (
-            <Plus />
-          )}
-        </span>
-        <input
-          type="color"
-          value={value.color}
-          aria-label="自选颜色"
-          onChange={(e) => change({ ...value, color: e.currentTarget.value })}
-        />
-      </label>
-    </div>
-  )
+type InputMode = 'image' | 'text'
+export type DesignInput = {
+  mode: InputMode
+  description: string
+  fileName: string
+  file: File | null
 }
 
 export default function Editor({
-  look,
   close,
-  apply,
+  submit,
+  initialValue,
 }: {
-  look: Look
   close: () => void
-  apply: (next: Look, save: boolean) => void
+  submit: (request: DesignInput) => void
+  initialValue: DesignInput | null
 }) {
-  const [draft, setDraft] = useState(look)
-  const input = useRef<HTMLInputElement>(null)
-  const [reference, setReference] = useState<HTMLCanvasElement | null>(null)
+  const [mode, setMode] = useState<InputMode>(initialValue?.mode ?? 'image')
+  const [description, setDescription] = useState(initialValue?.description ?? '')
+  const [fileName, setFileName] = useState(initialValue?.fileName ?? '')
+  const [file, setFile] = useState<File | null>(initialValue?.file ?? null)
+  const [preview, setPreview] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [save, setSave] = useState(false)
-  function patch(update: Partial<Look>) {
-    setDraft((current) => ({ ...current, ...update }))
-  }
+  const input = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview)
+    },
+    [preview],
+  )
+
   async function importFile(file: File) {
     setError('')
+    if (file.size > 16 * 1024 * 1024) {
+      setError('图片需小于 16 MB')
+      return
+    }
     setBusy(true)
     try {
-      const image = await localImage(file, 800)
-      const color = pickColor(image)
-      setReference(image)
-      if (color) patch({ color })
+      const canvas = await localImage(file, 1200)
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob(
+          (value) => (value ? resolve(value) : reject(new Error('图片暂时无法预览'))),
+          'image/webp',
+        ),
+      )
+      setFile(new File([blob], file.name, { type: 'image/webp' }))
+      setFileName(file.name)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '无法读取参考图')
+      setError(reason instanceof Error ? reason.message : '图片无法读取，请换一张图片')
     } finally {
       setBusy(false)
     }
   }
+
   return (
-    <Dialog title="自定义款式" close={close} wide>
-      <div className="edit-grid">
-        <div className="edit-images">
-          <div className="edit-preview">
-            <Knit look={draft} />
-            <span>
-              {colorName(draft.color)} · {draft.knit} · 参考图
-            </span>
-          </div>
-          <div className="reference">
+    <Dialog title="灵感定制" close={close} wide>
+      <div className="design-input">
+        <p className="design-input-lead">上传一张参考图片，或描述你想要的羊绒单品。</p>
+        <div className="design-input-tabs" role="tablist" aria-label="定制输入方式">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'image'}
+            onClick={() => setMode('image')}
+          >
+            <ImagePlus size={17} /> 上传图片
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'text'}
+            onClick={() => setMode('text')}
+          >
+            <FileText size={17} /> 文字描述
+          </button>
+        </div>
+        {mode === 'image' ? (
+          <div className="design-upload">
             <input
-              hidden
               ref={input}
-              aria-label="上传款式参考图"
+              hidden
               type="file"
               accept={acceptedImages}
-              onChange={(e) => {
-                const file = e.currentTarget.files?.[0]
-                e.currentTarget.value = ''
+              aria-label="上传定制参考图片"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0]
+                event.currentTarget.value = ''
                 if (file) void importFile(file)
               }}
             />
-            {reference ? (
-              <div className="reference-image">
+            {preview ? (
+              <div className="design-upload-preview">
+                <img src={preview} alt="本机参考图片预览" />
                 <button
                   type="button"
-                  className="sample-pick"
-                  title="点选参考图上的颜色"
-                  aria-label="点选图片取色"
-                  onClick={(e) => {
-                    const rect = reference.getBoundingClientRect()
-                    if (
-                      e.detail &&
-                      (e.clientX < rect.left ||
-                        e.clientX > rect.right ||
-                        e.clientY < rect.top ||
-                        e.clientY > rect.bottom)
-                    )
-                      return
-                    const color =
-                      e.detail === 0
-                        ? pickColor(reference)
-                        : pickColor(
-                            reference,
-                            (e.clientX - rect.left) / rect.width,
-                            (e.clientY - rect.top) / rect.height,
-                          )
-                    if (color) patch({ color })
-                  }}
-                  ref={(button) => {
-                    if (button) button.replaceChildren(reference)
-                  }}
-                />
-                <button
-                  type="button"
-                  aria-label="移除参考图"
                   className="tool"
-                  onClick={() => setReference(null)}
+                  aria-label="移除参考图片"
+                  onClick={() => {
+                    setPreview('')
+                    setFileName('')
+                    setFile(null)
+                  }}
                 >
                   <Trash2 />
                 </button>
-                <small>
-                  <Pipette /> 点图取色
-                </small>
+                <span>{fileName}</span>
               </div>
             ) : (
               <button
                 type="button"
-                className="import"
+                className="design-upload-button"
                 onClick={() => input.current?.click()}
                 disabled={busy}
               >
-                <ImagePlus /> {busy ? '正在读取…' : '导入服装参考图'}
-                <small>JPG / PNG / WebP</small>
+                <ImagePlus size={25} />
+                <strong>{busy ? '正在读取图片…' : '选择一张参考图片'}</strong>
+                <span>JPG、PNG 或 WebP，16 MB 以内</span>
               </button>
             )}
+            {error && <p role="alert">{error}</p>}
           </div>
-        </div>
-        <form
-          className="edit-fields"
-          onSubmit={(e) => {
-            e.preventDefault()
-            apply(
-              { ...draft, name: draft.name.trim(), embroidery: draft.embroidery.trim() },
-              save,
-            )
-          }}
-        >
-          <p className="muted">导入参考图后点选取色，图片仅在本机处理。</p>
-          {error && <p role="alert">{error}</p>}
-          <div className="pair">
-            <label>
-              款式名称
-              <input
-                type="text"
-                maxLength={24}
-                placeholder={styles[draft.shape].name}
-                value={draft.name}
-                onChange={(e) => patch({ name: e.target.value })}
-              />
-            </label>
-            <label>
-              基础版型
-              <select
-                value={draft.shape}
-                onChange={(e) =>
-                  setDraft({
-                    ...setShape(draft, e.target.value as Look['shape']),
-                    name: draft.name,
-                  })
-                }
-              >
-                {shapes.map((key) => (
-                  <option key={key} value={key}>
-                    {styles[key].short}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div>
-            <p className="group-title">
-              颜色 <span>{colorName(draft.color)}</span>
-            </p>
-            <Palette value={draft} change={setDraft} />
-          </div>
-          <div>
-            <p className="group-title">织纹</p>
-            <div className="choices" role="group" aria-label="织纹">
-              {knits.map((k) => (
-                <button
-                  type="button"
-                  key={k}
-                  aria-pressed={k === draft.knit}
-                  onClick={() => patch({ knit: k })}
-                >
-                  <i
-                    className={'weave w' + knits.indexOf(k)}
-                    style={{ backgroundColor: draft.color }}
-                  />
-                  {k}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="group-title">左胸刺绣</p>
-            <div className="pair">
-              <button
-                type="button"
-                className="outline"
-                aria-pressed={draft.leaf}
-                onClick={() => patch({ leaf: !draft.leaf, embroidery: '' })}
-              >
-                {draft.leaf && <Check />}叶纹
-              </button>
-              <input
-                aria-label="刺绣文字"
-                type="text"
-                value={draft.embroidery}
-                maxLength={8}
-                placeholder="或输入文字，最多 8 字"
-                onChange={(e) => patch({ leaf: false, embroidery: e.target.value })}
-              />
-            </div>
-          </div>
-          <label className="checkbox">
-            <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-            同时收藏方案（不含原图）
+        ) : (
+          <label className="design-description">
+            款式描述
+            <textarea
+              value={description}
+              maxLength={500}
+              rows={7}
+              placeholder="例如：燕麦色中长款羊绒大衣，宽松落肩，双排扣，搭配腰带。"
+              onChange={(event) => setDescription(event.currentTarget.value)}
+            />
+            <small>{description.length} / 500 字</small>
           </label>
-          <button
-            className="primary"
-            type="submit"
-            disabled={busy}
-            title={'试穿' + styleName(draft)}
-          >
-            应用方案
+        )}
+        <p className="design-input-note">
+          内容仅保存在当前页面内存中，不会上传。定制生成接口尚未接入。
+        </p>
+        <div className="design-input-actions">
+          <button type="button" className="outline" onClick={close}>
+            返回
           </button>
-        </form>
+          <button
+            type="button"
+            className="primary"
+            disabled={busy || (mode === 'image' ? !preview : !description.trim())}
+            onClick={() => submit({ mode, description: description.trim(), fileName, file })}
+          >
+            暂存参考输入
+          </button>
+        </div>
       </div>
     </Dialog>
   )

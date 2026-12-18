@@ -4,6 +4,7 @@ import { drawFit, neutral, estimate, smooth, type Fit } from './fit'
 import type { localTracker } from './pose'
 
 export type Source = 'sample' | 'camera' | HTMLCanvasElement
+export type GestureDirection = 'left' | 'right'
 type View = 'idle' | 'starting' | 'loading' | 'tracking' | 'waiting' | 'manual' | 'error'
 
 async function getTracker(mode: 'VIDEO' | 'IMAGE', signal: AbortSignal) {
@@ -31,9 +32,15 @@ export function usePreview(
   attempt: number,
   look?: import('./looks').Look,
   rear = false,
+  gestureEnabled = false,
+  onGesture?: (direction: GestureDirection) => void,
 ) {
   const overlay = useRef<{ layers: import('./knit').Layers; width: number } | null>(null)
   const refresh = useRef<() => void>(() => {})
+  const gestureEnabledRef = useRef(gestureEnabled)
+  const onGestureRef = useRef(onGesture)
+  gestureEnabledRef.current = gestureEnabled
+  onGestureRef.current = onGesture
   useEffect(() => {
     let alive = true
     overlay.current = null
@@ -75,6 +82,7 @@ export function usePreview(
     let started = performance.now()
     let count = 0
     let tracking = false
+    let gestureArmed = true
 
     setFps(0)
     setError('')
@@ -153,8 +161,9 @@ export function usePreview(
         const input = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: rear ? 'environment' : 'user',
-            width: { ideal: 960 },
-            height: { ideal: 720 },
+            width: { ideal: 1280 },
+            height: { ideal: 960 },
+            frameRate: { ideal: 30, max: 30 },
           },
           audio: false,
         })
@@ -196,12 +205,20 @@ export function usePreview(
             const now = performance.now()
             if (model) {
               try {
-                const pose = estimate(
-                  model.detectForVideo(player, now).landmarks[0],
-                  canvas.width,
-                  canvas.height,
-                  !rear,
-                )
+                const landmarks = model.detectForVideo(player, now).landmarks[0]
+                const pose = estimate(landmarks, canvas.width, canvas.height, !rear)
+                if (gestureEnabledRef.current && landmarks) {
+                  const visible = (index: number) => (landmarks[index]?.visibility ?? 0) > 0.55
+                  const leftRaised =
+                    visible(15) && visible(11) && landmarks[15].y < landmarks[11].y - 0.08
+                  const rightRaised =
+                    visible(16) && visible(12) && landmarks[16].y < landmarks[12].y - 0.08
+                  if (!leftRaised && !rightRaised) gestureArmed = true
+                  else if (gestureArmed && (leftRaised || rightRaised)) {
+                    gestureArmed = false
+                    onGestureRef.current?.(leftRaised ? 'left' : 'right')
+                  }
+                }
                 if (pose) {
                   fit = smooth(fit, pose)
                   lastFit = now

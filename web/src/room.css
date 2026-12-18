@@ -24,6 +24,13 @@
   object-fit: cover;
   animation: unveil 0.58s ease-out;
 }
+.portrait > img.garment-selected-image {
+  object-fit: contain;
+  object-position: center;
+  padding: 7% 9%;
+  box-sizing: border-box;
+  background: #92745b;
+}
 @keyframes unveil {
   from {
     opacity: 0.65;
