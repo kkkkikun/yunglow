@@ -260,6 +260,7 @@ function DesignExperience({
   const fixture =
     !preview ||
     preview.product.product_id.startsWith('test-') ||
+    preview.product.product_id.startsWith('demo-') ||
     import.meta.env.VITE_USE_MOCK === 'true'
 
   return (
@@ -439,7 +440,8 @@ function DesignExperience({
               {quote && !expired && (
                 <>
                   <p className="yd-quote">
-                    服务端报价 <strong>{currency.format(quote.total_fen / 100)}</strong>
+                    {fixture ? '演示报价' : '服务端报价'}{' '}
+                    <strong>{currency.format(quote.total_fen / 100)}</strong>
                     <small>有效至 {expiry.format(new Date(quote.expires_at))}</small>
                   </p>
                   <OrderCheckout

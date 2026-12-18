@@ -56,7 +56,8 @@ function ProductDetail({
         <div className="discovery-placeholder">暂无商品实拍图</div>
       </Photo>
       <p>
-        {sku.color_name} {sku.size} · 商家基础价 {currency.format(sku.base_fen / 100)}
+        {sku.color_name} {sku.size} · {sample ? '演示基础价' : '商家基础价'}{' '}
+        {currency.format(sku.base_fen / 100)}
       </p>
       <button
         className="button button-dark"

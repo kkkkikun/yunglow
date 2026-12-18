@@ -3,7 +3,10 @@
   "selection": {
     "sku_id": "test-crewneck-blue-m",
     "craft_id": "test-leaf-embroidery",
-    "scene_id": null
+    "scene_id": null,
+    "embroidery_text": null,
+    "embroidery_position": null,
+    "embroidery_color": null
   },
   "hair": "低马尾",
   "makeup": "淡玫瑰色唇妆",
