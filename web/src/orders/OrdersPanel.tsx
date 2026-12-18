@@ -18,6 +18,14 @@ function OrderSummary({ order }: { order: DemoOrder }) {
         {order.snapshot.craft_name ?? '不加工艺'}
         {order.snapshot.position ? ` · ${order.snapshot.position}` : ''}
       </p>
+      {order.snapshot.embroidery_text ? (
+        <p>
+          文字刺绣「{order.snapshot.embroidery_text}」
+          {order.snapshot.embroidery_position
+            ? ` · ${order.snapshot.embroidery_position === 'left_chest' ? '左胸' : '袖口'}`
+            : ''}
+        </p>
+      ) : null}
       <p>
         确认价格 <strong>{currency.format(order.snapshot.total_fen / 100)}</strong>
       </p>

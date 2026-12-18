@@ -52,6 +52,9 @@ export type MerchantOrder = {
     craft_id: string | null
     craft_name: string | null
     position: string | null
+    embroidery_text?: string | null
+    embroidery_position?: string | null
+    embroidery_color?: string | null
     product_version: number
     base_fen: number
     extra_fen: number
