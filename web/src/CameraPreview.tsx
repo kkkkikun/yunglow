@@ -114,7 +114,7 @@ export default function CameraPreview({
           onPoseFrameRef.current?.(frame)
           snapshotRef?.current?.(frame, video)
           if (points && showPosePoints) {
-            context.fillStyle = '#f5c66a'
+            context.fillStyle = '#ffffff'
             for (const point of frame.landmarks) {
               context.beginPath()
               context.arc(point.x * canvas.width, point.y * canvas.height, 4, 0, Math.PI * 2)

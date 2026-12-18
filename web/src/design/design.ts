@@ -15,6 +15,7 @@ export type Craft = {
   name: string
   position?: string
   overlay_url?: string
+  extra_fen?: number
   enabled: boolean
 }
 

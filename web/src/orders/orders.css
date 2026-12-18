@@ -10,9 +10,9 @@
   display: grid;
   gap: 0.4rem;
   padding: 1rem;
-  border: 1px solid #d7c9a8;
+  border: 1px solid var(--line, rgba(10, 10, 10, 0.07));
   border-radius: 0.9rem;
-  background: #fbf8ef;
+  background: #fbfbfb;
   overflow-wrap: anywhere;
 }
 
@@ -27,8 +27,8 @@
   width: fit-content;
   padding: 0.25rem 0.55rem;
   border-radius: 99px;
-  background: #eadfbe;
-  color: #51472f;
+  background: #eaeaea;
+  color: var(--ink-2, #3a3a3c);
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -48,9 +48,9 @@
   inline-size: 100%;
   min-block-size: 2.75rem;
   padding: 0.7rem;
-  border: 1px solid var(--line, #e8e6df);
+  border: 1px solid var(--line, #e8e8e8);
   border-radius: 0.65rem;
-  background: var(--paper, #fffefa);
+  background: var(--paper, #ffffff);
   color: inherit;
   text-align: start;
   cursor: pointer;
@@ -72,7 +72,7 @@
 .yo-order-lookup input {
   min-block-size: 2.75rem;
   padding-inline: 0.6rem;
-  border: 1px solid var(--line, #e8e6df);
+  border: 1px solid var(--line, #e8e8e8);
   border-radius: 0.5rem;
 }
 

@@ -113,9 +113,9 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border: 1px solid #adb5a8;
+  border: 1px solid #b5b5b5;
   border-radius: 50%;
-  color: #768776;
+  color: #878787;
   font:
     18px Georgia,
     serif;
@@ -135,14 +135,14 @@
 
 .merchant-brand small {
   margin-top: 4px;
-  color: #a2a498;
+  color: #a4a4a4;
   font-size: 8px;
   letter-spacing: 0.2em;
 }
 
 .merchant-header-actions {
   gap: 23px;
-  color: #92968b;
+  color: #969696;
   font-size: 11px;
 }
 
@@ -154,14 +154,14 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #8ca18a;
+  background: #a1a1a1;
 }
 
 .merchant-logout,
 .merchant-list-heading button {
   border: 0;
   background: transparent;
-  color: #718071;
+  color: #808080;
   font-size: 11px;
 }
 
@@ -175,7 +175,7 @@
 .merchant-page-heading h1,
 .merchant-login-card h1 {
   margin: 0 0 8px;
-  color: #3b4b3e;
+  color: #0a0a0a;
   font:
     500 32px/1.3 'Noto Serif SC',
     'Songti SC',
@@ -186,13 +186,13 @@
 .merchant-page-heading > div > p:last-child,
 .merchant-login-copy {
   margin: 0;
-  color: #92958b;
+  color: #959595;
   font-size: 12px;
 }
 
 .merchant-eyebrow {
   margin: 0 0 9px;
-  color: #a39f8f;
+  color: #a3a3a3;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -200,9 +200,9 @@
 
 .merchant-private-note {
   margin-bottom: 5px;
-  border-left: 1px solid #d8d6cc;
+  border-left: 1px solid #d8d8d8;
   padding: 4px 0 4px 13px;
-  color: #9a9a8f;
+  color: #9a9a9a;
   font-size: 10px;
 }
 
@@ -219,27 +219,27 @@
   align-items: center;
   gap: 8px;
   min-height: 94px;
-  border: 1px solid #e9e7df;
+  border: 1px solid #e9e9e9;
   border-radius: 15px;
   padding: 17px 20px;
-  background: #fffefa;
+  background: #ffffff;
 }
 
 .merchant-metrics article > span {
-  color: #81867b;
+  color: #868686;
   font-size: 11px;
 }
 
 .merchant-metrics article strong {
   grid-row: span 2;
-  color: #536653;
+  color: #666666;
   font:
     500 25px 'Noto Serif SC',
     serif;
 }
 
 .merchant-metrics article small {
-  color: #aaa99d;
+  color: #aaaaaa;
   font-size: 9px;
 }
 
@@ -257,7 +257,7 @@
 
 .merchant-overview h2 {
   margin: 0 0 8px;
-  color: #38473c;
+  color: #0a0a0a;
   font:
     500 18px 'Noto Serif SC',
     'Songti SC',
@@ -266,7 +266,7 @@
 
 .merchant-overview p:last-child {
   margin: 0;
-  color: #85877d;
+  color: #878787;
   font-size: 11px;
 }
 
@@ -278,7 +278,7 @@
 
 .merchant-secondary {
   min-height: 39px;
-  border: 1px solid #e3e2dc;
+  border: 1px solid #e3e3e3;
   border-radius: 5px;
   padding: 0 15px;
   background: #fff;
@@ -289,7 +289,7 @@
 .merchant-tabs {
   display: flex;
   gap: 22px;
-  border-bottom: 1px solid #e9e7df;
+  border-bottom: 1px solid #e9e9e9;
   margin-bottom: 20px;
 }
 
@@ -298,12 +298,12 @@
   border: 0;
   padding: 0 2px 13px;
   background: transparent;
-  color: #96998e;
+  color: #999999;
   font-size: 12px;
 }
 
 .merchant-tabs button[aria-current='page'] {
-  color: #536b55;
+  color: #6b6b6b;
   font-weight: 700;
 }
 
@@ -313,7 +313,7 @@
   bottom: -1px;
   left: 0;
   height: 2px;
-  background: #80947f;
+  background: #949494;
   content: '';
 }
 
@@ -328,9 +328,9 @@
 .merchant-editor,
 .merchant-orders {
   min-width: 0;
-  border: 1px solid #e9e7df;
+  border: 1px solid #e9e9e9;
   border-radius: 9px;
-  background: #fffefa;
+  background: #ffffff;
 }
 
 .merchant-product-list {
@@ -341,9 +341,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #efeee8;
+  border-bottom: 1px solid #efefef;
   padding: 17px 16px;
-  color: #606b5e;
+  color: #6b6b6b;
   font-size: 11px;
   font-weight: 700;
 }
@@ -355,25 +355,25 @@
   align-items: center;
   gap: 10px;
   border: 0;
-  border-bottom: 1px solid #f0efe9;
+  border-bottom: 1px solid #f0f0f0;
   padding: 15px 14px;
   background: transparent;
   text-align: left;
 }
 
 .merchant-product-option.selected {
-  background: #f1f3ed;
+  background: #f3f3f3;
 }
 
 .merchant-product-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c7c4b7;
+  background: #c7c7c7;
 }
 
 .selected .merchant-product-dot {
-  background: #829680;
+  background: #969696;
 }
 
 .merchant-product-option strong,
@@ -385,14 +385,14 @@
 }
 
 .merchant-product-option strong {
-  color: #556254;
+  color: #626262;
   font-size: 11px;
   font-weight: 600;
 }
 
 .merchant-product-option small {
   margin-top: 6px;
-  color: #a4a499;
+  color: #a4a4a4;
   font-size: 9px;
 }
 
@@ -400,15 +400,15 @@
 .merchant-demo-tag {
   border-radius: 99px;
   padding: 4px 7px;
-  background: #f0efe8;
-  color: #929183;
+  background: #f0f0f0;
+  color: #929292;
   font-size: 8px;
   white-space: nowrap;
 }
 
 .status-published {
-  background: #eaf0e7;
-  color: #688069;
+  background: #f0f0f0;
+  color: #808080;
 }
 
 .status-rejected {
@@ -434,20 +434,20 @@
 .merchant-editor-heading h2,
 .merchant-order-search h2 {
   margin: 0;
-  color: #4e5e50;
+  color: #5e5e5e;
   font:
     500 19px 'Noto Serif SC',
     serif;
 }
 
 .merchant-version {
-  color: #98988e;
+  color: #989898;
   font-size: 10px;
 }
 
 .merchant-version strong {
   margin-left: 5px;
-  color: #758a73;
+  color: #8a8a8a;
   font-size: 13px;
 }
 
@@ -457,7 +457,7 @@
   border: 1px solid #eadfc9;
   border-radius: 99px;
   padding: 5px 10px;
-  color: #9a835b;
+  color: #7c7c82;
   font-size: 9px;
 }
 
@@ -472,7 +472,7 @@
 .merchant-login-card label {
   display: grid;
   gap: 7px;
-  color: #81867b;
+  color: #868686;
   font-size: 10px;
 }
 
@@ -484,11 +484,11 @@
   width: 100%;
   min-width: 0;
   height: 36px;
-  border: 1px solid #e5e4dc;
+  border: 1px solid #e5e5e5;
   border-radius: 5px;
   padding: 0 10px;
-  background: #fffefa;
-  color: #414c42;
+  background: #ffffff;
+  color: #0a0a0a;
   font: inherit;
   font-size: 11px;
 }
@@ -500,18 +500,18 @@
 
 .merchant-subheading h3 {
   margin: 0;
-  color: #657363;
+  color: #737373;
   font-size: 11px;
 }
 
 .merchant-subheading span {
-  color: #a3a398;
+  color: #a3a3a3;
   font-size: 9px;
 }
 
 .merchant-table-wrap {
   overflow-x: auto;
-  border: 1px solid #eeede7;
+  border: 1px solid #eeeeee;
   border-radius: 6px;
 }
 
@@ -523,8 +523,8 @@
 }
 
 .merchant-table-wrap th {
-  background: #f8f7f2;
-  color: #929389;
+  background: #f8f8f8;
+  color: #939393;
   font-size: 9px;
   font-weight: 500;
   white-space: nowrap;
@@ -532,12 +532,12 @@
 
 .merchant-table-wrap th,
 .merchant-table-wrap td {
-  border-bottom: 1px solid #f0efe9;
+  border-bottom: 1px solid #f0f0f0;
   padding: 9px 10px;
 }
 
 .merchant-table-wrap td {
-  color: #697267;
+  color: #727272;
   white-space: nowrap;
 }
 
@@ -549,21 +549,21 @@
 .merchant-table-wrap td:first-child strong {
   max-width: 130px;
   overflow: hidden;
-  color: #687469;
+  color: #747474;
   font-size: 9px;
   text-overflow: ellipsis;
 }
 
 .merchant-table-wrap td:first-child small {
   margin-top: 4px;
-  color: #aaa99f;
+  color: #aaaaaa;
   font-size: 8px;
 }
 
 .merchant-color-input {
   width: 27px;
   height: 27px;
-  border: 1px solid #e4e2d9;
+  border: 1px solid #e4e4e4;
   border-radius: 50%;
   padding: 2px;
   background: white;
@@ -579,11 +579,11 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  color: #9a998d;
+  color: #9a9a9a;
 }
 
 .merchant-craft-list {
-  border: 1px solid #eeede7;
+  border: 1px solid #eeeeee;
   border-radius: 6px;
 }
 
@@ -592,7 +592,7 @@
   grid-template-columns: minmax(130px, 1fr) 120px 90px;
   align-items: center;
   gap: 15px;
-  border-bottom: 1px solid #f0efe9;
+  border-bottom: 1px solid #f0f0f0;
   padding: 12px;
 }
 
@@ -606,20 +606,20 @@
 }
 
 .merchant-craft-row > div strong {
-  color: #667163;
+  color: #717171;
   font-size: 10px;
 }
 
 .merchant-craft-row > div small {
   margin-top: 5px;
-  color: #aaa99e;
+  color: #aaaaaa;
   font-size: 8px;
 }
 
 .merchant-extra-price {
   display: grid;
   gap: 5px;
-  color: #96968b;
+  color: #969696;
   font-size: 9px;
 }
 
@@ -631,34 +631,34 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #80887a;
+  color: #888888;
   font-size: 9px;
   white-space: nowrap;
 }
 
 .merchant-switch input {
-  accent-color: #748774;
+  accent-color: #878787;
 }
 
 .merchant-editor-footer {
   margin-top: 21px;
-  border-top: 1px solid #efeee8;
+  border-top: 1px solid #efefef;
   padding-top: 17px;
 }
 
 .merchant-editor-footer p {
   margin: 0;
-  color: #a09f94;
+  color: #a0a0a0;
   font-size: 9px;
 }
 
 .merchant-primary {
   min-height: 39px;
-  border: 1px solid #596d5b;
+  border: 1px solid #6d6d6d;
   border-radius: 5px;
   padding: 0 17px;
-  background: #596d5b;
-  color: #fffefa;
+  background: #6d6d6d;
+  color: #ffffff;
   font-size: 10px;
 }
 
@@ -678,7 +678,7 @@
 
 .merchant-order-search p:last-child {
   margin: 9px 0 0;
-  color: #999a90;
+  color: #9a9a9a;
   font-size: 10px;
 }
 
@@ -694,20 +694,20 @@
 }
 
 .merchant-order-card {
-  border: 1px solid #eae8e0;
+  border: 1px solid #eaeaea;
   border-radius: 7px;
   padding: 20px;
   background: #fcfbf7;
 }
 
 .merchant-order-card > header {
-  border-bottom: 1px solid #efeee8;
+  border-bottom: 1px solid #efefef;
   padding-bottom: 14px;
 }
 
 .merchant-order-card h3 {
   margin: 8px 0 4px;
-  color: #49584a;
+  color: #0a0a0a;
   font:
     500 16px Georgia,
     serif;
@@ -716,21 +716,21 @@
 
 .merchant-order-card header p {
   margin: 0;
-  color: #a3a297;
+  color: #a3a3a3;
   font-size: 9px;
 }
 
 .merchant-order-status {
   border-radius: 99px;
   padding: 6px 10px;
-  background: #e9efe6;
-  color: #688069;
+  background: #efefef;
+  color: #808080;
   font-size: 9px;
 }
 
 .merchant-demo-tag {
-  background: #f1ebdc;
-  color: #927b53;
+  background: #f1f1f1;
+  color: #7c7c82;
 }
 
 .merchant-order-content {
@@ -744,14 +744,14 @@
 .merchant-order-swatch {
   width: 86px;
   height: 92px;
-  border: 1px solid #e4e1d9;
+  border: 1px solid #e4e4e4;
   border-radius: 6px;
   box-shadow: inset 0 0 24px #ffffff55;
 }
 
 .merchant-order-info h4 {
   margin: 0 0 9px;
-  color: #536253;
+  color: #626262;
   font:
     500 15px 'Noto Serif SC',
     serif;
@@ -759,18 +759,18 @@
 
 .merchant-order-info p {
   margin: 0 0 6px;
-  color: #858a7e;
+  color: #8a8a8a;
   font-size: 10px;
 }
 
 .merchant-order-info small {
-  color: #a7a69b;
+  color: #a7a7a7;
   font-size: 9px;
 }
 
 .merchant-order-price {
   margin: 0;
-  border-left: 1px solid #ebe9e2;
+  border-left: 1px solid #ebebeb;
   padding-left: 18px;
 }
 
@@ -779,30 +779,30 @@
   justify-content: space-between;
   gap: 15px;
   padding: 4px 0;
-  color: #929388;
+  color: #939393;
   font-size: 9px;
 }
 
 .merchant-order-price dd {
   margin: 0;
-  color: #657062;
+  color: #707070;
 }
 
 .merchant-order-price .total {
   margin-top: 6px;
-  border-top: 1px solid #e9e7df;
+  border-top: 1px solid #e9e9e9;
   padding-top: 9px;
-  color: #596858;
+  color: #686868;
   font-weight: 700;
 }
 
 .merchant-order-price .total dd {
-  color: #536a54;
+  color: #6a6a6a;
   font-size: 14px;
 }
 
 .merchant-order-card > footer {
-  border-top: 1px solid #efeee8;
+  border-top: 1px solid #efefef;
   padding-top: 12px;
   color: #9b927d;
   font-size: 9px;
@@ -812,7 +812,7 @@
   display: flex;
   justify-content: space-between;
   padding: 26px 0;
-  color: #a6a69b;
+  color: #a6a6a6;
   font-size: 9px;
 }
 
@@ -827,11 +827,11 @@
 }
 
 .merchant-success {
-  border: 1px solid #d7e2d3;
+  border: 1px solid #e2e2e2;
   border-radius: 5px;
   padding: 10px 12px;
-  background: #edf3ea;
-  color: #657f66;
+  background: #f3f3f3;
+  color: #7f7f7f;
   font-size: 10px;
 }
 
@@ -841,12 +841,12 @@
 
 .merchant-muted {
   padding: 14px;
-  color: #a4a398;
+  color: #a4a4a4;
   font-size: 10px;
 }
 
 .merchant-empty {
-  color: #96988c;
+  color: #989898;
   font-size: 11px;
 }
 
@@ -854,7 +854,7 @@
   min-height: 100vh;
   display: grid;
   place-items: center;
-  color: #818a7e;
+  color: #8a8a8a;
   font-size: 12px;
 }
 
@@ -864,26 +864,26 @@
   place-items: center;
   padding: 30px;
   background:
-    radial-gradient(ellipse at 76% 16%, #e7e8dc 0, transparent 34%),
-    radial-gradient(ellipse at 14% 88%, #eee9dc 0, transparent 38%), #f7f6f2;
+    radial-gradient(ellipse at 76% 16%, #e8e8e8 0, transparent 34%),
+    radial-gradient(ellipse at 14% 88%, #eeeeee 0, transparent 38%), #f7f7f7;
 }
 
 .merchant-back {
   position: absolute;
   top: 25px;
   left: max(30px, calc((100vw - 1320px) / 2));
-  color: #82897e;
+  color: #898989;
   font-size: 10px;
   text-decoration: none;
 }
 
 .merchant-login-card {
   width: min(410px, 100%);
-  border: 1px solid #e7e5dc;
+  border: 1px solid #e7e7e7;
   border-radius: 10px;
   padding: 37px 38px 32px;
-  background: #fffefaed;
-  box-shadow: 0 28px 80px #65705a12;
+  background: #ffffffed;
+  box-shadow: 0 28px 80px #70707012;
 }
 
 .merchant-login-card .merchant-mark {
@@ -919,7 +919,7 @@
 .merchant-login-card > small {
   display: block;
   margin-top: 21px;
-  color: #a2a197;
+  color: #a2a2a2;
   font-size: 9px;
   text-align: center;
 }
@@ -987,13 +987,13 @@
 
   .merchant-list-heading {
     min-width: 120px;
-    border-right: 1px solid #efeee8;
+    border-right: 1px solid #efefef;
     border-bottom: 0;
   }
 
   .merchant-product-option {
     min-width: 220px;
-    border-right: 1px solid #f0efe9;
+    border-right: 1px solid #f0f0f0;
     border-bottom: 0;
   }
 }
@@ -1082,7 +1082,7 @@
 
   .merchant-order-price {
     grid-column: 1 / -1;
-    border-top: 1px solid #ebe9e2;
+    border-top: 1px solid #ebebeb;
     border-left: 0;
     padding: 12px 0 0;
   }
