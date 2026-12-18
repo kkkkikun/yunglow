@@ -173,6 +173,32 @@ def test_clear_profile_keeps_favorites_and_resets_behavior(app_db):
         )
         assert liked.status_code == 201
         client.put(f"/api/v1/me/favorites/scene/{scene_id}", headers=ORIGIN)
+        sku = next(
+            sku
+            for item in client.get("/api/v1/products").json()["items"]
+            for sku in item["skus"]
+            if sku.get("stock", 0) > 0
+        )
+        allowed = sku.get("allowed_craft_ids") or []
+        design = client.post(
+            "/api/v1/designs",
+            headers=ORIGIN,
+            json={"sku_id": sku["sku_id"], "craft_id": allowed[0] if allowed else None},
+        )
+        assert design.status_code == 201, design.text
+        quote = client.post(
+            "/api/v1/quotes",
+            headers=ORIGIN,
+            json={"design_id": design.json()["design_id"]},
+        )
+        assert quote.status_code == 201, quote.text
+        order = client.post(
+            "/api/v1/orders",
+            headers={**ORIGIN, "Idempotency-Key": "y16-clear-1"},
+            json={"quote_id": quote.json()["quote_id"]},
+        )
+        assert order.status_code == 201, order.text
+        order_no = order.json()["order_no"]
 
         feed_after = client.get("/api/v1/feed", params={"limit": 50}).json()["items"]
         assert scene_id not in [row["scene_id"] for row in feed_after]
@@ -186,5 +212,7 @@ def test_clear_profile_keeps_favorites_and_resets_behavior(app_db):
         }
         favorites = client.get("/api/v1/me/favorites").json()["items"]
         assert [(row["kind"], row["target_id"]) for row in favorites] == [("scene", scene_id)]
+        orders = client.get("/api/v1/orders").json()["items"]
+        assert [row["order_no"] for row in orders] == [order_no]
         feed_reset = client.get("/api/v1/feed", params={"limit": 50}).json()["items"]
         assert scene_id in [row["scene_id"] for row in feed_reset]
