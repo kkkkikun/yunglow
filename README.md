@@ -146,6 +146,7 @@ https://<开发机局域网域名> {
     tls /path/outside/repo/lan.crt /path/outside/repo/lan.key
     reverse_proxy /api/* 127.0.0.1:8000
     reverse_proxy /health 127.0.0.1:8000
+    reverse_proxy /tryon-worker/* 127.0.0.1:8765
 }
 ```
 
@@ -167,6 +168,10 @@ caddy run --config /path/outside/repo/Caddyfile
 ```
 
 浏览器可访问 `https://<开发机局域网域名>/health` 和 `/docs`。首次会话创建后，带 Cookie 调用 `/api/v1/products`。按 Ctrl+C 停止两个进程，再运行相同命令即可重启。开发和演示分别设置 `DATABASE_URL`，例如使用 `sqlite:///../var/dev.db` 与 `sqlite:///../var/demo.db`，避免共用数据库。
+
+### 门店高清静态试穿
+
+实时镜像继续由浏览器本地运行。门店电脑可选启动独立 GPU 工作进程，首次准备约 2 GB 模型权重和人体解析资源，完整步骤见 [`tryon-worker/README.md`](tryon-worker/README.md)。点击“生成高清试穿图”后只提交当前相机的一帧，生成时暂停实时追踪，结果保留在当前页面内存中。未启动工作进程时，实时镜像、定制和下单仍可继续。
 
 本地桌面开发可直接使用 `http://127.0.0.1:8000`。`APP_ENV=dev` 时会话 Cookie 不设 `Secure`，部署环境将其设为其他值后 Cookie 自动启用 `Secure`。
 

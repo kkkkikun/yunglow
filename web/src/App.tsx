@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { loadExperience, productSkus, revokeExperience } from './api'
-import CameraPreview, { type SnapshotRef } from './CameraPreview'
+import CameraPreview, { type SnapshotRef, type StillCaptureRef } from './CameraPreview'
 import { requestSnapshot } from './share/capture'
 import { TryOnPosterShare } from './share/TryOnPosterShare'
 import GarmentOverlay from './tryon/GarmentOverlay'
@@ -33,6 +33,7 @@ import type { Scene, Sku } from './types'
 import { Discover } from './discover/Discover'
 import { useDiscovery } from './discover/useDiscovery'
 import { appearanceFromSelection, type GarmentAppearance } from './tryon/garment'
+import { StorePhotoTryOn } from './tryon/StorePhotoTryOn'
 
 type CatalogSku = Sku & { productName: string }
 type Tab = 'discover' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
@@ -552,6 +553,7 @@ function TryOn({
     (leafCraft ? '示意叶纹' : '无叠加') + (selectedCraft ? ` · 定制选择：${selectedCraft}` : '')
   const [garmentVisible, setGarmentVisible] = useState(false)
   const snapshotRef = useRef<SnapshotRef['current']>(null)
+  const stillCaptureRef = useRef<StillCaptureRef['current']>(null)
   const capture = useCallback(
     (signal: AbortSignal) => requestSnapshot(snapshotRef, appearance, signal),
     [appearance],
@@ -600,6 +602,7 @@ function TryOn({
           onRunningChange={cameraState}
           onPoseFrame={capturePose}
           snapshotRef={snapshotRef}
+          stillCaptureRef={stillCaptureRef}
           onFinish={stageMode ? onFinishStage : undefined}
           overlay={
             <GarmentOverlay
@@ -630,6 +633,14 @@ function TryOn({
             }
           />
         </div>
+        {stageMode && selected?.product_id === 'demo-top-charcoal' && (
+          <StorePhotoTryOn
+            key={selectionKey}
+            cameraRef={stillCaptureRef}
+            selectionKey={selectionKey}
+            cameraRunning={cameraRunning}
+          />
+        )}
       </div>
       <div className="tryon-picker">
         <div className="section-heading">
