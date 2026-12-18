@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { loadExperience, productSkus, revokeExperience } from './api'
 import CameraPreview, { type SnapshotRef } from './CameraPreview'
+import type { HandSwipeDirection } from './tryon/handSwipe'
 import { requestSnapshot } from './share/capture'
 import { TryOnPosterShare } from './share/TryOnPosterShare'
 import GarmentOverlay from './tryon/GarmentOverlay'
@@ -557,6 +558,19 @@ function TryOn({
     [appearance],
   )
   const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
+  const handleHandGesture = useCallback(
+    (direction: HandSwipeDirection) => {
+      if (!stageMode || !selected || skus.length < 2) return
+      const currentIndex = skus.findIndex((sku) => sku.sku_id === selected.sku_id)
+      if (currentIndex < 0) return
+      const offset = direction === 'right' ? 1 : -1
+      const next = skus[(currentIndex + offset + skus.length) % skus.length]
+      if (!next || next.sku_id === selected.sku_id) return
+      onSelect(next.sku_id)
+      onToast(direction === 'right' ? '右滑切换到下一款' : '左滑切换到上一款')
+    },
+    [onSelect, onToast, selected, skus, stageMode],
+  )
   const capturePose = useCallback((frame: PoseFrame | null) => {
     poseFrameRef.current = frame
     if (!frame) setGarmentVisible(false)
@@ -599,6 +613,7 @@ function TryOn({
           key={stageMode ? 'stage' : 'personal'}
           onRunningChange={cameraState}
           onPoseFrame={capturePose}
+          onHandGesture={stageMode ? handleHandGesture : undefined}
           snapshotRef={snapshotRef}
           onFinish={stageMode ? onFinishStage : undefined}
           overlay={
@@ -689,6 +704,7 @@ function TryOn({
       <div className="tryon-status">
         <span className={cameraRunning ? 'status-indicator on' : 'status-indicator'} />
         {cameraRunning ? '相机运行中 · 本地姿态识别' : '相机已关闭'}
+        {stageMode && cameraRunning && <span className="gesture-hint">左右挥手切换款式</span>}
         <button className="share-probe" onClick={() => void probeFileShare(onToast)}>
           测试手机文件分享
         </button>

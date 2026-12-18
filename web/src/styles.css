@@ -670,6 +670,14 @@ p {
 .camera-options input {
   accent-color: var(--ink);
 }
+.gesture-hint {
+  border: 1px solid #dedede;
+  border-radius: 999px;
+  padding: 5px 9px;
+  color: #686868;
+  background: #fafafa;
+  font-size: 10px;
+}
 .privacy-note {
   display: flex;
   align-items: center;

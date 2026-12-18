@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { FilesetResolver, PoseLandmarker, HandLandmarker } from '@mediapipe/tasks-vision'
 import type { PoseFrame } from './tryon/garment'
 import { alignHands, type Hand } from './tryon/hands'
+import { HandSwipeDetector, type HandSwipeDirection } from './tryon/handSwipe'
 import { PoseSmoother } from './tryon/oneEuro'
 
 export type SnapshotRef = {
@@ -14,6 +15,7 @@ type Props = {
   onRunningChange?: (running: boolean) => void
   onFinish?: () => void
   onPoseFrame?: (frame: PoseFrame | null) => void
+  onHandGesture?: (direction: HandSwipeDirection) => void
   // 仅在用户请求合成时读取下一次识别所用的视频帧，不持续转交相机流。
   snapshotRef?: SnapshotRef
   overlay?: ReactNode
@@ -24,6 +26,7 @@ export default function CameraPreview({
   onRunningChange,
   onFinish,
   onPoseFrame,
+  onHandGesture,
   snapshotRef,
   overlay,
 }: Props) {
@@ -38,6 +41,8 @@ export default function CameraPreview({
   const frameRef = useRef<number | null>(null)
   const onPoseFrameRef = useRef(onPoseFrame)
   onPoseFrameRef.current = onPoseFrame
+  const onHandGestureRef = useRef(onHandGesture)
+  onHandGestureRef.current = onHandGesture
   const [status, setStatus] = useState<Status>('idle')
   const [fps, setFps] = useState(0)
   const [medianMs, setMedianMs] = useState(0)
@@ -56,6 +61,7 @@ export default function CameraPreview({
     let seenAt = -Infinity
     let hands: Hand[] = []
     const smoother = new PoseSmoother()
+    const swipeDetector = new HandSwipeDetector()
     const draw = () => {
       const video = videoRef.current
       const canvas = canvasRef.current
@@ -75,8 +81,7 @@ export default function CameraPreview({
           const inferenceStart = performance.now()
           const result = landmarker.detectForVideo(video, inferenceStart)
           const detector = handRef.current
-          if (!result.landmarks.length) hands = []
-          else if (detector && inferenceStart - lastHands >= handInterval.current) {
+          if (detector && inferenceStart - lastHands >= handInterval.current) {
             lastHands = inferenceStart
             try {
               const found = detector.detectForVideo(video, inferenceStart)
@@ -109,6 +114,8 @@ export default function CameraPreview({
               points?.map(({ x, y, z, visibility }) => ({ x, y, z, visibility })) ?? [],
           }
           const frame = alignHands(smoothPose ? smoother.filter(rawFrame) : rawFrame, hands)
+          const gesture = swipeDetector.update(hands[0] ?? null, true, timestamp)
+          if (gesture) onHandGestureRef.current?.(gesture)
           if (detector && handRef.current)
             setHandStatus(frame.hands?.length ? '手腕已定位' : '手部待识别')
           onPoseFrameRef.current?.(frame)
@@ -139,6 +146,7 @@ export default function CameraPreview({
     frameRef.current = requestAnimationFrame(draw)
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+      swipeDetector.reset()
     }
   }, [status, snapshotRef, smoothPose, showPosePoints])
 
