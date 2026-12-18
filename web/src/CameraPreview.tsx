@@ -264,13 +264,21 @@ export default function CameraPreview({
     } catch (error) {
       if (generation !== cameraGeneration.current) return
       stopCamera()
-      const text = error instanceof Error ? error.message : '相机启动失败，请检查权限后重试。'
       if (error instanceof DOMException && error.name === 'NotAllowedError') {
         setStatus('denied')
         setMessage('相机权限未开启。你可以在浏览器设置中允许访问，再重新尝试。')
+      } else if (error instanceof DOMException && error.name === 'NotFoundError') {
+        setStatus('error')
+        setMessage('未检测到相机设备，请连接相机后重试。')
+      } else if (error instanceof DOMException && error.name === 'NotReadableError') {
+        setStatus('error')
+        setMessage('相机正被其他应用占用，请关闭占用后重试。')
+      } else if (error instanceof DOMException && error.name === 'OverconstrainedError') {
+        setStatus('error')
+        setMessage('当前设备没有满足要求的摄像头。')
       } else {
         setStatus('error')
-        setMessage(text)
+        setMessage('相机启动失败，请重试。')
       }
     }
   }

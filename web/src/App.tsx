@@ -164,9 +164,11 @@ export default function App() {
   function navigate(tab: Tab) {
     if (stageMode && tab !== 'tryon') {
       resetSession()
+      window.scrollTo({ top: 0 })
       return
     }
     setActiveTab(tab)
+    window.scrollTo({ top: 0 })
   }
 
   function toggleStageMode() {

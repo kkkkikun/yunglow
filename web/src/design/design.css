@@ -156,6 +156,9 @@
 }
 
 @media (max-width: 760px) {
+  .yd {
+    padding-bottom: 48px;
+  }
   .yd-controls,
   .yd-preview {
     padding: 14px;
@@ -181,5 +184,8 @@
   }
   .yd-actions .button {
     flex: 1;
+  }
+  .app-shell:has(.yd) {
+    padding-bottom: 152px;
   }
 }
