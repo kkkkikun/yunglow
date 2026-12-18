@@ -381,6 +381,7 @@ export default function App() {
           {activeTab === 'discover' && (
             <Discover
               {...discovery}
+              loadFailed={Boolean(error)}
               skus={skus}
               onDesign={(skuId, sceneId) => {
                 if (skuId) {

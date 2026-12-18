@@ -268,13 +268,7 @@ function DesignExperience({
     import.meta.env.VITE_USE_MOCK === 'true'
 
   return (
-    <section aria-labelledby="yunglow-design-title" className="yd">
-      <header className="section-heading">
-        <div>
-          <p className="eyebrow">MAKE IT YOURS</p>
-          <h2 id="yunglow-design-title">直接选款与定制</h2>
-        </div>
-      </header>
+    <section aria-label="直接选款与定制" className="yd">
       {fixture && (
         <p className="mode-banner">
           <span>隔离测试数据</span> 当前示例不代表企业授权商品、实际试穿或真实交易。
