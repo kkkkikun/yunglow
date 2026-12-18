@@ -126,7 +126,7 @@ cp -n .env.example .env.local
 pnpm dev
 ```
 
-`.env.example` 显式启用隔离测试样例，页面会显示测试数据提示。连接 API 时将 `VITE_USE_MOCK` 设为 `false`，并先启动上方 API 服务。开发代理将 `/api` 转发到 `127.0.0.1:8000`。姿态模型和 MediaPipe WASM 均从 `web/public` 本地加载，不在运行时访问 CDN。相机需要 localhost 或受信任的 HTTPS 页面；关闭试穿或离开页面会停止相机轨道。
+`.env.example` 显式启用隔离测试样例，页面会显示测试数据提示。连接 API 时将 `VITE_USE_MOCK` 设为 `false`，并先启动上方 API 服务。开发代理将 `/api` 转发到 `127.0.0.1:8000`。姿态模型和 MediaPipe WASM 均从 `web/public` 本地加载，不在运行时访问 CDN。相机需要 localhost 或受信任的 HTTPS 页面；关闭试穿或离开页面会停止相机轨道。门店大屏模式开启相机后，左右挥手可切换当前 SKU，手势识别复用已加载的 Hand Landmarker，只在浏览器本机处理。
 
 检查在 `web/` 目录执行：
 
@@ -146,6 +146,7 @@ https://<开发机局域网域名> {
     tls /path/outside/repo/lan.crt /path/outside/repo/lan.key
     reverse_proxy /api/* 127.0.0.1:8000
     reverse_proxy /health 127.0.0.1:8000
+    reverse_proxy /tryon-worker/* 127.0.0.1:8765
 }
 ```
 
@@ -167,6 +168,10 @@ caddy run --config /path/outside/repo/Caddyfile
 ```
 
 浏览器可访问 `https://<开发机局域网域名>/health` 和 `/docs`。首次会话创建后，带 Cookie 调用 `/api/v1/products`。按 Ctrl+C 停止两个进程，再运行相同命令即可重启。开发和演示分别设置 `DATABASE_URL`，例如使用 `sqlite:///../var/dev.db` 与 `sqlite:///../var/demo.db`，避免共用数据库。
+
+### 门店高清静态试穿
+
+实时镜像继续由浏览器本地运行。门店电脑可选启动独立 GPU 工作进程，首次准备约 2 GB 模型权重和人体解析资源，完整步骤见 [`tryon-worker/README.md`](tryon-worker/README.md)。点击“生成高清试穿图”后只提交当前相机的一帧，生成时暂停实时追踪，结果保留在当前页面内存中。未启动工作进程时，实时镜像、定制和下单仍可继续。
 
 本地桌面开发可直接使用 `http://127.0.0.1:8000`。`APP_ENV=dev` 时会话 Cookie 不设 `Secure`，部署环境将其设为其他值后 Cookie 自动启用 `Secure`。
 
