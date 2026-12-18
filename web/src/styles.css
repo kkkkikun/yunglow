@@ -1315,6 +1315,12 @@ p {
   }
 }
 
+@media (max-width: 380px) {
+  .welcome-row h1 {
+    font-size: 25px;
+  }
+}
+
 @media (min-width: 761px) and (max-width: 980px) {
   .app-shell {
     padding-right: 30px;
