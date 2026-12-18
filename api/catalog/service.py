@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from core.config import get_settings
 
@@ -124,15 +126,15 @@ class Catalog:
 
 
 def build_catalog(
-    product_rows: list[Any], scene_rows: list[Any], *, samples: bool = False
+    product_rows: list[Any], scene_rows: list[Any], *, samples: bool | None = False
 ) -> Catalog:
     eligible_products = []
     for product in validated(Product, product_rows):
         if (
             not product.authorized
             or product.status != "published"
-            or product.is_test_data != samples
-            or (not samples and not product.rights_ref)
+            or (samples is not None and product.is_test_data != samples)
+            or (samples is False and not product.rights_ref)
         ):
             continue
         craft_ids = {craft.craft_id for craft in product.crafts}
@@ -161,8 +163,11 @@ def build_catalog(
     for scene in unique_by(list(validated(Scene, scene_rows)), "scene_id"):
         if (
             scene.status != "published"
-            or scene.is_test_data != samples
-            or (not samples and not (scene.rights_ref and scene.reviewer_id and scene.reviewed_at))
+            or (samples is not None and scene.is_test_data != samples)
+            or (
+                samples is False
+                and not (scene.rights_ref and scene.reviewer_id and scene.reviewed_at)
+            )
         ):
             continue
         valid_hotspots = [hotspot for hotspot in scene.hotspots if hotspot.sku_id in sku_index]
@@ -193,7 +198,37 @@ def load_items(path: Path) -> list[Any]:
     return document["items"]
 
 
-def load_catalog() -> Catalog:
+def load_catalog(db: Session | None = None) -> Catalog:
+    if db is not None:
+        from core.models import MerchantProduct, MerchantScene
+
+        product_rows = list(db.scalars(select(MerchantProduct)))
+        scene_rows = list(db.scalars(select(MerchantScene)))
+        if product_rows:
+            products_by_type = {}
+            scenes_by_type = {}
+            for sample_type in (True, False):
+                subset = build_catalog(
+                    [row.data for row in product_rows],
+                    [row.data for row in scene_rows],
+                    samples=sample_type,
+                )
+                products_by_type.update(subset.products)
+                scenes_by_type.update(subset.scenes)
+            catalog = Catalog(
+                products_by_type,
+                {
+                    sku["sku_id"]: (product, sku)
+                    for product in products_by_type.values()
+                    for sku in product["skus"]
+                },
+                scenes_by_type,
+            )
+            owners = {row.product_id: row.merchant_id for row in product_rows}
+            for product_id, product in catalog.products.items():
+                product["merchant_id"] = owners.get(product_id)
+            return catalog
+
     configured = os.environ.get("YUNGLOW_CATALOG_DIR")
     if configured:
         directory, samples = Path(configured), False

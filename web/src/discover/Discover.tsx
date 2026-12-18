@@ -7,7 +7,7 @@ import './discover.css'
 
 type Props = Omit<ReturnType<typeof useDiscovery>, 'resetFeed'> & {
   skus: Sku[]
-  onDesign: (skuId?: string) => void
+  onDesign: (skuId?: string, sceneId?: string) => void
 }
 
 const currency = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' })
@@ -21,11 +21,13 @@ function Photo({ src, alt, children }: { src: string; alt: string; children: Rea
 function ProductDetail({
   sku,
   sample,
+  sceneId,
   onClose,
   onDesign,
 }: {
   sku: Sku & { stock?: number }
   sample: boolean
+  sceneId: string
   onClose: () => void
   onDesign: Props['onDesign']
 }) {
@@ -59,7 +61,7 @@ function ProductDetail({
       <button
         className="button button-dark"
         disabled={soldOut}
-        onClick={() => onDesign(sku.sku_id)}
+        onClick={() => onDesign(sku.sku_id, sceneId)}
       >
         {soldOut ? '当前款式已售罄' : '定制这款'}
       </button>
@@ -79,7 +81,9 @@ export function Discover({
   onDesign,
 }: Props) {
   const [compact, setCompact] = useState(false)
-  const [detail, setDetail] = useState<{ sku: Sku; sample: boolean } | null>(null)
+  const [detail, setDetail] = useState<{ sku: Sku; sample: boolean; sceneId: string } | null>(
+    null,
+  )
   const cards = scenes
     .map((scene) => ({ scene, points: sceneHotspots(scene, skus) }))
     .filter((card) => card.points.length)
@@ -160,7 +164,7 @@ export function Discover({
                     className="discovery-point"
                     style={{ left: x * 100 + '%', top: y * 100 + '%' }}
                     aria-label={'查看商品实拍：' + sku.color_name + ' ' + (sku.size ?? '')}
-                    onClick={() => setDetail({ sku, sample })}
+                    onClick={() => setDetail({ sku, sample, sceneId: scene.scene_id })}
                   >
                     <Plus size={16} />
                   </button>

@@ -8,8 +8,16 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from catalog.routes import require_user
+from catalog.service import load_catalog
+from core.config import get_settings
 from core.models import DesignRecord, QuoteRecord
-from design.routes import SelectionInput, not_found, utc_iso, validate_selection
+from design.routes import (
+    EMBROIDERY_TEXT_EXTRA_FEN,
+    SelectionInput,
+    not_found,
+    utc_iso,
+    validate_selection,
+)
 from orders.models import OrderKey, OrderRecord
 
 router = APIRouter(tags=["orders"])
@@ -51,14 +59,24 @@ def build_snapshot(db: Session, quote: QuoteRecord, user_id: str) -> dict:
         raise requote()
     try:
         product, sku, craft = validate_selection(
-            SelectionInput(sku_id=design.sku_id, craft_id=design.craft_id, scene_id=design.scene_id)
+            SelectionInput(
+                sku_id=design.sku_id,
+                craft_id=design.craft_id,
+                scene_id=design.scene_id,
+                embroidery_text=design.embroidery_text,
+                embroidery_position=design.embroidery_position,
+                embroidery_color=design.embroidery_color,
+            ),
+            db,
         )
     except HTTPException as error:
         if error.detail == "SOLD_OUT":
             raise
         raise requote() from error
     base = sku["base_fen"]
-    extra = craft["extra_fen"] if craft else 0
+    extra = (craft["extra_fen"] if craft else 0) + (
+        EMBROIDERY_TEXT_EXTRA_FEN if design.embroidery_text else 0
+    )
     if (
         product["version"] != design.product_version
         or product["version"] != quote.product_version
@@ -81,6 +99,9 @@ def build_snapshot(db: Session, quote: QuoteRecord, user_id: str) -> dict:
         "craft_id": craft["craft_id"] if craft else None,
         "craft_name": craft["name"] if craft else None,
         "position": craft["position"] if craft else None,
+        "embroidery_text": design.embroidery_text,
+        "embroidery_position": design.embroidery_position,
+        "embroidery_color": design.embroidery_color,
         "product_version": quote.product_version,
         "base_fen": base,
         "extra_fen": extra,
@@ -129,11 +150,14 @@ def create_order(
             )
             if quote is None:
                 raise not_found()
+            snapshot = build_snapshot(db, quote, user_id)
+            product = load_catalog(db).products.get(snapshot["product_id"], {})
             order = OrderRecord(
                 order_no=f"DEMO-{uuid4().hex}",
                 quote_id=quote.quote_id,
                 user_id=user_id,
-                snapshot=build_snapshot(db, quote, user_id),
+                merchant_id=product.get("merchant_id") or get_settings().merchant_demo_id,
+                snapshot=snapshot,
             )
             db.add(order)
             db.flush()

@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from catalog.routes import find_product, find_sku
 from catalog.service import SAMPLE_DIR, build_catalog, load_catalog, load_items
 from core.config import get_settings
+from core.models import MerchantProduct
 from main import create_app
 
 HEADERS = {"Origin": "http://testserver"}
@@ -171,8 +172,17 @@ def test_catalog_feed_and_product_visibility_survive_app_restart(
         with TestClient(create_app(), cookies={"yunglow_session": token}) as restarted:
             assert restarted.get("/api/v1/feed").json() == feed
             product["authorized"] = False
-            write_catalog(tmp_path, [product], [scene])
-            assert restarted.get("/api/v1/products").json() == {"items": [], "next_cursor": None}
+            with restarted.app.state.session_factory.begin() as db:
+                persisted = db.get(MerchantProduct, product["product_id"])
+                assert persisted is not None
+                persisted.data = {**persisted.data, "authorized": False}
+            with restarted.app.state.session_factory() as db:
+                assert db.get(MerchantProduct, product["product_id"]).data["authorized"] is False
+            products_after_withdrawal = restarted.get("/api/v1/products").json()
+            assert [item["product_id"] for item in products_after_withdrawal["items"]] == [
+                "synthetic-second"
+            ]
+            assert products_after_withdrawal["next_cursor"] is None
             assert restarted.get("/api/v1/feed").json() == {"items": [], "next_cursor": None}
     finally:
         get_settings.cache_clear()
@@ -184,7 +194,7 @@ def test_sample_data_is_explicit_and_cannot_fall_back_in_production(tmp_path, mo
     get_settings.cache_clear()
     try:
         local = load_catalog()
-        assert len(local.products) == 1 and len(local.scenes) == 3
+        assert len(local.products) == 1 and len(local.scenes) == 6
         assert all(
             value["is_test_data"] for value in [*local.products.values(), *local.scenes.values()]
         )

@@ -13,9 +13,12 @@ import {
   type SavedDesign,
 } from './design'
 import './design.css'
+import { OrderCheckout } from '../orders/OrderCheckout'
+import { DesignArtwork } from './DesignArtwork'
 
 type Props = {
   initialSkuId?: string
+  initialSceneId?: string
   savedDesignId?: string
   onSaved?: (design: SavedDesign) => void
   onTryOn?: (preview: Preview) => void
@@ -47,38 +50,30 @@ function describe(error: unknown) {
     : '服务暂不可用，请重试。'
 }
 
-function mediaPath(url?: string) {
-  // 只请求本站根相对的目录素材；测试数据实际没有实拍时走无图占位。
-  return url && /^\/(?![/\\])[A-Za-z0-9_./%-]+$/.test(url) ? url : undefined
-}
-
-function DesignImage({ preview }: { preview: Preview }) {
-  const [failed, setFailed] = useState(false)
-  const url = mediaPath(preview.sku.photo_url)
-  if (!url || failed) {
-    return <div className="yd-image-empty">当前没有可展示的商品图</div>
-  }
-  return (
-    <img
-      onError={() => setFailed(true)}
-      src={url}
-      alt={`${preview.product.name} · ${preview.sku.color_name}`}
-      className="yd-image"
-    />
-  )
-}
-
 // 切换入口时不沿用上一次进入页面的异步请求或目录刷新状态。
 export function DesignPanel(props: Props) {
   // 保存方案后父组件会更新 savedDesignId；重建这里会中断紧随其后的报价请求。
   return <DesignExperience {...props} />
 }
 
-function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Props) {
+function DesignExperience({
+  initialSkuId,
+  initialSceneId,
+  savedDesignId,
+  onSaved,
+  onTryOn,
+}: Props) {
   const [products, setProducts] = useState<Product[]>([])
   const [preview, setPreview] = useState<Preview | null>(null)
   const [saved, setSaved] = useState<SavedDesign | null>(null)
   const [quote, setQuote] = useState<Quote | null>(null)
+  const [embroideryText, setEmbroideryText] = useState('')
+  const [embroideryPosition, setEmbroideryPosition] = useState<'left_chest' | 'sleeve'>(
+    'left_chest',
+  )
+  const [embroideryColor, setEmbroideryColor] = useState<'warm_gold' | 'ivory' | 'dark_brown'>(
+    'warm_gold',
+  )
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [needsRefresh, setNeedsRefresh] = useState(false)
@@ -88,15 +83,22 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
   const loadSlot = useRef(createRequestSlot()).current
   const writeSlot = useRef(createRequestSlot()).current
   const savedDesignIdRef = useRef(savedDesignId)
-  const lastChoice = useRef<{ sku?: string; craft?: string | null }>({})
+  const lastChoice = useRef<{ sku?: string; craft?: string | null; scene?: string | null }>({})
   savedDesignIdRef.current = savedDesignId
 
   function select(next: Preview | null) {
     writeSlot.cancel()
-    lastChoice.current = { sku: next?.sku.sku_id, craft: next?.craft?.craft_id ?? null }
+    lastChoice.current = {
+      sku: next?.sku.sku_id,
+      craft: next?.craft?.craft_id ?? null,
+      scene: next?.scene_id ?? null,
+    }
     setPreview(next)
     setQuote(null)
     setSaved(null)
+    setEmbroideryText('')
+    setEmbroideryPosition('left_chest')
+    setEmbroideryColor('warm_gold')
     setSaving(false)
     setExpired(false)
     if (!needsRefresh) setError('')
@@ -123,17 +125,33 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
         const catalog = await loadDesignCatalog(request.signal)
         if (!request.active()) return
         setProducts(catalog)
-        const fallback = choose(
+        const selectedPreview = choose(
           catalog,
           refreshKey > 0 ? (lastChoice.current.sku ?? initialSkuId) : initialSkuId,
           refreshKey > 0 ? lastChoice.current.craft : null,
         )
+        const fallback = selectedPreview
+          ? {
+              ...selectedPreview,
+              scene_id:
+                refreshKey > 0 ? (lastChoice.current.scene ?? null) : (initialSceneId ?? null),
+            }
+          : null
         setPreview(fallback)
         const designIdToLoad = savedDesignIdRef.current
         if (!designIdToLoad || refreshKey > 0) return
         const existing = await reopenDesign(designIdToLoad, request.signal)
         if (!request.active()) return
-        const selected = choose(catalog, existing.sku_id, existing.craft_id)
+        const reopened = choose(catalog, existing.sku_id, existing.craft_id)
+        const selected = reopened
+          ? {
+              ...reopened,
+              scene_id: existing.scene_id ?? null,
+              embroidery_text: existing.embroidery_text ?? null,
+              embroidery_position: existing.embroidery_position ?? null,
+              embroidery_color: existing.embroidery_color ?? null,
+            }
+          : null
         if (!selected || !usableSavedDesign(existing, selected)) {
           setPreview(selected)
           setError('原方案中的目录信息已经变更，请确认当前选择后重新报价。')
@@ -141,7 +159,14 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
         }
         setPreview(selected)
         setSaved(existing)
-        lastChoice.current = { sku: selected.sku.sku_id, craft: selected.craft?.craft_id }
+        setEmbroideryText(existing.embroidery_text ?? '')
+        setEmbroideryPosition(existing.embroidery_position ?? 'left_chest')
+        setEmbroideryColor(existing.embroidery_color ?? 'warm_gold')
+        lastChoice.current = {
+          sku: selected.sku.sku_id,
+          craft: selected.craft?.craft_id,
+          scene: selected.scene_id,
+        }
       } catch (reason) {
         if (request.active()) setError(describe(reason))
       } finally {
@@ -152,7 +177,7 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
       loadSlot.cancel()
       writeSlot.cancel()
     }
-  }, [initialSkuId, refreshKey, loadSlot, writeSlot])
+  }, [initialSkuId, initialSceneId, refreshKey, loadSlot, writeSlot])
 
   useEffect(() => {
     if (!quote || expired) return
@@ -164,8 +189,32 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
     return () => window.clearTimeout(id)
   }, [quote, expired])
 
+  const previewWithEmbroidery = preview
+    ? {
+        ...preview,
+        embroidery_text: embroideryText || null,
+        embroidery_position: embroideryText ? embroideryPosition : null,
+        embroidery_color: embroideryText ? embroideryColor : null,
+      }
+    : null
+
+  function updateEmbroidery(next: {
+    text?: string
+    position?: 'left_chest' | 'sleeve'
+    color?: 'warm_gold' | 'ivory' | 'dark_brown'
+  }) {
+    writeSlot.cancel()
+    if (next.text !== undefined) setEmbroideryText(next.text)
+    if (next.position !== undefined) setEmbroideryPosition(next.position)
+    if (next.color !== undefined) setEmbroideryColor(next.color)
+    setQuote(null)
+    setSaved(null)
+    setExpired(false)
+    setSaving(false)
+  }
+
   async function submit() {
-    if (!preview || saving || needsRefresh || loading) return
+    if (!previewWithEmbroidery || saving || needsRefresh || loading) return
     const request = writeSlot.start()
     setError('')
     setExpired(false)
@@ -173,11 +222,13 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
     setSaving(true)
     try {
       const result = await saveAndQuote(
-        selectionFor(preview),
-        saved && usableSavedDesign(saved, preview) ? saved : null,
+        selectionFor(previewWithEmbroidery),
+        saved && usableSavedDesign(saved, previewWithEmbroidery) ? saved : null,
         request,
         (design) => {
-          if (!usableSavedDesign(design, preview)) throw new DesignApiError('REQUOTE')
+          if (!usableSavedDesign(design, previewWithEmbroidery)) {
+            throw new DesignApiError('REQUOTE')
+          }
           setSaved(design)
           if (design.design_id !== saved?.design_id) onSaved?.(design)
         },
@@ -188,7 +239,11 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
       setError(describe(reason))
       if (reason instanceof DesignApiError && refreshCodes.has(reason.code)) {
         setSaved(null)
-        lastChoice.current = { sku: preview.sku.sku_id, craft: preview.craft?.craft_id }
+        lastChoice.current = {
+          sku: previewWithEmbroidery.sku.sku_id,
+          craft: previewWithEmbroidery.craft?.craft_id,
+          scene: previewWithEmbroidery.scene_id,
+        }
         setNeedsRefresh(true)
       }
     } finally {
@@ -225,9 +280,12 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
       {!loading && preview && (
         <div className="yd-layout">
           <figure className="yd-preview">
-            <DesignImage
+            <DesignArtwork
               key={`${preview.sku.sku_id}:${preview.sku.photo_url}`}
-              preview={preview}
+              preview={previewWithEmbroidery!}
+              embroideryText={embroideryText}
+              embroideryPosition={embroideryPosition}
+              embroideryColor={embroideryColor}
             />
             <figcaption>
               {swatch && (
@@ -243,8 +301,14 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
               {preview.craft
                 ? `${preview.craft.name}${preview.craft.position ? ` · ${preview.craft.position}` : ''}`
                 : '不加工艺'}
+              {embroideryText && (
+                <>
+                  <br />
+                  刺绣文字：{embroideryText}
+                </>
+              )}
             </figcaption>
-            <small>仅显示当前选择，不代表实时衣片效果。</small>
+            <small>实时定制效果示意，正式款式与工艺以商家授权资料为准。</small>
           </figure>
           <div className="yd-controls">
             <label>
@@ -299,6 +363,54 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
                 ))}
               </select>
             </label>
+            <label>
+              刺绣文字（1–8 个中英文或数字）
+              <input
+                value={embroideryText}
+                maxLength={8}
+                pattern="[\\u4e00-\\u9fffA-Za-z0-9]{1,8}"
+                disabled={!preview.craft}
+                placeholder={preview.craft ? '例如：暖绒' : '请先选择可用刺绣工艺'}
+                onChange={(event) => updateEmbroidery({ text: event.target.value })}
+                aria-describedby="yd-embroidery-help"
+              />
+            </label>
+            <p id="yd-embroidery-help" className="yd-help">
+              文字刺绣固定加价 ¥8.00，清空文字后恢复基础工艺价格。
+            </p>
+            {embroideryText && (
+              <div className="yd-embroidery-options">
+                <label>
+                  刺绣位置
+                  <select
+                    value={embroideryPosition}
+                    onChange={(event) =>
+                      updateEmbroidery({
+                        position: event.target.value as 'left_chest' | 'sleeve',
+                      })
+                    }
+                  >
+                    <option value="left_chest">左胸</option>
+                    <option value="sleeve">袖口</option>
+                  </select>
+                </label>
+                <label>
+                  刺绣颜色
+                  <select
+                    value={embroideryColor}
+                    onChange={(event) =>
+                      updateEmbroidery({
+                        color: event.target.value as 'warm_gold' | 'ivory' | 'dark_brown',
+                      })
+                    }
+                  >
+                    <option value="warm_gold">暖金</option>
+                    <option value="ivory">米白</option>
+                    <option value="dark_brown">深棕</option>
+                  </select>
+                </label>
+              </div>
+            )}
             <div className="yd-actions">
               <button
                 type="button"
@@ -309,7 +421,11 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
                 {saving ? '正在保存和报价…' : saved ? '更新服务端报价' : '保存方案并报价'}
               </button>
               {onTryOn && (
-                <button type="button" className="button" onClick={() => onTryOn(preview)}>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => previewWithEmbroidery && onTryOn(previewWithEmbroidery)}
+                >
                   进入试穿
                 </button>
               )}
@@ -321,10 +437,22 @@ function DesignExperience({ initialSkuId, savedDesignId, onSaved, onTryOn }: Pro
             )}
             <div aria-live="polite">
               {quote && !expired && (
-                <p className="yd-quote">
-                  服务端报价 <strong>{currency.format(quote.total_fen / 100)}</strong>
-                  <small>有效至 {expiry.format(new Date(quote.expires_at))}</small>
-                </p>
+                <>
+                  <p className="yd-quote">
+                    服务端报价 <strong>{currency.format(quote.total_fen / 100)}</strong>
+                    <small>有效至 {expiry.format(new Date(quote.expires_at))}</small>
+                  </p>
+                  <OrderCheckout
+                    quote={quote}
+                    preview={preview}
+                    onRefreshRequired={(code) => {
+                      setQuote(null)
+                      setSaved(null)
+                      setNeedsRefresh(true)
+                      setError(notices[code])
+                    }}
+                  />
+                </>
               )}
               {expired && <p>当前报价已过期，请更新服务端报价。</p>}
             </div>

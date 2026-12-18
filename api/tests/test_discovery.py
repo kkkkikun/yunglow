@@ -26,6 +26,9 @@ def test_feed_is_stable_explained_and_likes_reorder_candidates(tmp_path):
         assert [scene["scene_id"] for scene in initial["items"]] == [
             "test-scene-a-blue-casual",
             "test-scene-b-camel-formal",
+            "test-scene-c-camel-casual",
+            "test-scene-d-blue-studio",
+            "test-scene-e-camel-studio",
             "test-scene-z-blue-formal",
         ]
         assert initial["items"][0]["reason"] == "测试灵感，按场景编号稳定排序"
@@ -48,10 +51,14 @@ def test_feed_is_stable_explained_and_likes_reorder_candidates(tmp_path):
 
         reordered = client.get("/api/v1/feed").json()
         assert [scene["scene_id"] for scene in reordered["items"]] == [
+            "test-scene-c-camel-casual",
+            "test-scene-d-blue-studio",
             "test-scene-z-blue-formal",
             "test-scene-b-camel-formal",
+            "test-scene-e-camel-studio",
         ]
-        assert reordered["items"][0]["reason"] == "与你喜欢的「蓝色」灵感相关"
+        assert reordered["items"][0]["reason"] == "与你喜欢的「休闲」灵感相关"
+        assert reordered["items"][1]["reason"] == "与你喜欢的「蓝色」灵感相关"
 
 
 def test_events_are_user_scoped_and_skip_removes_scene(tmp_path):
@@ -69,7 +76,7 @@ def test_events_are_user_scoped_and_skip_removes_scene(tmp_path):
         first_ids = {scene["scene_id"] for scene in first.get("/api/v1/feed").json()["items"]}
         second_ids = {scene["scene_id"] for scene in second.get("/api/v1/feed").json()["items"]}
         assert "test-scene-a-blue-casual" not in first_ids
-        assert len(second_ids) == 3
+        assert len(second_ids) == 6
 
         with first.app.state.session_factory() as db:
             events = db.scalars(select(FeedEvent)).all()
