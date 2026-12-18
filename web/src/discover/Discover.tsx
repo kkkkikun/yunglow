@@ -8,6 +8,7 @@ import './discover.css'
 type Props = Omit<ReturnType<typeof useDiscovery>, 'resetFeed'> & {
   skus: Sku[]
   onDesign: (skuId?: string, sceneId?: string) => void
+  loadFailed?: boolean
 }
 
 const currency = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' })
@@ -80,6 +81,7 @@ export function Discover({
   react,
   more,
   onDesign,
+  loadFailed,
 }: Props) {
   const [compact, setCompact] = useState(false)
   const [query, setQuery] = useState('')
@@ -169,8 +171,12 @@ export function Discover({
       {busy && <p role="status">正在更新灵感…</p>}
       {!cards.length && !query && !activeTag && (
         <div className="empty-state">
-          <h2>今天的灵感看完啦</h2>
-          <p>也可以直接选款，试试喜欢的颜色。</p>
+          <h2>{loadFailed ? '灵感暂时无法读取' : '今天的灵感看完啦'}</h2>
+          <p>
+            {loadFailed
+              ? '请点上方重试，网络恢复后重新加载。'
+              : '也可以直接选款，试试喜欢的颜色。'}
+          </p>
         </div>
       )}
       {!cards.length && (query || activeTag) && (
