@@ -1064,10 +1064,10 @@ p {
     font-size: 9px;
   }
   .welcome-row {
-    padding: 34px 0 22px;
+    padding: 18px 0 12px;
   }
   .welcome-row h1 {
-    font-size: 31px;
+    font-size: 27px;
   }
   .mobile-break {
     display: initial;
@@ -1164,8 +1164,7 @@ p {
     line-height: 1.5;
   }
   .tryon-intro > p:not(.eyebrow) {
-    margin-bottom: 10px;
-    font-size: 10px;
+    display: none;
   }
   .privacy-card {
     display: none;
@@ -1174,13 +1173,15 @@ p {
     grid-row: 2;
   }
   .camera-window {
-    aspect-ratio: 3/4;
-    max-height: 58vh;
+    width: 100%;
+    height: 40vh;
+    aspect-ratio: auto;
   }
   .camera-controls {
     padding: 10px;
   }
   .privacy-note {
+    display: none;
     max-width: 155px;
     font-size: 9px;
   }
