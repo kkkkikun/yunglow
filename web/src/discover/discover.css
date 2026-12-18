@@ -34,7 +34,7 @@
   transform: translate(-50%, -50%);
   width: 44px;
   height: 44px;
-  background: #fffefa40;
+  background: rgba(255, 255, 255, 0.4);
   border-radius: 50%;
 }
 .discovery-point svg {
@@ -44,7 +44,7 @@
   border-radius: 50%;
   background: var(--paper);
   color: var(--deep);
-  box-shadow: 0 2px 8px #17221b44;
+  box-shadow: 0 2px 8px rgba(10, 10, 10, 0.18);
 }
 .discovery-point:hover svg,
 .discovery-point:focus-visible svg {
@@ -98,7 +98,7 @@
 }
 .discover-content h2,
 .discovery-product h2 {
-  font-family: 'Noto Serif SC', serif;
+  font-family: inherit;
   color: var(--deep);
   font-size: 18px;
 }
@@ -127,10 +127,10 @@
   max-height: 90dvh;
   color: var(--ink);
   background: var(--paper);
-  border-radius: 12px;
+  border-radius: 24px;
 }
 .discovery-product::backdrop {
-  background: #18241db0;
+  background: rgba(12, 12, 14, 0.56);
 }
 .discovery-product header {
   justify-content: space-between;
@@ -153,7 +153,7 @@
   display: grid;
   place-items: center;
   color: var(--green);
-  background: #f3f2ec;
+  background: var(--surface);
   font-size: 13px;
 }
 @media (max-width: 600px) {

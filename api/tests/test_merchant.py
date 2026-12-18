@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
@@ -211,3 +213,50 @@ def test_price_only_patch_keeps_scenes_published_but_swatch_change_retires_linke
         statuses = scene_statuses()
         assert statuses["test-scene-a-blue-casual"] == "draft"
         assert statuses["test-scene-b-camel-formal"] == "published"
+
+
+def test_scene_review_cannot_bind_another_merchants_product(tmp_path, monkeypatch):
+    app = setup_api(tmp_path, monkeypatch)
+    with TestClient(app) as client:
+        with app.state.session_factory.begin() as db:
+            from core.models import MerchantProduct
+
+            original = db.get(MerchantProduct, "test-cashmere-crewneck")
+            foreign_data = deepcopy(original.data)
+            foreign_data["product_id"] = "shop-b-product"
+            foreign_data["name"] = "其他店铺商品"
+            foreign_data["skus"] = [
+                {**sku, "sku_id": f"shop-b-{sku['sku_id']}", "product_id": "shop-b-product"}
+                for sku in foreign_data["skus"]
+            ]
+            db.add(
+                MerchantProduct(
+                    product_id="shop-b-product",
+                    merchant_id="shop-b",
+                    version=foreign_data["version"],
+                    data=foreign_data,
+                )
+            )
+
+        login = client.post(
+            "/api/v1/merchant/sessions",
+            json={"account": "demo", "password": "local-test-password"},
+            headers=ORIGIN,
+        )
+        assert login.status_code == 201
+        scene = next(
+            item
+            for item in client.get("/api/v1/merchant/scenes").json()["items"]
+            if item["scene_id"] == "test-scene-a-blue-casual"
+        )
+        response = client.put(
+            f"/api/v1/merchant/scenes/{scene['scene_id']}/review",
+            json={
+                "version": scene["version"],
+                "hotspots": [{"x": 0.5, "y": 0.48, "sku_id": "shop-b-test-crewneck-blue-m"}],
+                "status": "published",
+            },
+            headers=ORIGIN,
+        )
+
+        assert response.status_code == 422

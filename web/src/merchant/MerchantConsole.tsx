@@ -689,6 +689,14 @@ export function MerchantConsole() {
                       {order.snapshot.craft_name ?? '不加工艺'}
                       {order.snapshot.position ? ` · ${order.snapshot.position}` : ''}
                     </p>
+                    {order.snapshot.embroidery_text ? (
+                      <p>
+                        文字刺绣「{order.snapshot.embroidery_text}」
+                        {order.snapshot.embroidery_position
+                          ? ` · ${order.snapshot.embroidery_position === 'left_chest' ? '左胸' : '袖口'}`
+                          : ''}
+                      </p>
+                    ) : null}
                     <small>订单商品版本 v{order.snapshot.product_version}</small>
                   </div>
                   <dl className="merchant-order-price">

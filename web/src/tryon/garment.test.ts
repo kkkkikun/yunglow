@@ -167,6 +167,39 @@ describe('triangle texture mapping', () => {
     expect(context.bezierCurveTo).toHaveBeenCalledTimes(4)
   })
 
+  it('draws the texture image selected by the active SKU', () => {
+    class MockImage {
+      complete = true
+      naturalWidth = 1024
+      naturalHeight = 768
+      src = ''
+    }
+    vi.stubGlobal('Image', MockImage)
+    const context = makeContext()
+    const frame = makeFrame()
+    const geometry = buildGarmentGeometry(frame)
+
+    try {
+      expect(
+        drawGarment(
+          context,
+          frame,
+          { color: '#b88d66', craft: 'none', textureUrl: '/test-assets/current-sku.png' },
+          testTexture(),
+        ),
+      ).toBe(true)
+      expect(context.drawImage).toHaveBeenCalledTimes(geometry?.triangles.length ?? 0)
+      expect(context.drawImage.mock.calls.every(([image]) => image instanceof MockImage)).toBe(
+        true,
+      )
+      expect((context.drawImage.mock.calls[0]?.[0] as MockImage).src).toBe(
+        '/test-assets/current-sku.png',
+      )
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('clears the prior mapped texture when pose confidence is lost', () => {
     const context = makeContext()
     const source = makeFrame()

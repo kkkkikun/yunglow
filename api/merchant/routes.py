@@ -256,7 +256,13 @@ def review_scene(
             raise HTTPException(status_code=404, detail="NOT_FOUND")
         if record.version != body.version:
             raise HTTPException(status_code=409, detail="VERSION_CONFLICT")
-        valid_skus = set(load_catalog(db).sku_index)
+        catalog = load_catalog(db)
+        valid_skus = {
+            sku["sku_id"]
+            for product in catalog.products.values()
+            if product.get("merchant_id") == merchant_id
+            for sku in product["skus"]
+        }
         if body.status == "published":
             if (
                 not body.hotspots
