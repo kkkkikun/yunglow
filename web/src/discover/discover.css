@@ -231,7 +231,12 @@
     margin-inline: 20px;
   }
   .discovery-tags {
+    flex-wrap: wrap;
     justify-content: flex-start;
+    overflow-x: visible;
+  }
+  .discover-content .empty-state {
+    padding: 12px 20px 56px;
   }
   .discover-content .discover-toolbar {
     border-inline: 0;
