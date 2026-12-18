@@ -40,7 +40,11 @@ def test_merchant_session_product_version_and_cross_store_order(tmp_path, monkey
             headers=ORIGIN,
         )
         assert logged_in.status_code == 201
-        product = client.get("/api/v1/merchant/products").json()["items"][0]
+        product = next(
+            item
+            for item in client.get("/api/v1/merchant/products").json()["items"]
+            if item["product_id"] == "test-cashmere-crewneck"
+        )
         product_id = product["product_id"]
         version = product["version"]
 
@@ -111,7 +115,11 @@ def test_merchant_catalog_seed_survives_restart_and_orders_keep_snapshot(tmp_pat
         )
         assert login.status_code == 201
         merchant_token = login.cookies["yunglow_merchant_session"]
-        product = client.get("/api/v1/merchant/products").json()["items"][0]
+        product = next(
+            item
+            for item in client.get("/api/v1/merchant/products").json()["items"]
+            if item["product_id"] == "test-cashmere-crewneck"
+        )
         edit = client.patch(
             f"/api/v1/merchant/products/{product['product_id']}",
             json={
@@ -129,8 +137,13 @@ def test_merchant_catalog_seed_survives_restart_and_orders_keep_snapshot(tmp_pat
             headers={**ORIGIN, "Idempotency-Key": "old-price"},
         )
         assert (requote.status_code, requote.json()["code"]) == (409, "REQUOTE")
+        published_count = sum(
+            1
+            for item in client.get("/api/v1/merchant/products").json()["items"]
+            if item["status"] == "published"
+        )
         assert client.get("/api/v1/merchant/stats").json() == {
-            "published_count": 1,
+            "published_count": published_count,
             "demo_order_count": 1,
             "demo_order_total_fen": previous["snapshot"]["total_fen"],
         }
@@ -142,8 +155,17 @@ def test_merchant_catalog_seed_survives_restart_and_orders_keep_snapshot(tmp_pat
         client.cookies.set("yunglow_merchant_session", merchant_token, path="/api/v1/merchant")
         assert client.get(f"/api/v1/orders/{previous['order_no']}").json() == previous
         assert client.get(f"/api/v1/merchant/orders/{previous['order_no']}").json() == previous
-        updated_product = client.get("/api/v1/merchant/products").json()["items"][0]
-        assert updated_product["skus"][0]["base_fen"] == 23456
+        updated_product = next(
+            item
+            for item in client.get("/api/v1/merchant/products").json()["items"]
+            if item["product_id"] == "test-cashmere-crewneck"
+        )
+        assert (
+            next(sku for sku in updated_product["skus"] if sku["sku_id"] == selection["sku_id"])[
+                "base_fen"
+            ]
+            == 23456
+        )
 
 
 def test_price_only_patch_keeps_scenes_published_but_swatch_change_retires_linked(
@@ -158,7 +180,11 @@ def test_price_only_patch_keeps_scenes_published_but_swatch_change_retires_linke
             headers=ORIGIN,
         )
         assert login.status_code == 201
-        product = client.get("/api/v1/merchant/products").json()["items"][0]
+        product = next(
+            item
+            for item in client.get("/api/v1/merchant/products").json()["items"]
+            if item["product_id"] == "test-cashmere-crewneck"
+        )
         blue, camel = product["skus"][0], product["skus"][1]
 
         def full_changes(skus):
