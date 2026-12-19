@@ -1,10 +1,13 @@
-import type { SnapshotRef } from '../CameraPreview'
 import {
   createKnitTexture,
   drawGarment,
   type GarmentAppearance,
   type PoseFrame,
 } from '../tryon/garment'
+
+export type SnapshotRef = {
+  current: ((frame: PoseFrame, video: HTMLVideoElement) => void) | null
+}
 
 // 与相机和衣片的 object-fit: cover 保持一致，绝不把预览框外的画面带入海报。
 export function visibleFrame(

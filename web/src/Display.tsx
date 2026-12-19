@@ -1,4 +1,3 @@
-import { studioUrl } from './studio'
 import { useEffect, useState } from 'react'
 import { Settings2, X, ArrowRight, Camera } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -144,24 +143,10 @@ export default function Display({
                   : 'The touch of cashmere.')}
           </em>
           {canTry && (
-            <>
-              <button
-                onClick={() =>
-                  location.replace(
-                    studioUrl(
-                      'stage',
-                      items.find((i) => i.productId === 'demo-top-charcoal')?.sku,
-                    ),
-                  )
-                }
-              >
-                商品试穿与海报
-              </button>
-              <button onClick={() => enter(true)}>
-                <Camera />
-                现场试穿
-              </button>
-            </>
+            <button onClick={() => enter(true)}>
+              <Camera />
+              现场试穿
+            </button>
           )}
         </div>
         <small>

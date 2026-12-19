@@ -29,10 +29,10 @@ uv run python vendor/fashn-vton-1.5/scripts/download_weights.py --weights-dir ..
 uv run --project tryon-worker uvicorn app:app --app-dir tryon-worker --host 127.0.0.1 --port 8765
 ```
 
-门店获准后，在启动 Web 前设置 `VITE_STORE_HD=true`，从大屏进入「商品试穿与海报」并选择炭灰短袖上衣。默认不启用此代理和生成入口。启用时，Vite 将 `/tryon-worker/*` 代理到该端口。HTTPS 演示反向代理需增加：
+当前 V2 没有高清生成入口。仅在获准进行独立接口联调时设置 `VITE_STORE_HD=true` 启动 Web。启用后，Vite 将 `/tryon-worker/*` 代理到该端口。HTTPS 演示反向代理需增加：
 
 ```caddyfile
 reverse_proxy /tryon-worker/* 127.0.0.1:8765
 ```
 
-状态接口为 `/tryon-worker/health`。停止工作进程会释放 GPU 显存。停止门店体验会销毁页面中的照片和结果 URL。
+状态接口为 `/tryon-worker/health`。停止工作进程会释放 GPU 显存。

@@ -479,7 +479,7 @@ export default function Mirror({
                   自定义款式
                 </button>
                 <button onClick={buy}>
-                  选款与报价
+                  直接购买
                   <ArrowUpRight />
                 </button>
               </div>
@@ -642,7 +642,7 @@ export default function Mirror({
               )}
               {!stage && (
                 <button className="forest" onClick={buy}>
-                  选款与报价
+                  直接购买
                 </button>
               )}
             </div>

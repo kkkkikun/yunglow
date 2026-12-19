@@ -1,7 +1,7 @@
 import { shoots } from './shoots'
 import local from './examples/local.json'
 import { initialLook, palette, styles, type Look, type Shape } from './fitting/looks'
-import { sellableSkus, type Product } from './design/design'
+import { sellableSkus, type Preview, type Product } from './design/design'
 export const art = (id: number) => '/art/DSC0' + id + '.webp'
 export const photos = Array.from(
   { length: 8 },
@@ -182,4 +182,16 @@ function imported(x: LocalEntry) {
     colors: color < 0 ? [] : [palette[color][1]],
     sizes: [],
   }
+}
+
+// 只接受商家目录中的精确匹配。商品失效时不能回退到目录首款。
+export function checkoutSelection(
+  products: Product[],
+  item: Item,
+  scene?: string,
+): Preview | null {
+  const product = products.find((p) => p.product_id === item.productId)
+  if (!product || !item.sku) return null
+  const sku = sellableSkus(product).find((s) => s.sku_id === item.sku)
+  return sku ? { product, sku, craft: null, scene_id: scene ?? null } : null
 }
