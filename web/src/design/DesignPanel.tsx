@@ -17,6 +17,7 @@ import { OrderCheckout } from '../orders/OrderCheckout'
 import { DesignArtwork } from './DesignArtwork'
 
 type Props = {
+  draft?: Preview
   initialSkuId?: string
   initialSceneId?: string
   savedDesignId?: string
@@ -59,6 +60,7 @@ export function DesignPanel(props: Props) {
 }
 
 function DesignExperience({
+  draft,
   initialSkuId,
   initialSceneId,
   savedDesignId,
@@ -132,7 +134,7 @@ function DesignExperience({
         const selectedPreview = choose(
           catalog,
           refreshKey > 0 ? (lastChoice.current.sku ?? initialSkuId) : initialSkuId,
-          refreshKey > 0 ? lastChoice.current.craft : null,
+          refreshKey > 0 ? lastChoice.current.craft : (draft?.craft?.craft_id ?? null),
         )
         const fallback = selectedPreview
           ? {
@@ -141,6 +143,11 @@ function DesignExperience({
                 refreshKey > 0 ? (lastChoice.current.scene ?? null) : (initialSceneId ?? null),
             }
           : null
+        if (!refreshKey && draft && fallback?.sku.sku_id === draft.sku.sku_id) {
+          setEmbroideryText(draft.embroidery_text ?? '')
+          setEmbroideryPosition(draft.embroidery_position ?? 'left_chest')
+          setEmbroideryColor(draft.embroidery_color ?? 'warm_gold')
+        }
         setPreview(fallback)
         const designIdToLoad = savedDesignIdRef.current
         if (!designIdToLoad || refreshKey > 0) return
@@ -181,7 +188,7 @@ function DesignExperience({
       loadSlot.cancel()
       writeSlot.cancel()
     }
-  }, [initialSkuId, initialSceneId, refreshKey, loadSlot, writeSlot])
+  }, [draft, initialSkuId, initialSceneId, refreshKey, loadSlot, writeSlot])
 
   useEffect(() => {
     if (!quote || expired) return

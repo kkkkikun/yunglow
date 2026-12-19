@@ -1,3 +1,4 @@
+import { studioEntry, studioUrl } from './studio'
 import {
   ArrowUpRight,
   Check,
@@ -10,7 +11,8 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { loadExperience, productSkus, revokeExperience } from './api'
-import CameraPreview, { type SnapshotRef } from './CameraPreview'
+import CameraPreview, { type SnapshotRef, type StillCaptureRef } from './CameraPreview'
+import type { HandSwipeDirection } from './tryon/handSwipe'
 import { requestSnapshot } from './share/capture'
 import { TryOnPosterShare } from './share/TryOnPosterShare'
 import GarmentOverlay from './tryon/GarmentOverlay'
@@ -33,12 +35,15 @@ import type { Scene, Sku } from './types'
 import { Discover } from './discover/Discover'
 import { useDiscovery } from './discover/useDiscovery'
 import { appearanceFromSelection, type GarmentAppearance } from './tryon/garment'
+import { StorePhotoTryOn } from './tryon/StorePhotoTryOn'
 
 type CatalogSku = Sku & { productName: string }
 type Tab = 'discover' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
 
+const entry = studioEntry(location.search)
+const onsite = entry.view === 'stage'
 const tabs: { id: Tab; label: string; icon: typeof Sparkles }[] = [
-  { id: 'discover', label: '灵感', icon: Sparkles },
+  { id: 'design', label: '定制', icon: Sparkles },
   { id: 'tryon', label: '试穿', icon: RotateCcw },
   { id: 'stylist', label: '搭配', icon: Sparkles },
   { id: 'saved', label: '收藏', icon: Heart },
@@ -48,13 +53,14 @@ const tabs: { id: Tab; label: string; icon: typeof Sparkles }[] = [
 const stageSessionKey = 'yunglow:stage-session'
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<Tab>('discover')
+  const [activeTab, setActiveTab] = useState<Tab>(entry.view === 'stage' ? 'tryon' : entry.view)
   const [scenes, setScenes] = useState<Scene[]>([])
   const [skus, setSkus] = useState<CatalogSku[]>([])
   const [saved, setSaved] = useState<Scene[]>([])
-  const [selectedSku, setSelectedSku] = useState('')
-  const [selectedSceneId, setSelectedSceneId] = useState<string | undefined>()
+  const [selectedSku, setSelectedSku] = useState(entry.sku)
+  const [selectedSceneId, setSelectedSceneId] = useState<string | undefined>(entry.scene)
   const [tryOnSelection, setTryOnSelection] = useState<Preview | null>(null)
+  const [reopenId, setReopenId] = useState<string>()
   const [savedDesign, setSavedDesign] = useState<SavedDesign | null>(null)
   const [favorites, setFavorites] = useState<Favorite[]>([])
   const [savedAdvice, setSavedAdvice] = useState<Advice | null>(null)
@@ -92,6 +98,7 @@ export default function App() {
   }
 
   function handleSavedDesign(design: SavedDesign) {
+    setReopenId(undefined)
     setSavedDesign(design)
     syncFavorite('design', design.design_id)
   }
@@ -109,8 +116,10 @@ export default function App() {
     syncFavorite('advice', advice.advice_id)
   }
 
-  const [stageMode, setStageMode] = useState(false)
-  const [locked, setLocked] = useState(() => localStorage.getItem(stageSessionKey) !== null)
+  const stageMode = onsite
+  const [locked, setLocked] = useState(
+    () => onsite || localStorage.getItem(stageSessionKey) !== null,
+  )
   const [resetFailed, setResetFailed] = useState(false)
   const readRequest = useRef<AbortController | null>(null)
   const resetRequest = useRef<Promise<void> | null>(null)
@@ -176,46 +185,54 @@ export default function App() {
     }
   }, [applyExperience])
 
-  const resetSession = useCallback(() => {
-    if (resetRequest.current) return
-    localStorage.setItem(stageSessionKey, 'pending')
-    resetFeed()
-    readRequest.current?.abort()
-    setLocked(true)
-    setResetFailed(false)
-    setStageMode(false)
-    setActiveTab('tryon')
-    setScenes([])
-    setSkus([])
-    setSaved([])
-    setSelectedSku('')
-    setSelectedSceneId(undefined)
-    setTryOnSelection(null)
-    setSavedDesign(null)
-    setFavorites([])
-    setSavedAdvice(null)
-    clearSavedAdvice()
-    setError('')
-    setToast('')
-    resetRequest.current = (async () => {
-      try {
-        await revokeExperience()
-        applyExperience(await loadExperience())
-        setFavorites(await listFavorites().catch(() => []))
-        localStorage.removeItem(stageSessionKey)
-        setLoading(false)
-        setLocked(false)
-        setToast('现场体验已清屏，会话已重置')
-      } catch {
-        setResetFailed(true)
-      } finally {
-        resetRequest.current = null
-      }
-    })()
-  }, [applyExperience, resetFeed])
+  const resetSession = useCallback(
+    (starting = false) => {
+      if (resetRequest.current) return
+      localStorage.setItem(stageSessionKey, 'pending')
+      resetFeed()
+      readRequest.current?.abort()
+      setLocked(true)
+      setResetFailed(false)
+
+      if (!starting) setActiveTab('tryon')
+      setScenes([])
+      setSkus([])
+      setSaved([])
+      setSelectedSku(starting ? entry.sku : '')
+      setSelectedSceneId(undefined)
+      setTryOnSelection(null)
+      setSavedDesign(null)
+      setFavorites([])
+      setSavedAdvice(null)
+      clearSavedAdvice()
+      setError('')
+      setToast('')
+      resetRequest.current = (async () => {
+        try {
+          await revokeExperience()
+          if (onsite && !starting) {
+            location.replace('/#display')
+            return
+          }
+          applyExperience(await loadExperience())
+          if (!onsite) {
+            setFavorites(await listFavorites().catch(() => []))
+            localStorage.removeItem(stageSessionKey)
+          }
+          setLoading(false)
+          setLocked(false)
+        } catch {
+          setResetFailed(true)
+        } finally {
+          resetRequest.current = null
+        }
+      })()
+    },
+    [applyExperience, resetFeed],
+  )
 
   useEffect(() => {
-    if (localStorage.getItem(stageSessionKey) !== null) resetSession()
+    if (onsite || localStorage.getItem(stageSessionKey) !== null) resetSession(true)
     else void refresh()
 
     function restoreAfterBack(event: PageTransitionEvent) {
@@ -229,6 +246,7 @@ export default function App() {
   }, [refresh, resetSession])
 
   function navigate(tab: Tab) {
+    if (tab !== activeTab) setReopenId(undefined)
     if (stageMode && tab !== 'tryon') {
       resetSession()
       window.scrollTo({ top: 0 })
@@ -240,11 +258,24 @@ export default function App() {
 
   function toggleStageMode() {
     if (stageMode) resetSession()
-    else {
-      localStorage.setItem(stageSessionKey, 'pending')
-      setStageMode(true)
-    }
+    else location.assign(studioUrl('stage', selectedSku))
   }
+
+  useEffect(() => {
+    if (!stageMode || locked) return
+    let timer: number
+    function restart() {
+      clearTimeout(timer)
+      timer = window.setTimeout(() => resetSession(), 90000)
+    }
+    restart()
+    const events = ['pointerdown', 'keydown', 'touchstart']
+    events.forEach((e) => window.addEventListener(e, restart))
+    return () => {
+      clearTimeout(timer)
+      events.forEach((e) => window.removeEventListener(e, restart))
+    }
+  }, [stageMode, locked, resetSession, selectedSku])
 
   useEffect(() => {
     if (!toast) return
@@ -259,8 +290,8 @@ export default function App() {
   const selectedDesign = useMemo(() => {
     if (!selectedSku) return null
     if (tryOnSelection?.sku.sku_id === selectedSku) return selectionFor(tryOnSelection)
-    return { sku_id: selectedSku, craft_id: null, scene_id: null }
-  }, [selectedSku, tryOnSelection])
+    return { sku_id: selectedSku, craft_id: null, scene_id: selectedSceneId ?? null }
+  }, [selectedSku, tryOnSelection, selectedSceneId])
   const activePreview = tryOnSelection?.sku.sku_id === selectedSku ? tryOnSelection : null
   const matchingSavedId = matchingSavedDesignId(savedDesign, selectedDesign)
   const favoriteProductIds = useMemo(
@@ -290,7 +321,7 @@ export default function App() {
           <h2>现场体验已暂停</h2>
           <p>{resetFailed ? '会话清理未完成，请联网后重试。' : '正在清理现场会话…'}</p>
           {resetFailed && (
-            <button className="button button-dark" onClick={resetSession}>
+            <button className="button button-dark" onClick={() => resetSession(false)}>
               重试会话清理
             </button>
           )}
@@ -301,68 +332,40 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      <header className="topbar">
-        <button className="wordmark" onClick={() => navigate('discover')} aria-label="暖绒首页">
-          <span className="brand-seal">Y</span>
+      {!stageMode && (
+        <header className="studio-head">
+          <a href="/" aria-label="返回首页">
+            ERDOS
+          </a>
           <span>
-            暖绒<span className="brand-en">YUNGLOW</span>
+            {activeTab === 'discover'
+              ? '穿搭灵感'
+              : tabs.find((t) => t.id === activeTab)?.label}{' '}
+            · 演示体验
           </span>
-        </button>
-        <div className="topbar-note">
-          <span className="status-seed" /> 一点灵感，慢慢变成喜欢的样子
-        </div>
-        <button
-          className="avatar-button"
-          aria-label="个人中心"
-          onClick={() => navigate('profile')}
-        >
-          <UserRound size={19} />
-        </button>
-      </header>
-
-      {mockMode && (
-        <div className="mode-banner">
-          <span>演示环境</span> 当前展示隔离测试数据，不代表授权商品或真实报价
-        </div>
+          <a href="/#profile" aria-label="个人中心">
+            <UserRound size={19} />
+          </a>
+        </header>
+      )}
+      {!stageMode && (
+        <nav className="desktop-tabs" aria-label="主导航">
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              className={activeTab === id ? 'tab active' : 'tab'}
+              onClick={() => navigate(id)}
+            >
+              <Icon size={17} strokeWidth={1.8} />
+              {label}
+            </button>
+          ))}
+        </nav>
       )}
 
-      <section className="welcome-row">
-        <div>
-          <p className="eyebrow">A SOFTER WAY TO FIND YOUR STYLE</p>
-          <h1>
-            {activeTab === 'discover' ? (
-              <>
-                今天，想穿得
-                <br className="mobile-break" />
-                松弛一点吗？
-              </>
-            ) : activeTab === 'design' ? (
-              '直接选款与定制'
-            ) : (
-              tabs.find((tab) => tab.id === activeTab)?.label
-            )}
-          </h1>
-          <p className="welcome-copy">从一抹颜色开始，找到适合此刻的自己。</p>
-        </div>
-        <div className="date-chip">
-          <span>今日灵感</span>
-          <strong>慢一点，也很好</strong>
-        </div>
-      </section>
-
-      <nav className="desktop-tabs" aria-label="主导航">
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={activeTab === id ? 'tab active' : 'tab'}
-            onClick={() => navigate(id)}
-          >
-            <Icon size={17} strokeWidth={1.8} />
-            {label}
-          </button>
-        ))}
-      </nav>
-
+      {entry.sku && !loading && !error && !skus.some((s) => s.sku_id === entry.sku) && (
+        <p role="alert">原商品不可用，请重新选择后核对报价。</p>
+      )}
       {error && (
         <div className="error-card" role="alert">
           <span>{error}</span>
@@ -371,7 +374,7 @@ export default function App() {
           </button>
         </div>
       )}
-      {activeTab !== 'design' && loading ? (
+      {loading ? (
         <div className="loading-state">
           <span className="loader" />
           正在为你准备灵感
@@ -397,13 +400,17 @@ export default function App() {
             <DesignPanel
               initialSkuId={selectedSku || undefined}
               initialSceneId={selectedSceneId}
-              savedDesignId={matchingSavedId}
+              draft={activePreview ?? undefined}
+              savedDesignId={reopenId ?? matchingSavedId}
               onSaved={handleSavedDesign}
               favoritedProductIds={favoriteProductIds}
               onToggleProductFavorite={(productId) => toggleFavorite('product', productId)}
               onTryOn={(preview: Preview) => {
                 setSelectedSku(preview.sku.sku_id)
+                setReopenId(undefined)
+                setSelectedSceneId(preview.scene_id ?? undefined)
                 setTryOnSelection(preview)
+                window.scrollTo(0, 0)
                 setActiveTab('tryon')
               }}
             />
@@ -415,12 +422,13 @@ export default function App() {
               designSelection={tryOnSelection}
               onSelect={(skuId) => {
                 setSelectedSku(skuId)
+                setSelectedSceneId(undefined)
                 setTryOnSelection(null)
               }}
               onToast={setToast}
               stageMode={stageMode}
               onToggleStage={toggleStageMode}
-              onFinishStage={resetSession}
+              onFinishStage={() => resetSession()}
             />
           )}
           {(activeTab === 'stylist' || (activeTab === 'tryon' && !stageMode)) && (
@@ -449,6 +457,12 @@ export default function App() {
               savedDesign={savedDesign}
               savedAdvice={savedAdvice}
               onSelect={selectSku}
+              onReopen={(id) => {
+                navigate('design')
+                setTryOnSelection(null)
+                setSelectedSceneId(undefined)
+                setReopenId(id)
+              }}
               onRemove={toggleFavorite}
             />
           )}
@@ -465,18 +479,20 @@ export default function App() {
         <span>YUNGLOW · 暖绒</span>
         <span>把温柔，穿在日常里</span>
       </footer>
-      <nav className="mobile-tabs" aria-label="主导航">
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={activeTab === id ? 'mobile-tab active' : 'mobile-tab'}
-            onClick={() => navigate(id)}
-          >
-            <Icon size={20} strokeWidth={1.8} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
+      {!stageMode && (
+        <nav className="mobile-tabs" aria-label="主导航">
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              className={activeTab === id ? 'mobile-tab active' : 'mobile-tab'}
+              onClick={() => navigate(id)}
+            >
+              <Icon size={20} strokeWidth={1.8} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
       {toast && (
         <div className="toast" role="status">
           {toast}
@@ -496,7 +512,7 @@ function TryOn({
   onToggleStage,
   onFinishStage,
 }: {
-  skus: Sku[]
+  skus: CatalogSku[]
   selected?: CatalogSku
   designSelection: Preview | null
   onSelect: (id: string) => void
@@ -516,7 +532,7 @@ function TryOn({
   const color = activeDesignSelection?.sku.swatch_hex ?? selected?.swatch_hex ?? '#a8a18d'
   const selectionKey = activeDesignSelection
     ? `${activeDesignSelection.sku.sku_id}:${activeDesignSelection.craft?.craft_id ?? ''}`
-    : ''
+    : (selected?.sku_id ?? '')
   const baseAppearance = useMemo(
     () =>
       activeDesignSelection
@@ -545,18 +561,41 @@ function TryOn({
         craft: leafCraft ? 'leaf' : 'none',
       }
     }
-    return { skuId: selected?.sku_id, color, craft: leafCraft ? 'leaf' : 'none' }
-  }, [baseAppearance, color, leafCraft, selected?.sku_id])
+    return {
+      skuId: selected?.sku_id,
+      textureUrl: selected?.texture_url,
+      color,
+      craft: leafCraft ? 'leaf' : 'none',
+    }
+  }, [baseAppearance, color, leafCraft, selected?.sku_id, selected?.texture_url])
   const selectedCraft = activeDesignSelection?.craft?.name
   const craftName =
     (leafCraft ? '示意叶纹' : '无叠加') + (selectedCraft ? ` · 定制选择：${selectedCraft}` : '')
   const [garmentVisible, setGarmentVisible] = useState(false)
   const snapshotRef = useRef<SnapshotRef['current']>(null)
+  const stillCaptureRef = useRef<StillCaptureRef['current']>(null)
   const capture = useCallback(
     (signal: AbortSignal) => requestSnapshot(snapshotRef, appearance, signal),
     [appearance],
   )
   const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
+  const handleHandGesture = useCallback(
+    (direction: HandSwipeDirection) => {
+      if (!stageMode || !selected || skus.length < 2) return
+      const currentIndex = skus.findIndex((sku) => sku.sku_id === selected.sku_id)
+      if (currentIndex < 0) return
+      const offset = direction === 'right' ? 1 : -1
+      const next = skus[(currentIndex + offset + skus.length) % skus.length]
+      if (!next || next.sku_id === selected.sku_id) return
+      onSelect(next.sku_id)
+      onToast(direction === 'right' ? '右滑切换到下一款' : '左滑切换到上一款')
+    },
+    [onSelect, onToast, selected, skus, stageMode],
+  )
+  useEffect(() => {
+    const chosen = document.querySelector<HTMLElement>('.sku-list .chosen')
+    if (chosen?.parentElement) chosen.parentElement.scrollTop = chosen.offsetTop
+  }, [selected?.sku_id])
   const capturePose = useCallback((frame: PoseFrame | null) => {
     poseFrameRef.current = frame
     if (!frame) setGarmentVisible(false)
@@ -590,7 +629,7 @@ function TryOn({
           <ShieldCheck size={19} />
           <div>
             <strong>你的影像留在本机</strong>
-            <span>不上传、不保存，也不用于训练。</span>
+            <span>实时镜头仅在浏览器处理，不保存视频。</span>
           </div>
         </div>
       </div>
@@ -599,7 +638,9 @@ function TryOn({
           key={stageMode ? 'stage' : 'personal'}
           onRunningChange={cameraState}
           onPoseFrame={capturePose}
+          onHandGesture={stageMode ? handleHandGesture : undefined}
           snapshotRef={snapshotRef}
+          stillCaptureRef={stillCaptureRef}
           onFinish={stageMode ? onFinishStage : undefined}
           overlay={
             <GarmentOverlay
@@ -630,15 +671,28 @@ function TryOn({
             }
           />
         </div>
+        {import.meta.env.VITE_STORE_HD === 'true' &&
+          stageMode &&
+          selected?.product_id === 'demo-top-charcoal' && (
+            <StorePhotoTryOn
+              key={selectionKey}
+              cameraRef={stillCaptureRef}
+              selectionKey={selectionKey}
+              cameraRunning={cameraRunning}
+            />
+          )}
       </div>
       <div className="tryon-picker">
         <div className="section-heading">
           <div>
             <p className="eyebrow">TEST COLLECTION</p>
-            <h3>选择测试颜色</h3>
+            <h3>商品与配色</h3>
           </div>
-          <span className="tiny-tag">隔离测试商品</span>
+          <span className="tiny-tag">演示目录</span>
         </div>
+        <p className="current-item" aria-live="polite">
+          {selected?.productName} · {selected?.color_name}
+        </p>
         <div className="sku-list">
           {skus.map((sku) => (
             <button
@@ -651,8 +705,10 @@ function TryOn({
                 style={{ backgroundColor: sku.swatch_hex || '#a8a18d' }}
               />
               <span className="sku-copy">
-                <strong>{sku.color_name}</strong>
-                <small>测试色 · {sku.size ?? 'M'}</small>
+                <strong>{sku.productName}</strong>
+                <small>
+                  {sku.color_name} · {sku.size ?? '演示规格'}
+                </small>
               </span>
               {selected?.sku_id === sku.sku_id && <Check size={17} />}
             </button>
@@ -689,6 +745,7 @@ function TryOn({
       <div className="tryon-status">
         <span className={cameraRunning ? 'status-indicator on' : 'status-indicator'} />
         {cameraRunning ? '相机运行中 · 本地姿态识别' : '相机已关闭'}
+        {stageMode && cameraRunning && <span className="gesture-hint">左右挥手切换款式</span>}
         <button className="share-probe" onClick={() => void probeFileShare(onToast)}>
           测试手机文件分享
         </button>
@@ -707,6 +764,7 @@ function Saved({
   savedAdvice,
   onSelect,
   onRemove,
+  onReopen,
 }: {
   favorites: Favorite[]
   scenes: Scene[]
@@ -715,6 +773,7 @@ function Saved({
   savedDesign: SavedDesign | null
   savedAdvice: Advice | null
   onSelect: (sku: Sku) => void
+  onReopen: (id: string) => void
   onRemove: (kind: FavoriteKind, targetId: string) => void
 }) {
   const sceneById = new Map([...scenes, ...saved].map((scene) => [scene.scene_id, scene]))
@@ -812,11 +871,9 @@ function Saved({
                   <span className="tiny-tag">已保存方案</span>
                   <h2>{sku ? `${sku.productName} · ${sku.color_name}` : '已保存的定制方案'}</h2>
                   <p>方案编号：{favorite.target_id}</p>
-                  {sku && (
-                    <button className="link-action" onClick={() => onSelect(sku)}>
-                      查看并试穿 <ChevronRight size={15} />
-                    </button>
-                  )}
+                  <button className="link-action" onClick={() => onReopen(favorite.target_id)}>
+                    重新打开方案 <ChevronRight size={15} />
+                  </button>
                   <button
                     className="saved-remove"
                     onClick={() => onRemove('design', favorite.target_id)}

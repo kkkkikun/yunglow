@@ -4,18 +4,25 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { FilesetResolver, PoseLandmarker, HandLandmarker } from '@mediapipe/tasks-vision'
 import type { PoseFrame } from './tryon/garment'
 import { alignHands, type Hand } from './tryon/hands'
+import { HandSwipeDetector, type HandSwipeDirection } from './tryon/handSwipe'
 import { PoseSmoother } from './tryon/oneEuro'
 
 export type SnapshotRef = {
   current: ((frame: PoseFrame, video: HTMLVideoElement) => void) | null
 }
 
+export type StillCaptureRef = {
+  current: { capture: () => Promise<Blob>; stop: () => void } | null
+}
+
 type Props = {
   onRunningChange?: (running: boolean) => void
   onFinish?: () => void
   onPoseFrame?: (frame: PoseFrame | null) => void
+  onHandGesture?: (direction: HandSwipeDirection) => void
   // 仅在用户请求合成时读取下一次识别所用的视频帧，不持续转交相机流。
   snapshotRef?: SnapshotRef
+  stillCaptureRef?: StillCaptureRef
   overlay?: ReactNode
 }
 type Status = 'idle' | 'starting' | 'running' | 'denied' | 'error'
@@ -24,7 +31,9 @@ export default function CameraPreview({
   onRunningChange,
   onFinish,
   onPoseFrame,
+  onHandGesture,
   snapshotRef,
+  stillCaptureRef,
   overlay,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -38,6 +47,8 @@ export default function CameraPreview({
   const frameRef = useRef<number | null>(null)
   const onPoseFrameRef = useRef(onPoseFrame)
   onPoseFrameRef.current = onPoseFrame
+  const onHandGestureRef = useRef(onHandGesture)
+  onHandGestureRef.current = onHandGesture
   const [status, setStatus] = useState<Status>('idle')
   const [fps, setFps] = useState(0)
   const [medianMs, setMedianMs] = useState(0)
@@ -56,6 +67,7 @@ export default function CameraPreview({
     let seenAt = -Infinity
     let hands: Hand[] = []
     const smoother = new PoseSmoother()
+    const swipeDetector = new HandSwipeDetector()
     const draw = () => {
       const video = videoRef.current
       const canvas = canvasRef.current
@@ -75,8 +87,7 @@ export default function CameraPreview({
           const inferenceStart = performance.now()
           const result = landmarker.detectForVideo(video, inferenceStart)
           const detector = handRef.current
-          if (!result.landmarks.length) hands = []
-          else if (detector && inferenceStart - lastHands >= handInterval.current) {
+          if (detector && inferenceStart - lastHands >= handInterval.current) {
             lastHands = inferenceStart
             try {
               const found = detector.detectForVideo(video, inferenceStart)
@@ -109,6 +120,8 @@ export default function CameraPreview({
               points?.map(({ x, y, z, visibility }) => ({ x, y, z, visibility })) ?? [],
           }
           const frame = alignHands(smoothPose ? smoother.filter(rawFrame) : rawFrame, hands)
+          const gesture = swipeDetector.update(hands[0] ?? null, true, timestamp)
+          if (gesture) onHandGestureRef.current?.(gesture)
           if (detector && handRef.current)
             setHandStatus(frame.hands?.length ? '手腕已定位' : '手部待识别')
           onPoseFrameRef.current?.(frame)
@@ -139,6 +152,7 @@ export default function CameraPreview({
     frameRef.current = requestAnimationFrame(draw)
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+      swipeDetector.reset()
     }
   }, [status, snapshotRef, smoothPose, showPosePoints])
 
@@ -157,10 +171,11 @@ export default function CameraPreview({
     landmarkerRef.current = null
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
+    if (stillCaptureRef) stillCaptureRef.current = null
     if (videoRef.current) videoRef.current.srcObject = null
     const canvas = canvasRef.current
     if (canvas) canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
-  }, [])
+  }, [stillCaptureRef])
 
   const stopCamera = useCallback(() => {
     releaseCamera()
@@ -191,6 +206,35 @@ export default function CameraPreview({
       video.srcObject = stream
       await video.play()
       if (generation !== cameraGeneration.current) return
+      if (stillCaptureRef) {
+        stillCaptureRef.current = {
+          capture: async () => {
+            const currentVideo = videoRef.current
+            if (
+              !currentVideo ||
+              currentVideo.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+              currentVideo.videoWidth < 1 ||
+              currentVideo.videoHeight < 1
+            ) {
+              throw new Error('相机画面尚未就绪，请稍后重试。')
+            }
+            const still = document.createElement('canvas')
+            still.width = currentVideo.videoWidth
+            still.height = currentVideo.videoHeight
+            const context = still.getContext('2d')
+            if (!context) throw new Error('无法读取当前相机画面。')
+            context.drawImage(currentVideo, 0, 0)
+            const blob = await new Promise<Blob | null>((resolve) =>
+              still.toBlob(resolve, 'image/jpeg', 0.92),
+            )
+            still.width = 0
+            still.height = 0
+            if (!blob) throw new Error('相机画面转换失败。')
+            return blob
+          },
+          stop: stopCamera,
+        }
+      }
       const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
       if (generation !== cameraGeneration.current) return
       let landmarker: PoseLandmarker
