@@ -675,7 +675,7 @@ def compose_candidates(
     color_order = _color_priority_list(criteria, index)
     color_rank = {c: idx for idx, c in enumerate(color_order)}
 
-    def top_pre_rank(r: GarmentRecord) -> tuple[int, int, str]:
+    def top_pre_rank(r: GarmentRecord) -> tuple[int, int, int, str]:
         c_pos = color_rank.get(r.color, 999)
         cat_pos = 0
         if criteria.occasion and criteria.occasion in OCCASION_PROFILES:
@@ -683,7 +683,8 @@ def compose_candidates(
             cat_pos = (
                 oc_tops.index(r.short_category) if r.short_category in oc_tops else len(oc_tops)
             )
-        return (c_pos, cat_pos, r.id)
+        gender_tie = 0 if r.gender == "女款" else 1
+        return (c_pos, cat_pos, gender_tie, r.id)
 
     top_pool.sort(key=top_pre_rank)
 
@@ -746,8 +747,15 @@ def compose_candidates(
     if not candidates:
         return []
 
-    # 按基础总分降序排列，然后用贪心多样性选择器选出差异化最优的 limit 套
-    candidates.sort(key=lambda c: (-c.score.total, c.top.id, c.bottom.id if c.bottom else ""))
+    # 按基础总分降序排列，平分时避免 ASCII 字典序 M < W 导致未指定性别全偏男款
+    candidates.sort(
+        key=lambda c: (
+            -c.score.total,
+            0 if c.top.gender == "女款" else 1,
+            c.top.id,
+            c.bottom.id if c.bottom else "",
+        )
+    )
     selected: list[CandidateOutfit] = []
     used_combo_sigs: set[tuple[str, str | None]] = set()
     used_top_cats: set[str] = set()

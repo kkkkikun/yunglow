@@ -803,13 +803,33 @@ def execute_stylist_turn(
     )
 
     if should_try_agent:
+        compact_previous = [
+            {
+                "rank": o.rank,
+                "outfit_id": o.outfit_id,
+                "title": o.title,
+                "top_sample_id": o.tryon.top_id,
+                "bottom_sample_id": o.tryon.bottom_id,
+                "items": [
+                    {
+                        "slot": it.slot,
+                        "sample_id": it.sample_id,
+                        "gender": it.gender,
+                        "category": it.category,
+                        "color": it.color,
+                    }
+                    for it in o.items
+                ],
+            }
+            for o in previous_outfits[:6]
+        ]
         deps = StylistToolDeps(
             user_id=user_id,
             catalog_index=index,
             criteria=criteria,
             user_preferences=user_prefs,
             conversation_summary=recent_messages,
-            previous_outfits=[o.model_dump() for o in previous_outfits],
+            previous_outfits=compact_previous,
             active_state=new_state,
             max_tool_calls=active_settings.agent_max_tool_calls,
         )

@@ -259,7 +259,7 @@ def create_stylist_agent(
     return agent
 
 
-def build_openai_compatible_model(settings: Settings) -> OpenAIChatModel:
+def build_openai_compatible_model(settings: Settings) -> tuple[OpenAIChatModel, AsyncOpenAI]:
     """按配置构建 OpenAI Compatible 模型实例（支持 DeepSeek / Qwen / 通用网关 / 本地模型）。"""
     api_base = settings.resolved_agent_api_base
     api_key = settings.resolved_agent_api_key
@@ -274,11 +274,12 @@ def build_openai_compatible_model(settings: Settings) -> OpenAIChatModel:
         default_headers={"User-Agent": "YUNGLOW-Stylist-Agent/2.0"},
     )
     provider = OpenAIProvider(openai_client=client)
-    return OpenAIChatModel(
+    model = OpenAIChatModel(
         model_name=model_name,
         provider=provider,
         settings=ModelSettings(temperature=settings.agent_temperature),
     )
+    return model, client
 
 
 def _build_user_turn_prompt(
@@ -333,7 +334,11 @@ def run_stylist_agent_sync(
             raise StylistAgentError("not_configured", "模型未配置")
 
     agent = create_stylist_agent(mode=mode, retries=settings.agent_max_retries)
-    model = model_override or build_openai_compatible_model(settings)
+    client: AsyncOpenAI | None = None
+    if model_override is not None:
+        model: Model = model_override
+    else:
+        model, client = build_openai_compatible_model(settings)
     user_prompt = _build_user_turn_prompt(message=message, limit=limit, deps=deps, mode=mode)
     limits = UsageLimits(
         request_limit=settings.agent_max_steps,
@@ -344,16 +349,20 @@ def run_stylist_agent_sync(
     started = time.perf_counter()
 
     async def _execute():
-        return await asyncio.wait_for(
-            agent.run(
-                user_prompt,
-                deps=deps,
-                model=model,
-                usage_limits=limits,
-                model_settings=ModelSettings(temperature=settings.agent_temperature),
-            ),
-            timeout=settings.agent_timeout,
-        )
+        try:
+            return await asyncio.wait_for(
+                agent.run(
+                    user_prompt,
+                    deps=deps,
+                    model=model,
+                    usage_limits=limits,
+                    model_settings=ModelSettings(temperature=settings.agent_temperature),
+                ),
+                timeout=settings.agent_timeout,
+            )
+        finally:
+            if client is not None:
+                await client.close()
 
     try:
         result = asyncio.run(_execute())
