@@ -15,6 +15,7 @@ from discovery.routes import router as discovery_router
 from merchant.routes import router as merchant_router
 from merchant.service import seed_catalog
 from orders.routes import router as orders_router
+from stylist.agent_routes import router as stylist_agent_router
 from stylist.outfits import router as outfits_router
 from stylist.routes import router as stylist_router
 
@@ -35,8 +36,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(discovery_router, prefix="/api/v1")
     app.include_router(orders_router, prefix="/api/v1")
     app.include_router(profile_router, prefix="/api/v1")
-    app.include_router(stylist_router, prefix="/api/v1")
+    # 静态路径（如 /stylist/capabilities、/stylist/recommend）必须在 /stylist/{advice_id} 之前注册
+    app.include_router(stylist_agent_router, prefix="/api/v1")
     app.include_router(outfits_router, prefix="/api/v1")
+    app.include_router(stylist_router, prefix="/api/v1")
     app.include_router(merchant_router, prefix="/api/v1")
 
     @app.middleware("http")
@@ -66,6 +69,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "REVIEW_REQUIRED": "商品尚未通过发布审核",
             "REQUOTE": "商品信息已变化，请重新报价",
             "SOLD_OUT": "商品当前不可购买",
+            "CATALOG_UNAVAILABLE": "样衣目录暂时不可用，请稍后重试",
         }.get(code, "请求无法完成")
         return error_response(
             exception.status_code,
