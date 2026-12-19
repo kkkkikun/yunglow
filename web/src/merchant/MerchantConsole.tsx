@@ -84,10 +84,10 @@ function LoginPanel({
   return (
     <main className="merchant-login-shell">
       <a className="merchant-back" href="/">
-        返回暖绒体验
+        返回 ERDOS 体验
       </a>
       <section className="merchant-login-card">
-        <div className="merchant-mark">Y</div>
+        <div className="merchant-logo" role="img" aria-label="ERDOS Cashmere" />
         <p className="merchant-eyebrow">MERCHANT CONSOLE</p>
         <h1>商家工作台</h1>
         <p className="merchant-login-copy">登录后管理商品资料，并核对顾客的演示订单。</p>
@@ -287,12 +287,8 @@ export function MerchantConsole() {
   return (
     <main className="merchant-shell">
       <aside className="merchant-rail">
-        <a className="merchant-brand" href="/" aria-label="返回暖绒">
-          <span>Y</span>
-          <span>
-            <strong>暖绒</strong>
-            <small>MERCHANT CONSOLE</small>
-          </span>
+        <a className="merchant-brand" href="/" aria-label="返回 ERDOS">
+          <span className="merchant-logo" role="img" aria-label="ERDOS Cashmere" />
         </a>
         <p className="merchant-rail-title">WORKSPACE</p>
         <nav className="merchant-rail-nav" aria-label="后台功能">

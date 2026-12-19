@@ -292,3 +292,24 @@ def test_design_rejects_unpublished_scene(tmp_path, monkeypatch):
         )
 
     assert response.status_code == 422
+
+
+def test_concurrent_stage_cleanup_is_idempotent(db):
+    """大屏重复清场时，两个请求都应成功且原会话不可复用。"""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from core.sessions import active_user_id
+
+    token, _, _ = create_or_reuse_session(db, None, 24)
+    engine = db.get_bind()
+    ready = Barrier(6)
+
+    def finish(_):
+        with Session(engine) as session:
+            ready.wait(timeout=5)
+            revoke_session(session, token)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(finish, range(6)))
+    assert active_user_id(db, token) is None

@@ -3,6 +3,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
 from core.models import SessionRevocation, UserSession
@@ -65,5 +66,9 @@ def revoke_session(db: Session, token: str | None) -> None:
         return
     token_hash = digest_token(token)
     if db.get(UserSession, token_hash):
-        db.merge(SessionRevocation(token_hash=token_hash))
+        db.execute(
+            insert(SessionRevocation)
+            .values(token_hash=token_hash)
+            .on_conflict_do_nothing(index_elements=["token_hash"])
+        )
         db.commit()
