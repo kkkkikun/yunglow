@@ -273,6 +273,7 @@ async def _run_agent_stream(
                     elif isinstance(ev, PartStartEvent) and isinstance(ev.part, ToolCallPart):
                         if ev.part.tool_name == "final_result":
                             in_final_result = True
+                            reply_extractor = IncrementalReplyExtractor()
                             yield (
                                 "sse",
                                 format_sse(
@@ -296,6 +297,8 @@ async def _run_agent_stream(
                                             },
                                         ),
                                     )
+                        else:
+                            in_final_result = False
                     elif isinstance(ev, FinalResultEvent):
                         in_final_result = True
                     elif (
