@@ -509,33 +509,29 @@
   line-height: 1.8;
   margin: 8px 0;
 }
+
 .editorialPic {
   display: block;
   width: 100%;
-  aspect-ratio: 852/1040;
-  background: url(/art/DSC02757.webp) center/cover no-repeat;
+  aspect-ratio: 4/5;
   position: relative;
+  background: #edeae4;
+  overflow: hidden;
 }
-.editorialPic svg {
-  position: absolute;
-  left: 65%;
-  top: 34%;
-  border: 1px solid white;
-  border-radius: 50%;
-  color: white;
+.editorialPic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
 }
 .editorialPic small {
   position: absolute;
+  left: 12px;
   bottom: 12px;
-  left: 15px;
+  background: #16191188;
   color: white;
-  background: #0004;
-  padding: 3px;
-  letter-spacing: 0;
-}
-.customPic {
-  background-size: cover;
-  background-position: center;
+  padding: 4px 8px;
+  letter-spacing: 0.08em;
 }
 .inspireLink {
   padding: 16px var(--pad);
@@ -543,43 +539,86 @@
 .inspireLink .editorialPic {
   width: 40%;
   aspect-ratio: 1.3;
+  background: url(/art/featured-08.webp) left center/cover;
+}
+.edition .edit-toolbar {
+  max-width: 1050px;
+  margin: auto;
+  justify-content: space-between;
+}
+.edit-toolbar button {
+  color: #979b95;
+}
+.edit-toolbar button[aria-pressed='true'] {
+  color: var(--forest);
 }
 .stories article {
-  margin-bottom: 26px;
+  min-width: 0;
+  margin-bottom: 24px;
 }
 .stories .lineTitle {
-  padding-bottom: 0;
+  padding: 14px var(--pad);
+  gap: 12px;
 }
 .stories h2 {
   margin-right: auto;
 }
-.stories .openRow,
-.stories article > p {
-  padding-inline: var(--pad);
+.stories .openRow {
+  padding: 10px var(--pad);
+  gap: 10px;
 }
 .stories .openRow img {
-  width: 20%;
+  width: 44px;
   aspect-ratio: 1;
   object-fit: cover;
 }
-.stories span svg {
-  display: inline;
+.stories strong {
+  font-weight: 400;
+  font-size: 13px;
+  color: #52594e;
+}
+.stories .openRow span {
+  background: none;
+  color: var(--forest);
+  padding: 0;
+  gap: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.stories.duo {
+  gap: 18px 10px;
+  padding: 0 12px;
+}
+.duo article {
+  margin: 0;
 }
 .duo .lineTitle {
-  padding: 0;
-  flex-wrap: wrap;
-  gap: 3px;
+  padding: 10px 0;
+  gap: 6px;
 }
 .duo h2 {
   font-size: 15px;
-  width: 100%;
 }
 .duo .openRow {
-  padding: 6px;
+  padding: 6px 0;
+  gap: 4px;
 }
+.duo .openRow img {
+  width: 30px;
+}
+.duo .openRow strong,
 .duo .openRow span {
-  font-size: 12px;
-  padding: 3px 9px;
+  font-size: 11px;
+}
+.duo .editorialPic small {
+  left: 6px;
+  bottom: 6px;
+  font-size: 10px;
+}
+@media (max-width: 380px) {
+  .duo .openRow strong {
+    display: none;
+  }
 }
 .blank,
 .more {

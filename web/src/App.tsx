@@ -19,7 +19,6 @@ import {
   SlidersHorizontal,
   Image as PhotoIcon,
   Share,
-  Plus,
   X,
 } from 'lucide-react'
 import { loadExperience, revokeExperience } from './api'
@@ -57,6 +56,15 @@ const paths = [
   'display',
 ]
 const tabs = ['首页', '虚拟试穿', '穿搭灵感', '我的衣橱']
+// 演示场景按 ID 选图，推荐重排时保留原有商品关联。
+const looksByScene: Record<string, [string, string]> = {
+  'test-scene-a-blue-casual': [photos[7], '湖蓝日常'],
+  'test-scene-b-camel-formal': [photos[6], '燕麦通勤'],
+  'test-scene-z-blue-formal': [photos[2], '丝巾轻搭'],
+  'test-scene-c-camel-casual': [photos[1], '咖色拼条'],
+  'test-scene-d-blue-studio': [photos[0], '奶白翻领'],
+  'test-scene-e-camel-studio': [photos[4], '浅杏午后'],
+}
 const stageKey = 'yunglow:stage-session'
 function page() {
   return Math.max(0, paths.indexOf(location.hash.slice(1) || location.pathname.slice(1)))
@@ -453,17 +461,17 @@ export default function App() {
   }
   const stories = mock
     ? [
-        { id: 'camel', title: '驼色通勤穿搭', sku: 'camel', url: shot(2757) },
-        { id: 'blue', title: '雾蓝周末', sku: 'blue', url: photos[4] },
+        { id: 'camel', title: '驼色通勤穿搭', sku: 'camel', url: photos[6] },
+        { id: 'blue', title: '雾蓝周末', sku: 'blue', url: photos[7] },
         { id: 'ivory', title: '日光与奶白', sku: 'ivory', url: photos[0] },
       ]
     : data.scenes
         .filter((s) => all.some((i) => i.id === s.hotspots[0]?.sku_id))
         .map((s) => ({
           id: s.scene_id,
-          title: s.tags.join(' · '),
+          title: looksByScene[s.scene_id]?.[1] ?? s.tags.join(' · '),
           sku: s.hotspots[0].sku_id,
-          url: s.image_url,
+          url: looksByScene[s.scene_id]?.[0] ?? s.image_url,
         }))
   async function react(id: string, like: boolean, i: Item) {
     const s = data.scenes.find((s) => s.scene_id === id)
@@ -943,13 +951,13 @@ export default function App() {
           {p === 5 && (
             <>
               {menu}
-              <div className="lineTitle">
+              <div className="lineTitle edit-toolbar">
                 <em>The Edit</em>
                 <div>
-                  <button onClick={() => view(false)} aria-label="大图">
+                  <button onClick={() => view(false)} aria-pressed={!grid} aria-label="大图">
                     <PhotoIcon />
                   </button>
-                  <button onClick={() => view(true)} aria-label="双列">
+                  <button onClick={() => view(true)} aria-pressed={grid} aria-label="双列">
                     <LayoutGrid />
                   </button>
                 </div>
@@ -961,12 +969,14 @@ export default function App() {
                   return (
                     <article key={s.id}>
                       <button
-                        className={'editorialPic ' + (s.url ? 'customPic' : '')}
+                        className="editorialPic"
+                        aria-label={s.title + '，查看关联商品'}
                         onClick={() => select(i, false, s.id)}
-                        style={s.url ? { backgroundImage: 'url(' + s.url + ')' } : {}}
                       >
-                        <Plus />
-                        <small>{s.url && mock ? '搭配参考' : 'AI 搭配灵感图'}</small>
+                        <img src={s.url} alt={s.title} loading="lazy" />
+                        <small>
+                          {mock || looksByScene[s.id] ? '穿搭参考' : 'AI 搭配灵感图'}
+                        </small>
                       </button>
                       <div className="lineTitle">
                         <h2>{s.title}</h2>
@@ -977,10 +987,10 @@ export default function App() {
                         </button>
                         <button onClick={() => react(s.id, false, i)}>跳过</button>
                       </div>
-                      <p>{s.sku === 'camel' ? '搭配米白阔腿裤和棕色手袋。' : i.title}</p>
+
                       <button className="openRow" onClick={() => select(i, !i.sku, s.id)}>
-                        <img src={i.detail} />
-                        {!grid && i.title}
+                        <img src={i.detail} alt="" />
+                        <strong>{i.colorName ?? i.title}</strong>
                         <span>
                           {i.sku ? '查看单品' : supports(i) ? '试穿同款' : '查看单品'}{' '}
                           <ArrowUpRight />
