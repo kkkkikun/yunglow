@@ -7,6 +7,7 @@
 - `design.json` 将选款输入保存成不可变方案，并供报价样例引用。
 - `selection.json` 对应设计和搭配请求输入。
 - `quote.json` 表示 10000 分基础价加 500 分工艺费。
+- `outfits.json` 是按文字检索样衣的请求与规则响应，不可据此下单。
 - `advice.json` 是规则建议的响应形状。
 - `order.json` 是演示订单及下单时保存的商品快照。
 - `scenes.json` 提供发现 Feed 使用的隔离 AI 灵感场景和测试 SKU 热点。
