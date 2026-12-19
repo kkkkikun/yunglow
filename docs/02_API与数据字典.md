@@ -32,7 +32,13 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 | PUT · DELETE /me/favorites/{kind}/{id} | | PUT 返回 Favorite，删除 204，均幂等 |
 | POST /designs · GET /designs/{id} | POST 传 Selection | Design，服务端核可生产组合，GET 限本人 |
 | POST /quotes | {design_id} | Quote，校验当前授权、价格、库存、选项 |
-| POST /stylist/outfits | 匿名会话，description 去空白后 1–300 字，limit 可选整数 1–6，默认 3 | 200，返回样衣组合与匹配依据，见下方文字选搭。不创建方案或订单 |
+| POST /stylist/outfits | 匿名会话，description 去空白后 1–300 字，limit 可选整数 1–6，默认 3 | 200，兼容版单轮文字选搭（已修复否定语义、颜色绑定、模型优先级与目录校验）。不创建方案或订单 |
+| POST /stylist/recommend | 匿名会话，`message`（1–500字）、可选 `conversation_id`、`limit`（1–6，默认3）、`constraints`、`request_key` | 200，智能搭配 Agent 推荐（首轮建会话或续聊），返回结构化穿搭组合、造型建议、试穿 ID 与规则回退标识 |
+| POST /stylist/refine | 匿名会话，必传 `conversation_id`、`message`，可选 `target_outfit_id`、`target_rank`、`locked_items`、`constraints`、`action` | 200，多轮定向调整（锁定单品、换色、正式度微调、换一批、回滚上一版） |
+| GET /stylist/outfits/{outfit_id} | | 200，查询本人历史推荐的单套穿搭完整快照（越权返回 404） |
+| GET /stylist/conversations/{conversation_id} | | 200，查询本人多轮对话消息历史、活跃约束上下文与最新方案（越权或过期返回 404） |
+| DELETE /stylist/conversations/{conversation_id} | | 204，删除本人指定对话及其历史方案，供新对话或门店清场使用 |
+| GET /stylist/capabilities | | 200，返回智能搭配运行时、模型配置状态（无密钥）、样衣库统计、21 色与品类覆盖及已注册工具清单 |
 | POST /stylist | Selection，scene_id 可省略 | Advice，服务端校验当前商品、SKU、工艺和已发布场景后保存建议 |
 | GET /stylist/{id} | | 本人 Advice，其他用户不可读 |
 | POST /orders | {quote_id}，必传 Idempotency-Key | 新建 201 或重放 200，返回 Order |
@@ -77,14 +83,15 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 | Order | order_no:text 全局唯一，quote_id:ID 唯一，created_at:time，is_demo 固定 true，status 固定 demo_created，snapshot:Snapshot，内部保留 merchant_id、user_id、幂等键和请求摘要 |
 | Snapshot | product_id、sku_id、design_id:ID，name、fabric、size、color_name、swatch_hex、photo_url:text（不可覆盖资产地址），craft_id:ID?、craft_name、position:text?、embroidery_text、embroidery_position、embroidery_color:text?，product_version、base_fen、extra_fen、total_fen:int，currency:CNY。逐值复制，不动态回查 |
 
-## 文字选搭
+## 智能搭配 Agent 与文字选搭
 
-先建立同源匿名会话，向 `/api/v1/stylist/outfits` 提交 [请求与响应示例](../contracts/examples/outfits.json) 中的 request。请求不接受照片、价格、商品编号或工具指令。该接口仅检索样衣，不代表可购买 SKU。样衣目录取自仓库 `web/public/garments/catalog.json`，部署 API 时需要保留这份文件和相对路径，更换目录后重启 API。
+提供两套同源匿名会话接口，均严格基于仓库 `web/public/garments/catalog.json` 千件真实羊绒样衣目录，严禁编造样衣 ID、价格、库存或面料克重，所有样衣组合 `sample_only` 恒为 `true`，未绑定商家 SKU 时不得报价或下单：
 
-- `filters` 为 gender、top、bottom、top_color、bottom_color、occasion，未指定为 null。规则识别常见中文关键词，场合支持通勤、休闲、约会，不理解所有否定或复合条件。
-- `items` 按匹配顺序返回，每项包含 top、bottom 和 reason。套装的 bottom 为 null。每件含 sample_id、category、gender、color、preview_url，可按 ID 在试衣间目录定位。只使用可展示、可试穿的样衣。精确条件无匹配时返回空数组。目录不可用返回 503。
-- `sample_only` 恒为 true。source 为 rules 或 model，指需求解析方式。默认 rules，fallback 为 disabled。使用现有 STYLIST_MODE=auto 且模型已配置时，仅将描述和允许的筛选项交给模型，不发送会话、订单或人像。模型无权调用写操作或指定样衣 ID；服务端校验后独立检索。模型成功 fallback 为 null，其他回退原因包括 not_configured、timeout、invalid 和 upstream。
-- 用户描述不写入业务库。启用外部模型前，应告知用户文字将发往所配置的服务。此接口与按已选商品生成发型、妆造和配饰建议的 `POST /stylist` 分开。
+1. **多轮智能搭配 Agent（推荐前端新接入使用）**：`POST /api/v1/stylist/recommend`、`POST /api/v1/stylist/refine`、`GET /api/v1/stylist/outfits/{outfit_id}`、`GET/DELETE /api/v1/stylist/conversations/{conversation_id}`、`GET /api/v1/stylist/capabilities`。完整字段字典、TypeScript 类型、试衣间对接代码和 `curl` 样例见 [智能搭配服务_前端接入指南.md](智能搭配服务_前端接入指南.md) 与 [stylist-recommend.json](../contracts/examples/stylist-recommend.json)。
+   - 运行时采用 Pydantic AI（零默认系统工具，仅注册 12 个只读业务工具），支持通过环境变量切换 DeepSeek / Qwen / OpenAI Compatible 模型；模型未配置、停用、超时、预算超限、循环熔断或输出违反硬约束时 100% 自动回退至确定性规则引擎并返回 `200`（`source="rules"`、`fallback` 标注原因）。
+   - 多轮会话持久化至 SQLite（迁移 `0009_stylist_conversations`），按匿名用户 `user_id` 严格隔离，跨用户访问返回 `404 NOT_FOUND`，支持 `request_key` 幂等防重放及“还是之前那套好”版本快照回滚。
+2. **兼容版单轮文字选搭**：`POST /api/v1/stylist/outfits` 保持既有请求与响应形状不变（对照 [outfits.json](../contracts/examples/outfits.json)），底层已同步升级否定作用域识别、槽位颜色绑定、模型优先融合及样衣目录容错校验（缺字段条目安全跳过，目录完全不可用返回 `503 CATALOG_UNAVAILABLE`）。
+- 用户消息与穿搭方案保存在隔离会话表内（按 `STYLIST_CONVERSATION_TTL_HOURS` 过期，门店清场撤销匿名会话后新用户完全不可读），不涉及支付或真实订单写入。此服务与按已选商品生成单品建议的 `POST /stylist` 保持独立兼容。
 
 ## 联调样例与不变量
 

@@ -1,0 +1,188 @@
+{
+  "note": "隔离测试与规则模式响应样例，样衣 ID 均取自 web/public/garments/catalog.json，仅作试穿预览，不可直接报价或下单。",
+  "POST /api/v1/stylist/recommend": {
+    "request": {
+      "message": "明天要去上班，想穿得温柔一点，喜欢燕麦色，不要裙子",
+      "conversation_id": null,
+      "limit": 3,
+      "constraints": {
+        "gender": "女款",
+        "exclude_categories": ["裙装"],
+        "locked_items": []
+      },
+      "request_key": "demo-req-001"
+    },
+    "response": {
+      "conversation_id": "conv_example_001",
+      "message_id": "msg_example_001",
+      "turn_index": 1,
+      "source": "rules",
+      "fallback": "disabled",
+      "reply": "已结合女款、通勤场景、温柔风格从真实羊绒样衣目录为您组合 3 套可试穿方案，可直接点击方案传入试衣间或继续提出微调。",
+      "intent": {
+        "action": "recommend",
+        "gender": "女款",
+        "top_category": null,
+        "bottom_category": null,
+        "prefer_set": null,
+        "include_categories": [],
+        "exclude_categories": ["裙装"],
+        "top_color": null,
+        "bottom_color": null,
+        "colors": ["燕麦"],
+        "color_families": [],
+        "top_color_tone": null,
+        "bottom_color_tone": null,
+        "general_color_tone": null,
+        "low_saturation": false,
+        "monochrome": false,
+        "exclude_colors": [],
+        "unavailable_colors": [],
+        "occasion": "通勤",
+        "styles": ["温柔"],
+        "exclude_styles": [],
+        "season": null,
+        "formality": "smart_casual",
+        "formality_delta": 0,
+        "requested_limit": null,
+        "target_rank": null,
+        "keep_top": false,
+        "keep_bottom": false,
+        "replace_top": false,
+        "replace_bottom": false,
+        "revert_previous": false,
+        "reroll": false,
+        "is_non_outfit": false,
+        "prompt_injection_detected": false,
+        "conflicts": [],
+        "notes": []
+      },
+      "active_context": {
+        "gender": "女款",
+        "occasion": "通勤",
+        "styles": ["温柔"],
+        "formality": "smart_casual",
+        "excluded_categories": ["裙装"],
+        "excluded_colors": [],
+        "excluded_sample_ids": [],
+        "locked_items": [],
+        "selected_outfit_id": "outfit_example_001",
+        "revision": 1
+      },
+      "outfits": [
+        {
+          "outfit_id": "outfit_example_001",
+          "rank": 1,
+          "title": "燕麦藏青·温柔通勤",
+          "summary": "燕麦羊绒开衫搭配藏青羊绒裤装，通过经典上浅下深对比营造温柔得体的通勤层次。",
+          "reason": "上装选用燕麦羊绒开衫（A款），下装衔接藏青羊绒裤装（A款），整体采用经典上浅下深对比思路，在色温与明暗上形成自然过渡，既兼顾通勤实用度又保留羊绒针织的柔和质感。",
+          "harmony_label": "经典上浅下深对比",
+          "tags": ["女款", "经典上浅下深对比", "通勤", "温柔"],
+          "items": [
+            {
+              "sample_id": "W02-A-C03-S",
+              "slot": "top",
+              "gender": "女款",
+              "category_id": 2,
+              "category": "羊绒开衫",
+              "design": "A",
+              "color_code": "C03",
+              "color": "燕麦",
+              "color_hex": "#D9C6A5",
+              "preview_url": "/garments/preview/W02-A-C03-S.webp",
+              "vton_image_url": "/garments/vton/W02-A-C03-S.jpg",
+              "mask_url": "/garments/masks/W02-A-C03-S.png",
+              "tryon_ready": true,
+              "bound_sku_id": null
+            },
+            {
+              "sample_id": "W06-A-C12-S",
+              "slot": "bottom",
+              "gender": "女款",
+              "category_id": 6,
+              "category": "羊绒裤装",
+              "design": "A",
+              "color_code": "C12",
+              "color": "藏青",
+              "color_hex": "#1F2E4D",
+              "preview_url": "/garments/preview/W06-A-C12-S.webp",
+              "vton_image_url": "/garments/vton/W06-A-C12-S.jpg",
+              "mask_url": "/garments/masks/W06-A-C12-S.png",
+              "tryon_ready": true,
+              "bound_sku_id": null
+            }
+          ],
+          "styling": {
+            "hair": "半扎公主发或自然微卷披发，柔和职场轮廓",
+            "makeup": "清透哑光底妆配暖豆沙裸唇",
+            "accessories": "小巧暖金色耳扣与极简细表带腕表",
+            "shoes": "深棕色或燕麦色平底乐福鞋、尖头低跟短靴",
+            "note": "发型、妆造、配饰与鞋履为搭配文字建议，不含对应商品编号。"
+          },
+          "color_alternatives": [
+            {
+              "slot": "top",
+              "sample_id": "W02-A-C01-S",
+              "color_code": "C01",
+              "color": "本白",
+              "color_hex": "#F5F1E8",
+              "preview_url": "/garments/preview/W02-A-C01-S.webp"
+            },
+            {
+              "slot": "top",
+              "sample_id": "W02-A-C02-S",
+              "color_code": "C02",
+              "color": "米白",
+              "color_hex": "#EFE6D8",
+              "preview_url": "/garments/preview/W02-A-C02-S.webp"
+            }
+          ],
+          "tryon": {
+            "ready": true,
+            "mode": "outfit",
+            "top_id": "W02-A-C03-S",
+            "bottom_id": "W06-A-C12-S",
+            "sample_ids": ["W02-A-C03-S", "W06-A-C12-S"]
+          },
+          "score": {
+            "total": 97.6,
+            "hard_constraint_match": 30.0,
+            "color_harmony": 22.8,
+            "occasion_match": 18.0,
+            "style_match": 11.2,
+            "preference_match": 4.0,
+            "completeness": 6.0,
+            "diversity_bonus": 5.6,
+            "repeat_penalty": 0.0,
+            "harmony_rule": "经典上浅下深对比"
+          },
+          "sample_only": true
+        }
+      ],
+      "suggestions": ["上衣不变，裤子换成深色", "再正式一点", "第二套不错，换成蓝色系看看"],
+      "warnings": [],
+      "sample_only": true,
+      "usage": {
+        "runtime": "rules_engine",
+        "provider": "local_rules",
+        "model": null,
+        "steps": 0,
+        "tool_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "latency_ms": 18,
+        "tools_invoked": []
+      },
+      "created_at": "2026-12-19T05:00:00Z"
+    }
+  },
+  "POST /api/v1/stylist/refine": {
+    "request": {
+      "conversation_id": "conv_example_001",
+      "message": "第一套不错，上衣不变，裤子换成深色",
+      "target_rank": 1,
+      "limit": 3
+    }
+  }
+}
