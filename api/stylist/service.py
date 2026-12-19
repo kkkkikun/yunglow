@@ -1054,6 +1054,23 @@ def get_capabilities(settings: Settings | None = None) -> CapabilitiesResponse:
                 "reroll",
                 "revert",
             ],
+            "streaming": {
+                "enabled": True,
+                "protocol": "sse",
+                "endpoints": [
+                    "POST /api/v1/stylist/recommend/stream",
+                    "POST /api/v1/stylist/refine/stream",
+                ],
+                "events": [
+                    "meta",
+                    "status",
+                    "tool_start",
+                    "tool_end",
+                    "reply_delta",
+                    "result",
+                    "done",
+                ],
+            },
         },
         tools=REGISTERED_TOOL_DESCRIPTIONS,
         prompts=list_prompt_assets(),

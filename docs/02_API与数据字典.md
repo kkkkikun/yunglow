@@ -34,7 +34,9 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 | POST /quotes | {design_id} | Quote，校验当前授权、价格、库存、选项 |
 | POST /stylist/outfits | 匿名会话，description 去空白后 1–300 字，limit 可选整数 1–6，默认 3 | 200，兼容版单轮文字选搭（已修复否定语义、颜色绑定、模型优先级与目录校验）。不创建方案或订单 |
 | POST /stylist/recommend | 匿名会话，`message`（1–500字）、可选 `conversation_id`、`limit`（1–6，默认3）、`constraints`、`request_key` | 200，智能搭配 Agent 推荐（首轮建会话或续聊），返回结构化穿搭组合、造型建议、试穿 ID 与规则回退标识 |
+| POST /stylist/recommend/stream | 同 `POST /stylist/recommend` | 200，`text/event-stream` SSE 流式推送（`meta` / `status` / `tool_start` / `tool_end` / `reply_delta` / `result` / `done`），`result` 与普通 JSON 响应完全同构 |
 | POST /stylist/refine | 匿名会话，必传 `conversation_id`、`message`，可选 `target_outfit_id`、`target_rank`、`locked_items`、`constraints`、`action` | 200，多轮定向调整（锁定单品、换色、正式度微调、换一批、回滚上一版） |
+| POST /stylist/refine/stream | 同 `POST /stylist/refine` | 200，`text/event-stream` SSE 流式多轮调整，流内异常自动回退规则并保证 `result` 合法 |
 | GET /stylist/outfits/{outfit_id} | | 200，查询本人历史推荐的单套穿搭完整快照（越权返回 404） |
 | GET /stylist/conversations/{conversation_id} | | 200，查询本人多轮对话消息历史、活跃约束上下文与最新方案（越权或过期返回 404） |
 | DELETE /stylist/conversations/{conversation_id} | | 204，删除本人指定对话及其历史方案，供新对话或门店清场使用 |

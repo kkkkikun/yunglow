@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     agent_max_steps: int = Field(default=6, ge=1, le=20)
     agent_max_tool_calls: int = Field(default=10, ge=1, le=30)
     agent_max_tokens: int = Field(default=40000, ge=256, le=128000)
-    agent_timeout: float = Field(default=30.0, gt=0, le=90)
+    agent_timeout: float = Field(default=45.0, gt=0, le=120)
     agent_temperature: float = Field(default=0.3, ge=0.0, le=1.5)
     agent_max_retries: int = Field(default=2, ge=0, le=5)
     stylist_conversation_ttl_hours: int = Field(default=24, ge=1, le=168)
