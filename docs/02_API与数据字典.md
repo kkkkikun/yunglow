@@ -32,6 +32,7 @@ Y09 使用 `GET /feed` 提供手机与大屏共用的隔离测试灵感列表，
 | PUT · DELETE /me/favorites/{kind}/{id} | | PUT 返回 Favorite，删除 204，均幂等 |
 | POST /designs · GET /designs/{id} | POST 传 Selection | Design，服务端核可生产组合，GET 限本人 |
 | POST /quotes | {design_id} | Quote，校验当前授权、价格、库存、选项 |
+| POST /stylist/outfits | 匿名会话，description 去空白后 1–300 字，limit 可选整数 1–6，默认 3 | 200，返回样衣组合与匹配依据，见下方文字选搭。不创建方案或订单 |
 | POST /stylist | Selection，scene_id 可省略 | Advice，服务端校验当前商品、SKU、工艺和已发布场景后保存建议 |
 | GET /stylist/{id} | | 本人 Advice，其他用户不可读 |
 | POST /orders | {quote_id}，必传 Idempotency-Key | 新建 201 或重放 200，返回 Order |
@@ -75,6 +76,15 @@ ID 均为非空不透明字符串，实体主键唯一，同名引用指向相�
 | Advice | advice_id:ID，selection:Selection，hair、makeup、accessories、reason:text，source:model/rules，fallback:disabled/timeout/upstream/invalid/null，仅模型成功为 null，created_at:time |
 | Order | order_no:text 全局唯一，quote_id:ID 唯一，created_at:time，is_demo 固定 true，status 固定 demo_created，snapshot:Snapshot，内部保留 merchant_id、user_id、幂等键和请求摘要 |
 | Snapshot | product_id、sku_id、design_id:ID，name、fabric、size、color_name、swatch_hex、photo_url:text（不可覆盖资产地址），craft_id:ID?、craft_name、position:text?、embroidery_text、embroidery_position、embroidery_color:text?，product_version、base_fen、extra_fen、total_fen:int，currency:CNY。逐值复制，不动态回查 |
+
+## 文字选搭
+
+先建立同源匿名会话，向 `/api/v1/stylist/outfits` 提交 [请求与响应示例](../contracts/examples/outfits.json) 中的 request。请求不接受照片、价格、商品编号或工具指令。该接口仅检索样衣，不代表可购买 SKU。样衣目录取自仓库 `web/public/garments/catalog.json`，部署 API 时需要保留这份文件和相对路径，更换目录后重启 API。
+
+- `filters` 为 gender、top、bottom、top_color、bottom_color、occasion，未指定为 null。规则识别常见中文关键词，场合支持通勤、休闲、约会，不理解所有否定或复合条件。
+- `items` 按匹配顺序返回，每项包含 top、bottom 和 reason。套装的 bottom 为 null。每件含 sample_id、category、gender、color、preview_url，可按 ID 在试衣间目录定位。只使用可展示、可试穿的样衣。精确条件无匹配时返回空数组。目录不可用返回 503。
+- `sample_only` 恒为 true。source 为 rules 或 model，指需求解析方式。默认 rules，fallback 为 disabled。使用现有 STYLIST_MODE=auto 且模型已配置时，仅将描述和允许的筛选项交给模型，不发送会话、订单或人像。模型无权调用写操作或指定样衣 ID；服务端校验后独立检索。模型成功 fallback 为 null，其他回退原因包括 not_configured、timeout、invalid 和 upstream。
+- 用户描述不写入业务库。启用外部模型前，应告知用户文字将发往所配置的服务。此接口与按已选商品生成发型、妆造和配饰建议的 `POST /stylist` 分开。
 
 ## 联调样例与不变量
 

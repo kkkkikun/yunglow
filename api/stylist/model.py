@@ -21,12 +21,6 @@ def get_model_advice(
     craft: dict | None,
     scene: dict | None,
 ) -> dict[str, str]:
-    if settings.stylist_mode == "rules":
-        raise ModelCallError("disabled")
-    if not all((settings.llm_api_base, settings.llm_api_key, settings.llm_model)):
-        raise ModelCallError("not_configured")
-
-    endpoint = f"{settings.llm_api_base.rstrip('/')}/chat/completions"
     context = {
         "product": product.get("name"),
         "color": sku.get("color_name"),
@@ -34,6 +28,29 @@ def get_model_advice(
         "craft": craft.get("name") if craft else None,
         "scene_tags": scene.get("tags", []) if scene else [],
     }
+    advice = request_json(
+        settings,
+        (
+            "你是羊绒穿搭顾问。依据给定商品信息提供简短建议，只输出 JSON 对象，"
+            "且必须包含字符串字段 hair、makeup、accessories、reason。"
+        ),
+        context,
+    )
+    if not isinstance(advice, dict) or any(
+        not isinstance(advice.get(field), str) or not advice[field].strip()
+        for field in REQUIRED_FIELDS
+    ):
+        raise ModelCallError("missing_fields")
+    return {field: advice[field].strip()[:512] for field in REQUIRED_FIELDS}
+
+
+def request_json(settings: Settings, prompt: str, context: dict) -> object:
+    if settings.stylist_mode == "rules":
+        raise ModelCallError("disabled")
+    if not all((settings.llm_api_base, settings.llm_api_key, settings.llm_model)):
+        raise ModelCallError("not_configured")
+
+    endpoint = f"{settings.llm_api_base.rstrip('/')}/chat/completions"
     payload = json.dumps(
         {
             "model": settings.llm_model,
@@ -42,10 +59,7 @@ def get_model_advice(
             "messages": [
                 {
                     "role": "system",
-                    "content": (
-                        "你是羊绒穿搭顾问。依据给定商品信息提供简短建议，只输出 JSON 对象，"
-                        "且必须包含字符串字段 hair、makeup、accessories、reason。"
-                    ),
+                    "content": prompt,
                 },
                 {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
             ],
@@ -86,9 +100,4 @@ def get_model_advice(
     except (KeyError, IndexError, TypeError, json.JSONDecodeError) as error:
         raise ModelCallError("invalid_json") from error
 
-    if not isinstance(advice, dict) or any(
-        not isinstance(advice.get(field), str) or not advice[field].strip()
-        for field in REQUIRED_FIELDS
-    ):
-        raise ModelCallError("missing_fields")
-    return {field: advice[field].strip()[:512] for field in REQUIRED_FIELDS}
+    return advice
