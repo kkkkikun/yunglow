@@ -28,6 +28,7 @@ import { Discover } from './discover/Discover'
 import { useDiscovery } from './discover/useDiscovery'
 import { appearanceFromSelection, type GarmentAppearance } from './tryon/garment'
 import { StoreDisplay } from './store/StoreDisplay'
+import { performStageReset, type StageResetMode } from './store/stageReset'
 
 type CatalogSku = Sku & { productName: string }
 type Tab = 'discover' | 'catalog' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
@@ -116,41 +117,58 @@ export default function App() {
     }
   }, [applyExperience])
 
-  const resetSession = useCallback(() => {
-    if (resetRequest.current) return
-    localStorage.setItem(stageSessionKey, 'pending')
-    resetFeed()
-    readRequest.current?.abort()
-    setLocked(true)
-    setResetFailed(false)
-    setStageMode(false)
-    setStageLive(false)
-    setActiveTab('tryon')
-    setScenes([])
-    setSkus([])
-    setSaved([])
-    setSelectedSku('')
-    setSelectedSceneId(undefined)
-    setTryOnSelection(null)
-    setSavedDesign(null)
-    clearSavedAdvice()
-    setError('')
-    setToast('')
-    resetRequest.current = (async () => {
-      try {
-        await revokeExperience()
-        applyExperience(await loadExperience())
-        localStorage.removeItem(stageSessionKey)
-        setLoading(false)
-        setLocked(false)
-        setToast('现场体验已清屏，会话已重置')
-      } catch {
-        setResetFailed(true)
-      } finally {
-        resetRequest.current = null
-      }
-    })()
-  }, [applyExperience, resetFeed])
+  const runStageReset = useCallback(
+    (mode: StageResetMode) => {
+      if (resetRequest.current) return
+      resetRequest.current = (async () => {
+        try {
+          await performStageReset(mode, {
+            begin: (resetMode) => {
+              localStorage.setItem(stageSessionKey, 'pending')
+              resetFeed()
+              readRequest.current?.abort()
+              setLocked(true)
+              setResetFailed(false)
+              setStageMode(resetMode === 'next-customer')
+              setStageLive(false)
+              setActiveTab('tryon')
+              setScenes([])
+              setSkus([])
+              setSaved([])
+              setSelectedSku('')
+              setSelectedSceneId(undefined)
+              setTryOnSelection(null)
+              setSavedDesign(null)
+              clearSavedAdvice()
+              setError('')
+              setToast('')
+            },
+            revoke: revokeExperience,
+            load: async () => {
+              applyExperience(await loadExperience())
+            },
+            complete: (resetMode) => {
+              localStorage.removeItem(stageSessionKey)
+              setLoading(false)
+              setLocked(false)
+              setToast(
+                resetMode === 'next-customer'
+                  ? '已清屏，等待下一位顾客'
+                  : '现场体验已清屏，会话已重置',
+              )
+            },
+            fail: () => setResetFailed(true),
+          })
+        } finally {
+          resetRequest.current = null
+        }
+      })()
+    },
+    [applyExperience, resetFeed],
+  )
+
+  const resetSession = useCallback(() => runStageReset('exit'), [runStageReset])
+  const finishStageCustomer = useCallback(() => runStageReset('next-customer'), [runStageReset])
 
   useEffect(() => {
     if (localStorage.getItem(stageSessionKey) !== null) resetSession()
@@ -235,7 +253,7 @@ export default function App() {
             onToast={setToast}
             stageMode
             onToggleStage={() => setStageLive(false)}
-            onFinishStage={() => setStageLive(false)}
+            onFinishStage={finishStageCustomer}
           />
         ) : (
           <StoreDisplay
