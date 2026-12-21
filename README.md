@@ -150,7 +150,7 @@ cp -n .env.example .env.local
 pnpm dev
 ```
 
-`.env.example` 默认连接 API。旧环境如显式启用了 `VITE_USE_MOCK`，请先设为 `false` 并重启前端。开发代理将 `/api` 转发到 `127.0.0.1:8000`。姿态模型和 MediaPipe WASM 均从 `web/public` 本地加载，不在运行时访问 CDN。相机需要 localhost 或受信任的 HTTPS 页面；关闭试穿或离开页面会停止相机轨道。
+`.env.example` 默认连接 API。旧环境如显式启用了 `VITE_USE_MOCK`，请先设为 `false` 并重启前端。开发代理将 `/api` 转发到 `127.0.0.1:8000`。姿态模型和 MediaPipe WASM 均从 `web/public` 本地加载，不在运行时访问 CDN。相机需要 localhost 或受信任的 HTTPS 页面；关闭试穿或离开页面会停止相机轨道。门店大屏模式开启相机后，左右挥手可切换款式，手势识别只在浏览器本机处理。
 
 检查在 `web/` 目录执行：
 

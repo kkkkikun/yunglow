@@ -21,6 +21,7 @@ import { acceptedImages, localImage, frameBlob } from './fitting/media'
 import { usePreview, type GestureDirection, type Source } from './fitting/usePreview'
 
 import GarmentPicker from './fitting/GarmentPicker'
+import { StorePhotoTryOn } from './tryon/StorePhotoTryOn'
 import { loadGarmentSamples, tryOnSelection, type GarmentSample } from './fitting/garments'
 import './fitting/garments.css'
 import type { ReactNode } from 'react'
@@ -649,6 +650,22 @@ export default function Mirror({
           </div>
         </div>
       </section>
+      {stage && import.meta.env.VITE_ENABLE_PHOTO_TRYON === 'true' && (
+        <StorePhotoTryOn
+          key={`${selectedSample?.id ?? current.name}:${look.color}:${look.cut}:${look.embroidery}`}
+          selectionKey={`${selectedSample?.id ?? current.name}:${look.color}:${look.cut}:${look.embroidery}`}
+          cameraRunning={source === 'camera' && ready}
+          cameraRef={{
+            current: {
+              capture: async () => {
+                if (!ref.current) throw new Error('相机画面尚未就绪，请稍后重试。')
+                return frameBlob(ref.current)
+              },
+              stop: () => set('sample'),
+            },
+          }}
+        />
+      )}
       {pickerSlot !== null && (
         <GarmentPicker
           samples={samples}

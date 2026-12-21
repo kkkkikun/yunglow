@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from io import BytesIO
 import os
 from pathlib import Path
+import secrets
 from threading import Lock
 
 from fastapi import FastAPI, HTTPException, Request
@@ -20,6 +21,21 @@ WEIGHTS_DIR = Path(os.environ.get("YUNGLOW_VTON_WEIGHTS_DIR", str(ROOT / "var/fa
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 MAX_IMAGE_EDGE = 4096
 VTON_TIMESTEPS = max(10, min(50, int(os.environ.get("YUNGLOW_VTON_TIMESTEPS", "20"))))
+WORKER_TOKEN_ENV = "YUNGLOW_TRYON_WORKER_TOKEN"
+WORKER_TOKEN_HEADER = "x-yunglow-worker-token"
+
+
+def token_valid(provided: str | None, expected: str | None) -> bool:
+    return bool(expected) and secrets.compare_digest(provided or "", expected)
+
+
+def require_worker_token(request: Request) -> None:
+    """推理端点访问控制：未配置令牌时关闭入口，令牌不匹配时拒绝。"""
+    expected = os.environ.get(WORKER_TOKEN_ENV)
+    if not expected:
+        raise HTTPException(status_code=503, detail="WORKER_NOT_CONFIGURED")
+    if not token_valid(request.headers.get(WORKER_TOKEN_HEADER), expected):
+        raise HTTPException(status_code=401, detail="WORKER_UNAUTHORIZED")
 REQUIRED_WEIGHTS = (
     WEIGHTS_DIR / "model.safetensors",
     WEIGHTS_DIR / "dwpose/yolox_l.onnx",
@@ -137,6 +153,7 @@ def health() -> dict[str, object]:
 
 @app.post("/tryon-worker/v1/try-on")
 async def try_on(request: Request) -> Response:
+    require_worker_token(request)
     content_type = request.headers.get("content-type", "").split(";", 1)[0].lower()
     if content_type not in {"image/jpeg", "image/png", "image/webp"}:
         raise HTTPException(status_code=415, detail="UNSUPPORTED_IMAGE")

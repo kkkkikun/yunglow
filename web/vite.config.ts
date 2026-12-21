@@ -1,3 +1,5 @@
+declare const process: { env: Record<string, string | undefined> }
+
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
@@ -24,13 +26,17 @@ export default defineConfig(({ mode }) => {
             })
           },
         },
-        ...(env.VITE_STORE_HD === 'true'
-          ? {
-              '/tryon-worker': {
-                target: 'http://127.0.0.1:8765',
-              },
-            }
-          : {}),
+        '/tryon-worker': {
+          target: 'http://127.0.0.1:8765',
+          configure(proxy) {
+            proxy.on('proxyReq', (proxyRequest) => {
+              // 浏览器不得自带令牌；仅由开发服务器环境注入到本机工作进程。
+              proxyRequest.removeHeader('x-yunglow-worker-token')
+              const token = process.env.YUNGLOW_TRYON_WORKER_TOKEN
+              if (token) proxyRequest.setHeader('X-Yunglow-Worker-Token', token)
+            })
+          },
+        },
       },
     },
     test: {
