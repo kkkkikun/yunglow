@@ -933,6 +933,110 @@ body.phone-frame .desktop-only { display: none !important; }
   box-shadow: 0 24px 60px rgba(0,0,0,0.45);
   transition: filter 0.3s var(--ease), transform 0.35s var(--ease);
 }
+.mirror-garment-ghost.sample-ghost {
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.mirror-sample-outfit {
+  position: absolute;
+  inset: 5% 1%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.mirror-sample-outfit img {
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 12px 18px rgba(0,0,0,0.2));
+}
+.mirror-sample-top { width: 86%; height: 57%; }
+.mirror-sample-bottom { width: 70%; height: 43%; margin-top: -2%; }
+.mirror-sample-single { width: 86%; height: 100%; object-fit: contain; background: transparent; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.2)); }
+.kiosk-garment-preview img.sample-ghost, .poster-card img.sample-ghost { object-fit: contain; padding: 8px; background: var(--surface); }
+
+.sample-library-panel { display: flex; flex-direction: column; gap: 14px; }
+.sample-library-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sample-library-heading h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.sample-library-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.sample-library-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sample-library-actions button { min-height: 44px; }
+.sample-library-note { padding: 11px 12px; border-radius: 12px; background: var(--surface); color: var(--ink-2); font-size: 12px; line-height: 1.6; }
+.sample-selected-item { display: grid; grid-template-columns: 64px minmax(0,1fr) auto; align-items: center; gap: 10px; }
+.sample-selected-item > img { width: 64px; height: 72px; object-fit: contain; border-radius: 10px; background: var(--surface); }
+.sample-selected-item strong, .sample-selected-item span { display: block; }
+.sample-selected-item strong { font-size: 13px; line-height: 1.35; }
+.sample-selected-item span { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.sample-outfit-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sample-outfit-part { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px; border: 1px solid var(--line); border-radius: 12px; text-align: left; background: var(--bg); }
+.sample-outfit-part.active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+.sample-outfit-part img { width: 42px; height: 48px; object-fit: contain; background: var(--surface); border-radius: 7px; }
+.sample-outfit-empty { width: 42px; height: 48px; flex: none; display: grid; place-items: center; border: 1px dashed var(--line-strong); border-radius: 7px; color: var(--muted); font-size: 20px; font-style: normal; }
+.sample-outfit-part span, .sample-outfit-part strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sample-outfit-part span { color: var(--muted); font-size: 10px; }
+.sample-outfit-part strong { margin-top: 3px; font-size: 11px; }
+.sample-color-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
+.sample-color-heading span { color: var(--muted); font-weight: 400; }
+.sample-color-list { display: flex; flex-wrap: wrap; gap: 8px; max-height: 96px; overflow: auto; padding: 2px; }
+.sample-color-dot { width: 44px; height: 44px; min-width: 44px; border: 2px solid #fff; border-radius: 50%; background: var(--sample-color); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; }
+.sample-color-dot.active { box-shadow: 0 0 0 2px var(--ink); }
+.sample-color-dot:focus-visible, .sample-card:focus-visible, .sample-outfit-part:focus-visible { outline: 3px solid #4b7a66; outline-offset: 2px; }
+.sample-vton-note { border-top: 1px solid var(--line); padding-top: 10px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+
+.sample-modal-backdrop { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(17,18,20,0.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.sample-dialog { width: min(100%, 980px); max-height: min(900px, calc(100dvh - 36px)); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,0.65); border-radius: 24px; background: var(--bg); box-shadow: 0 24px 90px rgba(0,0,0,0.28); }
+.sample-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+.sample-dialog-header h2 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -0.02em; }
+.sample-dialog-header p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.sample-dialog-actions { display: flex; gap: 8px; flex: none; }
+.sample-dialog-actions button { min-height: 42px; }
+.sample-dialog-filters { display: flex; flex-direction: column; gap: 10px; padding: 13px 20px; border-bottom: 1px solid var(--line); }
+.sample-filter-top { display: grid; grid-template-columns: minmax(210px,1fr) minmax(150px,220px); gap: 10px; }
+.sample-filter-top input, .sample-filter-top select { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; }
+.sample-segment { display: inline-flex; gap: 4px; width: fit-content; padding: 3px; border-radius: 99px; background: var(--surface); }
+.sample-segment button { min-height: 44px; padding: 0 13px; border-radius: 99px; color: var(--muted); font-size: 12px; }
+.sample-segment button.active { background: var(--bg); color: var(--ink); box-shadow: 0 2px 7px rgba(0,0,0,0.09); }
+.sample-category-row { display: flex; gap: 7px; overflow-x: auto; padding: 1px 1px 4px; scrollbar-width: thin; }
+.sample-category-row button { flex: none; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.sample-category-row button.active { border-color: var(--ink); background: var(--ink); color: #fff; }
+.sample-catalog-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px 0; color: var(--muted); font-size: 12px; }
+.sample-grid { min-height: 170px; flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); align-content: start; gap: 10px; padding: 12px 20px 16px; }
+.sample-card { display: flex; flex-direction: column; width: 100%; height: 204px; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; text-align: left; background: var(--bg); transition: border-color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease); }
+.sample-card:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: 0 9px 24px rgba(0,0,0,0.08); }
+.sample-card.active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+.sample-card-media { position: relative; flex: none; height: 150px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg,#f5f4f0,#efeee9); }
+.sample-card-media img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 8px; object-fit: contain; }
+.sample-card-meta { display: flex; flex: none; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; min-height: 52px; padding: 8px 10px; }
+.sample-card-meta strong, .sample-card-meta span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sample-card-meta strong { color: var(--ink); font-size: 12px; font-weight: 600; }
+.sample-card-meta span { margin-top: 3px; color: var(--muted); font-size: 10px; }
+.sample-card-color { width: 13px; height: 13px; flex: none; border-radius: 50%; border: 1px solid rgba(0,0,0,0.14); background: var(--sample-color); }
+.sample-dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.sample-pagination { display: flex; align-items: center; gap: 8px; }
+.sample-pagination button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
+.sample-pagination button:disabled { opacity: 0.42; cursor: not-allowed; }
+.sample-dialog-empty { grid-column: 1 / -1; display: grid; place-items: center; padding: 44px 12px; color: var(--muted); font-size: 13px; text-align: center; }
+@media (max-width: 700px) {
+  .sample-modal-backdrop { align-items: flex-end; padding: 8px; }
+  .sample-dialog { max-height: 94dvh; border-radius: 22px 22px 14px 14px; }
+  .sample-dialog-header { padding: 15px 14px 12px; }
+  .sample-dialog-header h2 { font-size: 17px; }
+  .sample-dialog-actions { flex-direction: column; }
+  .sample-dialog-actions button { min-height: 44px; padding: 0 10px; font-size: 12px; }
+  .sample-dialog-filters { padding: 10px 14px; }
+  .sample-filter-top { grid-template-columns: minmax(0,1fr) minmax(104px,120px); gap: 7px; }
+  .sample-filter-top input, .sample-filter-top select { min-height: 44px; padding: 0 9px; font-size: 12px; }
+  .sample-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 10px 12px 14px; }
+  .sample-card { height: calc(min(34vw, 150px) + 58px); }
+  .sample-card-media { height: min(34vw, 150px); min-height: 112px; }
+  .sample-catalog-status { padding: 9px 14px 0; }
+  .sample-dialog-footer { padding: 10px 14px; }
+}
+
 .mirror-pose-dots {
   position: absolute;
   inset: 0;
@@ -1885,6 +1989,18 @@ const crafts = [
 
 const sizes = ['S', 'M', 'L'];
 const filterTags = ['全部', '松弛通勤', '柔雾浅色', '清冷蓝调', '暖调复古', '针织短袖'];
+const sampleCategories = [
+  { id: 1, name: '羊绒套头衫', short: '套头衫' },
+  { id: 2, name: '羊绒开衫', short: '开衫' },
+  { id: 3, name: '羊绒大衣', short: '大衣' },
+  { id: 4, name: '羊绒外套', short: '外套' },
+  { id: 5, name: '羊绒马甲', short: '马甲' },
+  { id: 6, name: '羊绒裤装', short: '裤装' },
+  { id: 7, name: '羊绒裙装', short: '裙装' },
+  { id: 8, name: '羊绒套装', short: '套装' }
+];
+let sampleCatalog = null;
+let sampleCatalogPromise = null;
 
 const photo = (code) => `assets/yiwu-${code}.jpg`;
 const fmtPrice = (n) => `¥${n.toLocaleString('zh-CN')}`;
@@ -1921,11 +2037,368 @@ const state = {
   reviewed: new Set(['14']),
   toast: '',
   toastTimer: null,
-  lastLikedReason: ''
+  lastLikedReason: '',
+  sampleLibraryOpen: false,
+  sampleGender: '女款',
+  sampleCategoryId: 'all',
+  sampleColorCode: 'all',
+  sampleQuery: '',
+  samplePage: 1,
+  sampleCatalogLoading: false,
+  sampleCatalogError: '',
+  selectedSampleId: '',
+  sampleOutfit: null,
+  samplePickSlot: ''
 };
 
 function currentGarment() {
   return garments.find(g => g.code === state.selectedCode) || garments[0];
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+}
+function sampleById(id) {
+  return sampleCatalog?.find(item => item.id === id) || null;
+}
+function sampleDesignVariants(sample) {
+  if (!sampleCatalog || !sample) return [];
+  return sampleCatalog
+    .filter(item => item.gender === sample.gender && item.categoryId === sample.categoryId && item.design === sample.design)
+    .sort((a, b) => a.colorCode.localeCompare(b.colorCode));
+}
+function sampleTitle(sample) {
+  return `${sample.gender} · ${sample.category} · ${sample.design}款`;
+}
+function sampleColorIndex(sample) {
+  return Math.max(0, sampleDesignVariants(sample).findIndex(item => item.id === sample.id));
+}
+function sampleGarmentFor(sample) {
+  const variants = sampleDesignVariants(sample);
+  return {
+    code: sample.id,
+    brand: 'VTON 样衣数据集',
+    collection: '模型试衣参考',
+    name: sampleTitle(sample),
+    kind: sample.category,
+    basePrice: 0,
+    fabric: '羊绒样衣 · 数据集演示',
+    tags: ['模型样衣'],
+    sampleDataset: true,
+    sample,
+    colors: variants.map(item => ({ name: item.color, hex: item.colorHex, sampleId: item.id })),
+    advice: {
+      hair: '保持简洁发型，让衣物轮廓作为主要观察对象。',
+      makeup: '以自然妆面搭配羊绒样衣，颜色效果仅作参考。',
+      acc: '选择轻量配饰，避免遮挡衣物结构。',
+      reason: '当前建议来自样衣演示数据，商品属性和价格尚未绑定商家目录。'
+    },
+    hotspots: []
+  };
+}
+function currentTryonGarment() {
+  const sample = sampleById(state.selectedSampleId);
+  return sample ? sampleGarmentFor(sample) : currentGarment();
+}
+function publishSampleSelection() {
+  const selected = sampleById(state.selectedSampleId);
+  const modelItem = item => item ? ({
+    id: item.id,
+    gender: item.gender,
+    categoryId: item.categoryId,
+    category: item.category,
+    design: item.design,
+    colorCode: item.colorCode,
+    imageUrl: item.vtonImage,
+    maskUrl: item.mask,
+    previewUrl: item.preview,
+    width: item.modelWidth,
+    height: item.modelHeight
+  }) : null;
+  const selection = selected ? {
+    source: 'erdos-cashmere-dataset',
+    selected: modelItem(selected),
+    outfit: state.sampleOutfit ? {
+      top: modelItem(sampleById(state.sampleOutfit.topId)),
+      bottom: modelItem(sampleById(state.sampleOutfit.bottomId)),
+      colorCode: state.sampleOutfit.colorCode
+    } : null
+  } : null;
+  window.YUNGLOW_TRYON_SELECTION = selection;
+  window.dispatchEvent(new CustomEvent('yunglow:tryon-selection-change', { detail: selection }));
+}
+function ensureSampleCatalog() {
+  if (sampleCatalog) return Promise.resolve(sampleCatalog);
+  if (sampleCatalogPromise) return sampleCatalogPromise;
+  state.sampleCatalogLoading = true;
+  state.sampleCatalogError = '';
+  sampleCatalogPromise = fetch('assets/garments/catalog.json')
+    .then(response => {
+      if (!response.ok) throw new Error(`样衣目录加载失败（${response.status}）`);
+      return response.json();
+    })
+    .then(items => {
+      const valid = Array.isArray(items) && items.length === 1000 && items.every(item =>
+        /^[WM]\d{2}-[A-D]-C\d{2}-S$/.test(item.id) &&
+        sampleCategories.some(category => category.id === item.categoryId) &&
+        typeof item.preview === 'string' && typeof item.vtonImage === 'string' && typeof item.mask === 'string'
+      );
+      if (!valid) throw new Error('样衣目录数据格式不完整');
+      sampleCatalog = items;
+      return sampleCatalog;
+    })
+    .catch(error => {
+      state.sampleCatalogError = error?.message || '样衣目录加载失败';
+      throw error;
+    })
+    .finally(() => {
+      state.sampleCatalogLoading = false;
+      sampleCatalogPromise = null;
+      render();
+    });
+  return sampleCatalogPromise;
+}
+function openSampleLibrary(slot = '') {
+  state.samplePickSlot = slot;
+  if (slot) {
+    state.sampleCategoryId = 'all';
+    state.sampleColorCode = 'all';
+    state.sampleQuery = '';
+  }
+  if (slot && state.selectedSampleId) {
+    const current = sampleById(state.selectedSampleId);
+    if (current) state.sampleGender = current.gender;
+  }
+  state.sampleLibraryOpen = true;
+  state.samplePage = 1;
+  state.sampleCatalogLoading = !sampleCatalog;
+  render();
+  ensureSampleCatalog().then(() => {
+    const search = document.getElementById('sample-search');
+    if (search) search.focus();
+  }).catch(() => {});
+}
+function closeSampleLibrary() {
+  state.sampleLibraryOpen = false;
+  state.samplePickSlot = '';
+  render();
+}
+function chooseSampleForTryon(id) {
+  const sample = sampleById(id);
+  if (!sample) return;
+  state.selectedSampleId = sample.id;
+  state.sampleOutfit = null;
+  state.samplePickSlot = '';
+  state.colorIdx = sampleColorIndex(sample);
+  state.craftIdx = 0;
+  state.sampleLibraryOpen = false;
+  publishSampleSelection();
+  render();
+}
+function chooseSampleCatalogItem(id) {
+  const sample = sampleById(id);
+  if (!sample) return;
+  const slot = state.samplePickSlot;
+  if (!slot) {
+    chooseSampleForTryon(id);
+    return;
+  }
+  const allowed = slot === 'top' ? [1, 2, 3, 4, 5] : [6, 7];
+  if (!allowed.includes(sample.categoryId)) {
+    notify(slot === 'top' ? '请选择套头衫、开衫、大衣、外套或马甲' : '请选择裤装或裙装');
+    return;
+  }
+  const otherKey = slot === 'top' ? 'bottomId' : 'topId';
+  const selectedKey = slot === 'top' ? 'topId' : 'bottomId';
+  const prior = state.sampleOutfit || { topId: '', bottomId: '', activePart: slot };
+  const other = sampleById(prior[otherKey]);
+  const next = { ...prior, [selectedKey]: sample.id, activePart: slot, gender: sample.gender };
+  if (other && other.gender !== sample.gender) next[otherKey] = '';
+  state.sampleOutfit = next;
+  state.selectedSampleId = sample.id;
+  state.sampleGender = sample.gender;
+  state.colorIdx = sampleColorIndex(sample);
+  state.samplePickSlot = '';
+  state.sampleLibraryOpen = false;
+  publishSampleSelection();
+  render();
+}
+function chooseSampleOutfitPart(part) {
+  const id = state.sampleOutfit?.[part === 'top' ? 'topId' : 'bottomId'];
+  const sample = sampleById(id);
+  if (!sample) return;
+  state.sampleOutfit.activePart = part;
+  state.selectedSampleId = sample.id;
+  state.colorIdx = sampleColorIndex(sample);
+  publishSampleSelection();
+  render();
+}
+function randomSampleOutfit() {
+  if (!sampleCatalog) {
+    state.sampleLibraryOpen = true;
+    state.sampleCatalogLoading = true;
+    render();
+    ensureSampleCatalog().then(() => randomSampleOutfit()).catch(() => {});
+    return;
+  }
+  const gender = state.sampleGender === 'all' ? (Math.random() < 0.5 ? '女款' : '男款') : state.sampleGender;
+  const tops = sampleCatalog.filter(item => item.gender === gender && [1, 2, 3, 4, 5].includes(item.categoryId));
+  const bottoms = sampleCatalog.filter(item => item.gender === gender && [6, 7].includes(item.categoryId));
+  const topColors = new Set(tops.map(item => item.colorCode));
+  const colors = [...new Set(bottoms.map(item => item.colorCode).filter(color => topColors.has(color)))];
+  if (!tops.length || !bottoms.length || !colors.length) {
+    notify('当前样衣目录没有可组合的上下装');
+    return;
+  }
+  let top;
+  let bottom;
+  let colorCode;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    colorCode = colors[Math.floor(Math.random() * colors.length)];
+    const colorTops = tops.filter(item => item.colorCode === colorCode);
+    const colorBottoms = bottoms.filter(item => item.colorCode === colorCode);
+    top = colorTops[Math.floor(Math.random() * colorTops.length)];
+    bottom = colorBottoms[Math.floor(Math.random() * colorBottoms.length)];
+    if (top.id !== state.sampleOutfit?.topId || bottom.id !== state.sampleOutfit?.bottomId) break;
+  }
+  state.sampleOutfit = { topId: top.id, bottomId: bottom.id, activePart: 'top', gender, colorCode };
+  state.samplePickSlot = '';
+  state.selectedSampleId = top.id;
+  state.colorIdx = sampleColorIndex(top);
+  state.sampleLibraryOpen = false;
+  publishSampleSelection();
+  notify(`已随机搭配 ${top.category} + ${bottom.category} · ${top.color}`);
+}
+function renderSampleOutfitImages(className = 'mirror-sample-outfit') {
+  const top = sampleById(state.sampleOutfit?.topId);
+  const bottom = sampleById(state.sampleOutfit?.bottomId);
+  if (!top && !bottom) return '';
+  if (!top || !bottom) {
+    const sample = top || bottom;
+    return `<div class="${className}" role="img" aria-label="单件样衣示意，${escapeHtml(sampleTitle(sample))}"><img class="mirror-sample-single" src="${escapeHtml(sample.preview)}" alt="${escapeHtml(sampleTitle(sample))}" loading="lazy" decoding="async"></div>`;
+  }
+  return `<div class="${className}" role="img" aria-label="搭配示意，${escapeHtml(sampleTitle(top))}与${escapeHtml(sampleTitle(bottom))}">
+    <img class="mirror-sample-top" src="${escapeHtml(top.preview)}" alt="${escapeHtml(sampleTitle(top))}" loading="lazy" decoding="async">
+    <img class="mirror-sample-bottom" src="${escapeHtml(bottom.preview)}" alt="${escapeHtml(sampleTitle(bottom))}" loading="lazy" decoding="async">
+  </div>`;
+}
+function renderSampleColorVariants(g) {
+  if (!g?.sampleDataset) return '';
+  return `<div>
+    <div class="sample-color-heading"><strong>同款可选颜色</strong><span>${g.colors.length} 色</span></div>
+    <div class="sample-color-list" role="group" aria-label="选择样衣颜色">
+      ${g.colors.map(color => `
+        <button type="button" class="sample-color-dot ${color.sampleId === g.sample.id ? 'active' : ''}" style="--sample-color:${escapeHtml(color.hex)}" aria-label="${escapeHtml(color.name)}" title="${escapeHtml(color.name)}" onclick="chooseSampleForTryon('${color.sampleId}')"></button>
+      `).join('')}
+    </div>
+  </div>`;
+}
+function renderSampleOutfitPartButton(part) {
+  const key = part === 'top' ? 'topId' : 'bottomId';
+  const sample = sampleById(state.sampleOutfit?.[key]);
+  const label = part === 'top' ? '上装' : '下装';
+  const action = sample ? `chooseSampleOutfitPart('${part}')` : `openSampleLibrary('${part}')`;
+  return `<button type="button" class="sample-outfit-part ${sample && state.sampleOutfit.activePart === part ? 'active' : ''}" onclick="${action}" aria-label="${sample ? `切换试穿${label}，${sample.category} ${sample.color}` : `选择搭配${label}`}" ${sample ? `aria-pressed="${state.sampleOutfit.activePart === part}"` : ''}>
+    ${sample ? `<img src="${escapeHtml(sample.preview)}" alt="" loading="lazy" decoding="async">` : `<i class="sample-outfit-empty" aria-hidden="true">＋</i>`}
+    <span><span>${sample ? `已选${label} · 点此切换` : `还没有${label}`}</span><strong>${sample ? `${escapeHtml(sample.category)} · ${escapeHtml(sample.color)}` : `选择${label}`}</strong></span>
+  </button>`;
+}
+function renderSampleSelectionDetails(g) {
+  if (!g?.sampleDataset) return `<div class="sample-library-note">当前仍使用授权商品目录。数据集样衣只用于试衣选择和搭配示意，不提供商品报价或演示下单。</div>`;
+  const sample = g.sample;
+  const outfit = state.sampleOutfit;
+  return `<div>
+    <div class="sample-selected-item">
+      <img src="${escapeHtml(sample.preview)}" alt="${escapeHtml(sampleTitle(sample))}" loading="lazy" decoding="async">
+      <div><strong>${escapeHtml(sampleTitle(sample))}</strong><span>${escapeHtml(sample.id)} · ${escapeHtml(sample.color)} · ${escapeHtml(sample.colorCode)}</span></div>
+      <button class="btn-soft" style="min-height:42px;padding:0 12px;font-size:12px" onclick="selectGarment(state.selectedCode,false)" aria-label="返回授权商品目录">返回商品</button>
+    </div>
+    ${outfit ? `<div class="sample-outfit-parts" style="margin-top:10px">${renderSampleOutfitPartButton('top')}${renderSampleOutfitPartButton('bottom')}</div>` : ''}
+    <div style="margin-top:12px">${renderSampleColorVariants(g)}</div>
+    <div class="sample-vton-note">白底参考图和同尺寸 mask 已配套，选择会发布到 <code>YUNGLOW_TRYON_SELECTION</code>。当前静态原型仍等待实际试衣模型接入。</div>
+  </div>`;
+}
+function renderSampleLibraryPanel(g) {
+  return `<section class="card-clean sample-library-panel">
+    <div class="sample-library-heading">
+      <div><h3>试衣样衣库</h3><p>1000 件样衣 · 8 类 · 21 种已收录颜色</p></div>
+      <span class="badge-pill">模型素材</span>
+    </div>
+    <div class="sample-library-actions">
+      <button class="btn-black" onclick="openSampleLibrary()">挑选单件</button>
+      <button class="btn-soft" onclick="randomSampleOutfit()">随机搭配</button>
+      <button class="btn-soft" onclick="openSampleLibrary('top')">自选上装</button>
+      <button class="btn-soft" onclick="openSampleLibrary('bottom')">自选下装</button>
+    </div>
+    ${renderSampleSelectionDetails(g)}
+  </section>`;
+}
+function renderSampleCatalogModal() {
+  if (!state.sampleLibraryOpen) return '';
+  if (!sampleCatalog) {
+    return `<div class="sample-modal-backdrop" onclick="if(event.target===this)closeSampleLibrary()">
+      <section class="sample-dialog" role="dialog" aria-modal="true" aria-labelledby="sample-dialog-title">
+        <header class="sample-dialog-header"><div><h2 id="sample-dialog-title">选择试衣样衣</h2><p>${state.sampleCatalogLoading ? '正在载入分类目录…' : escapeHtml(state.sampleCatalogError || '样衣目录尚未载入')}</p></div><div class="sample-dialog-actions"><button class="btn-soft" onclick="closeSampleLibrary()">关闭</button></div></header>
+        <div class="sample-dialog-empty">${state.sampleCatalogLoading ? '正在准备 1000 件样衣及颜色索引…' : `<span>${escapeHtml(state.sampleCatalogError || '样衣目录加载失败')}<br><button class="btn-soft" style="margin-top:12px" onclick="ensureSampleCatalog().catch(()=>{})">重试</button></span>`}</div>
+      </section>
+    </div>`;
+  }
+  const genderCounts = sampleCatalog.reduce((counts, item) => { counts[item.gender] = (counts[item.gender] || 0) + 1; return counts; }, {});
+  const colors = [...new Map(sampleCatalog.map(item => [item.colorCode, { code: item.colorCode, name: item.color, hex: item.colorHex }])).values()].sort((a, b) => a.code.localeCompare(b.code));
+  const visibleCategories = sampleCategories.filter(category => !state.samplePickSlot || (state.samplePickSlot === 'top' ? [1, 2, 3, 4, 5].includes(category.id) : [6, 7].includes(category.id)));
+  const query = state.sampleQuery.trim().toLocaleLowerCase();
+  const slotCategories = state.samplePickSlot === 'top' ? [1, 2, 3, 4, 5] : state.samplePickSlot === 'bottom' ? [6, 7] : null;
+  const filtered = sampleCatalog.filter(item =>
+    (!slotCategories || slotCategories.includes(item.categoryId)) &&
+    (state.sampleGender === 'all' || item.gender === state.sampleGender) &&
+    (state.sampleCategoryId === 'all' || item.categoryId === Number(state.sampleCategoryId)) &&
+    (state.sampleColorCode === 'all' || item.colorCode === state.sampleColorCode) &&
+    (!query || `${item.id} ${item.gender} ${item.category} ${item.design} ${item.color} ${item.colorCode}`.toLocaleLowerCase().includes(query))
+  );
+  const pageSize = 24;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.min(state.samplePage, pageCount);
+  const start = (page - 1) * pageSize;
+  const pageItems = filtered.slice(start, start + pageSize);
+  return `<div class="sample-modal-backdrop" onclick="if(event.target===this)closeSampleLibrary()">
+    <section class="sample-dialog" role="dialog" aria-modal="true" aria-labelledby="sample-dialog-title">
+      <header class="sample-dialog-header">
+        <div><h2 id="sample-dialog-title">${state.samplePickSlot === 'top' ? '选择搭配上装' : state.samplePickSlot === 'bottom' ? '选择搭配下装' : '选择试衣样衣'}</h2><p>${state.samplePickSlot ? '已按所选部位限制品类 · 样衣素材不含 SKU 或价格' : '按性别、品类和颜色筛选 · 样衣素材不含 SKU、价格或库存'}</p></div>
+        <div class="sample-dialog-actions"><button class="btn-black" onclick="randomSampleOutfit()">随机搭配</button><button class="btn-soft" onclick="closeSampleLibrary()" aria-label="关闭样衣目录">关闭</button></div>
+      </header>
+      <div class="sample-dialog-filters">
+        <div class="sample-filter-top">
+          <input id="sample-search" type="search" value="${escapeHtml(state.sampleQuery)}" placeholder="搜索款型、编号或颜色" aria-label="搜索样衣" oninput="state.sampleQuery=this.value;state.samplePage=1;renderPreserveSampleSearch(this)">
+          <select aria-label="按颜色筛选" onchange="state.sampleColorCode=this.value;state.samplePage=1;render()">
+            <option value="all">全部颜色（${colors.length}）</option>
+            ${colors.map(color => `<option value="${color.code}" ${state.sampleColorCode === color.code ? 'selected' : ''}>${color.code} · ${escapeHtml(color.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="sample-segment" role="group" aria-label="按款式性别筛选">
+          <button class="${state.sampleGender === 'all' ? 'active' : ''}" aria-pressed="${state.sampleGender === 'all'}" onclick="state.sampleGender='all';state.samplePage=1;render()">全部 1000</button>
+          <button class="${state.sampleGender === '女款' ? 'active' : ''}" aria-pressed="${state.sampleGender === '女款'}" onclick="state.sampleGender='女款';state.samplePage=1;render()">女款 ${genderCounts['女款'] || 0}</button>
+          <button class="${state.sampleGender === '男款' ? 'active' : ''}" aria-pressed="${state.sampleGender === '男款'}" onclick="state.sampleGender='男款';state.samplePage=1;render()">男款 ${genderCounts['男款'] || 0}</button>
+        </div>
+        <div class="sample-category-row" role="group" aria-label="按品类筛选">
+          <button class="${state.sampleCategoryId === 'all' ? 'active' : ''}" aria-pressed="${state.sampleCategoryId === 'all'}" onclick="state.sampleCategoryId='all';state.samplePage=1;render()">全部品类</button>
+          ${visibleCategories.map(category => `<button class="${state.sampleCategoryId === String(category.id) ? 'active' : ''}" aria-pressed="${state.sampleCategoryId === String(category.id)}" onclick="state.sampleCategoryId='${category.id}';state.samplePage=1;render()">${category.short}</button>`).join('')}
+        </div>
+      </div>
+      <div class="sample-catalog-status"><span>找到 ${filtered.length} 件</span><span>每页 24 件 · 图片按需加载</span></div>
+      <div class="sample-grid" id="sample-grid">
+        ${pageItems.length ? pageItems.map(item => `<button type="button" class="sample-card ${item.id === state.selectedSampleId ? 'active' : ''}" aria-pressed="${item.id === state.selectedSampleId}" aria-label="选择${escapeHtml(sampleTitle(item))}，${escapeHtml(item.color)}色" onclick="chooseSampleCatalogItem('${item.id}')">
+          <div class="sample-card-media"><img src="${escapeHtml(item.preview)}" alt="${escapeHtml(sampleTitle(item))}，${escapeHtml(item.color)}" loading="lazy" decoding="async"></div>
+          <div class="sample-card-meta"><div style="min-width:0"><strong>${escapeHtml(item.category)} · ${escapeHtml(item.design)}款</strong><span>${escapeHtml(item.id)} · ${escapeHtml(item.color)}</span></div><i class="sample-card-color" style="--sample-color:${escapeHtml(item.colorHex)}" aria-hidden="true"></i></div>
+        </button>`).join('') : `<div class="sample-dialog-empty">没有符合条件的样衣，请调整筛选或搜索词。</div>`}
+      </div>
+      <footer class="sample-dialog-footer"><span>${filtered.length ? `${start + 1}–${Math.min(start + pageSize, filtered.length)} / ${filtered.length}` : '0 件'}</span><div class="sample-pagination"><button ${page <= 1 ? 'disabled' : ''} aria-label="上一页" onclick="state.samplePage=Math.max(1,state.samplePage-1);render()">上一页</button><span>${page} / ${pageCount}</span><button ${page >= pageCount ? 'disabled' : ''} aria-label="下一页" onclick="state.samplePage=Math.min(${pageCount},state.samplePage+1);render()">下一页</button></div></footer>
+    </section>
+  </div>`;
+}
+function renderPreserveSampleSearch(inputEl) {
+  const position = inputEl.selectionStart;
+  render();
+  const next = document.getElementById('sample-search');
+  if (next) { next.focus(); next.setSelectionRange(position, position); }
 }
 function currentColor(g = currentGarment(), idx = state.colorIdx) {
   return g.colors[idx % g.colors.length] || g.colors[0];
@@ -1934,6 +2407,10 @@ function currentCraft(idx = state.craftIdx) {
   return crafts[idx] || crafts[0];
 }
 function garmentPhotoFor(g, colorIdx = 0) {
+  if (g.sampleDataset) {
+    const sample = sampleById(g.colors[colorIdx % g.colors.length]?.sampleId || g.sample.id);
+    return sample?.preview || g.sample.preview;
+  }
   const c = g.colors[colorIdx % g.colors.length] || g.colors[0];
   return photo(c.photoCode || g.code);
 }
@@ -1952,6 +2429,11 @@ function notify(msg) {
 }
 
 function go(p) {
+  if (p !== 'tryon' && p !== 'kiosk') {
+    state.selectedSampleId = '';
+    state.sampleOutfit = null;
+    publishSampleSelection();
+  }
   state.page = p;
   if (p === 'kiosk') {
     document.body.classList.remove('phone-frame');
@@ -1968,6 +2450,9 @@ function go(p) {
 }
 
 function startKioskSession(code) {
+  state.selectedSampleId = '';
+  state.sampleOutfit = null;
+  publishSampleSelection();
   if (code) {
     state.selectedCode = code;
     state.colorIdx = 0;
@@ -1986,6 +2471,11 @@ function clearKioskSession() {
   state.colorIdx = 0;
   state.craftIdx = 0;
   state.size = 'M';
+  state.selectedSampleId = '';
+  state.sampleOutfit = null;
+  state.samplePickSlot = '';
+  state.sampleLibraryOpen = false;
+  publishSampleSelection();
   state.kioskTab = 'customize';
   state.kioskLastOrder = null;
   state.kioskSessionNo += 1;
@@ -1994,6 +2484,10 @@ function clearKioskSession() {
 }
 
 function createKioskDemoOrder() {
+  if (currentTryonGarment().sampleDataset) {
+    notify('样衣数据集只用于试穿演示，不创建商品订单');
+    return;
+  }
   const g = currentGarment();
   const col = currentColor(g);
   const cr = currentCraft();
@@ -2016,6 +2510,9 @@ function togglePhoneFrame() {
 }
 
 function selectGarment(code, goDesign = true) {
+  state.selectedSampleId = '';
+  state.sampleOutfit = null;
+  publishSampleSelection();
   state.selectedCode = code;
   state.colorIdx = 0;
   state.craftIdx = 0;
@@ -2416,29 +2913,34 @@ function renderDesign() {
 }
 
 function renderTryon() {
-  const g = currentGarment();
+  const g = currentTryonGarment();
   const c = currentColor(g);
-  const cr = currentCraft();
+  const cr = g.sampleDataset ? { name: '样衣参考', mark: '' } : currentCraft();
+  const outfit = state.sampleOutfit && g.sampleDataset;
   return `
     <div class="tryon-layout">
       <div class="mirror-frame ${state.cameraOn ? 'active' : ''} ${state.stageMode ? 'stage-mode' : ''}">
         <div class="mirror-hud-top">
           <span class="source-pill dark">
             <span class="dot" style="background:${state.cameraOn ? '#4ade80' : '#a1a1aa'}"></span>
-            ${state.cameraOn ? '本地镜像示意 · 不上传画面' : '相机未开启 · 本地处理'}
+            ${g.sampleDataset ? '数据集样衣 · 模型试衣待接入' : (state.cameraOn ? '本地镜像示意 · 不上传画面' : '相机未开启 · 本地处理')}
           </span>
           <span class="source-pill dark" style="font-family:var(--mono);font-size:10.5px">
-            CPU · ${state.cameraOn ? '18 FPS*' : '待机'}
+            ${g.sampleDataset ? 'VTON 素材' : `CPU · ${state.cameraOn ? '18 FPS*' : '待机'}`}
           </span>
         </div>
 
         <div class="mirror-guide">
-          <img
-            class="mirror-garment-ghost"
-            src="${garmentPhotoFor(g, state.colorIdx)}"
-            alt="${g.name}"
-            style="filter:${c.filter};transform:${state.cameraOn ? 'scale(1.03)' : 'scale(0.95)'}"
-          >
+          ${outfit ? renderSampleOutfitImages() : `
+            <img
+              class="mirror-garment-ghost ${g.sampleDataset ? 'sample-ghost' : ''}"
+              src="${garmentPhotoFor(g, state.colorIdx)}"
+              alt="${g.name}"
+              style="${g.sampleDataset ? '' : `filter:${c.filter};transform:${state.cameraOn ? 'scale(1.03)' : 'scale(0.95)'}`}"
+              loading="lazy"
+              decoding="async"
+            >
+          `}
           ${state.cameraOn ? `
             <div class="mirror-pose-dots">
               <span class="pose-dot" style="left:24%;top:22%"></span>
@@ -2453,10 +2955,10 @@ function renderTryon() {
         <div class="mirror-hud-bottom">
           <div style="min-width:0">
             <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div>
-            <div style="font-size:11px;color:rgba(255,255,255,0.72)">${c.name} · ${cr.name}</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.72)">${outfit ? `搭配示意 · ${sampleById(state.sampleOutfit.topId)?.category} + ${sampleById(state.sampleOutfit.bottomId)?.category}` : `${c.name} · ${cr.name}`}</div>
           </div>
-          <div style="display:flex;gap:7px;flex:none">
-            ${g.colors.map((col, idx) => `
+          <div style="display:flex;align-items:center;gap:7px;flex:none">
+            ${g.sampleDataset ? `<i class="sample-card-color" style="--sample-color:${c.hex};width:20px;height:20px" aria-hidden="true"></i><span style="font-size:11px">${c.name}</span>` : g.colors.map((col, idx) => `
               <button
                 class="swatch-btn ${state.colorIdx === idx ? 'active' : ''}"
                 style="width:26px;height:26px;background:${col.hex};box-shadow:${state.colorIdx === idx ? '0 0 0 2px #fff' : 'none'}"
@@ -2469,6 +2971,7 @@ function renderTryon() {
       </div>
 
       <div style="display:flex;flex-direction:column;gap:12px">
+        ${renderSampleLibraryPanel(g)}
         <div class="card-clean">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
             <div>
@@ -2482,10 +2985,14 @@ function renderTryon() {
             ${state.cameraOn ? '关闭本地镜像示意' : '开启本地镜像示意'}
           </button>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
-            <button class="btn-soft" onclick="go('stylist')">看 AI 搭配</button>
-            <button class="btn-soft" onclick="go('share')">生成试穿海报</button>
-          </div>
+          ${g.sampleDataset ? `
+            <div class="sample-library-note" style="margin-top:10px">已选白底参考图和同尺寸 mask。当前原型展示商品素材和搭配，尚未调用真实摄像头或试衣模型。</div>
+          ` : `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+              <button class="btn-soft" onclick="go('stylist')">看 AI 搭配</button>
+              <button class="btn-soft" onclick="go('share')">生成试穿海报</button>
+            </div>
+          `}
           <p style="margin:12px 0 0;font-size:11px;color:var(--muted);line-height:1.6">
             * 原型不调用真实摄像头，帧率为版式示意。实时试穿为 2D 视觉参考，不代表精确尺码或布料物理模拟。
           </p>
@@ -2884,10 +3391,10 @@ function renderKiosk() {
     `;
   }
 
-  const g = currentGarment();
+  const g = currentTryonGarment();
   const c = currentColor(g);
-  const cr = currentCraft();
-  const total = unitPrice(g, state.craftIdx);
+  const cr = g.sampleDataset ? { name: '样衣参考', mark: '' } : currentCraft();
+  const total = g.sampleDataset ? null : unitPrice(g, state.craftIdx);
   const isGpu = state.kioskAccel === 'gpu';
   const fpsText = !state.cameraOn ? '待机' : (isGpu ? '28 FPS*' : '18 FPS*');
 
@@ -2912,8 +3419,8 @@ function renderKiosk() {
         <div class="kiosk-stage-center">
           <div class="kiosk-silhouette">
             <div class="kiosk-garment-preview" style="transform:${state.cameraOn ? 'scale(1.03)' : 'scale(0.96)'}">
-              <img src="${garmentPhotoFor(g, state.colorIdx)}" alt="${g.name}" style="filter:${c.filter}">
-              ${cr.mark ? `<div class="embroidery-badge">${ICONS.spark} ${cr.mark}</div>` : ''}
+              ${state.sampleOutfit && g.sampleDataset ? renderSampleOutfitImages('mirror-sample-outfit kiosk-sample-outfit') : `<img class="${g.sampleDataset ? 'sample-ghost' : ''}" src="${garmentPhotoFor(g, state.colorIdx)}" alt="${g.name}" style="${g.sampleDataset ? '' : `filter:${c.filter}`}" loading="lazy" decoding="async">`}
+              ${!g.sampleDataset && cr.mark ? `<div class="embroidery-badge">${ICONS.spark} ${cr.mark}</div>` : ''}
             </div>
             ${state.cameraOn ? `
               <div class="mirror-pose-dots">
@@ -2931,14 +3438,14 @@ function renderKiosk() {
 
         <div class="kiosk-mirror-dock">
           <div style="min-width:0">
-            <div style="font-size:11px;font-family:var(--mono);opacity:0.65;letter-spacing:0.08em">${g.brand} · 商品实拍示意</div>
+            <div style="font-size:11px;font-family:var(--mono);opacity:0.65;letter-spacing:0.08em">${g.brand} · ${g.sampleDataset ? '数据集样衣示意' : '商品实拍示意'}</div>
             <div style="font-size:16px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div>
-            <div style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px">${c.name} · ${cr.name} · 尺码 ${state.size}</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px">${c.name} · ${cr.name}${g.sampleDataset ? '' : ` · 尺码 ${state.size}`}</div>
           </div>
 
           <div style="display:flex;align-items:center;gap:10px;flex:none">
             <div style="display:flex;gap:8px;padding-right:6px">
-              ${g.colors.map((col, idx) => `
+              ${g.sampleDataset ? `<i class="sample-card-color" style="--sample-color:${c.hex};width:20px;height:20px" aria-hidden="true"></i>` : g.colors.map((col, idx) => `
                 <button
                   class="swatch-btn ${state.colorIdx === idx ? 'active' : ''}"
                   style="width:30px;height:30px;background:${col.hex};box-shadow:${state.colorIdx === idx ? '0 0 0 2px #fff' : 'none'}"
@@ -2995,6 +3502,8 @@ function renderKiosk() {
               </div>
             </div>
 
+            ${renderSampleLibraryPanel(g)}
+            ${g.sampleDataset ? '' : `
             <div class="spec-group">
               <div class="spec-label"><strong>颜色切换</strong><span>${c.name}${c.photoCode ? ' · 实拍色' : ' · 预览色'}</span></div>
               <div class="swatches-row">
@@ -3028,6 +3537,7 @@ function renderKiosk() {
                 `).join('')}
               </div>
             </div>
+            `}
           ` : state.kioskTab === 'stylist' ? `
             <div style="display:flex;justify-content:space-between;align-items:center">
               <div>
@@ -3053,7 +3563,7 @@ function renderKiosk() {
               切换建议来源（规则 / 模型演示）
             </button>
           ` : `
-            ${state.kioskLastOrder ? `
+            ${!g.sampleDataset && state.kioskLastOrder ? `
               <div class="card-clean soft" style="text-align:center;padding:24px 18px">
                 <div class="confirmed-circle" style="width:52px;height:52px;margin:0 auto 12px">${ICONS.checkLg}</div>
                 <div style="font-size:17px;font-weight:600">现场演示订单已创建</div>
@@ -3067,14 +3577,14 @@ function renderKiosk() {
             ` : ''}
 
             <div class="poster-card" style="max-width:290px;margin:0 auto">
-              <img src="${garmentPhotoFor(g, state.colorIdx)}" alt="${g.name}" style="filter:${c.filter}">
+              <img class="${g.sampleDataset ? 'sample-ghost' : ''}" src="${garmentPhotoFor(g, state.colorIdx)}" alt="${g.name}" style="${g.sampleDataset ? '' : `filter:${c.filter}`}" loading="lazy" decoding="async">
               <div class="poster-overlay" style="padding:16px">
                 <div style="display:flex;justify-content:space-between;align-items:center">
                   <span style="display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:12px">${ICONS.logo} YUNGLOW 暖绒</span>
                   <span style="font-size:10px;opacity:0.85;font-family:var(--mono)">STORE MIRROR</span>
                 </div>
                 <div>
-                  <div style="font-size:10.5px;opacity:0.85;margin-bottom:4px">${c.name} · ${cr.name} · 尺码 ${state.size}</div>
+                  <div style="font-size:10.5px;opacity:0.85;margin-bottom:4px">${c.name} · ${cr.name}${g.sampleDataset ? '' : ` · 尺码 ${state.size}`}</div>
                   <div style="font-size:16px;font-weight:600;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div>
                   <div style="display:flex;justify-content:space-between;font-size:10px;opacity:0.78;padding-top:8px;border-top:1px solid rgba(255,255,255,0.22)">
                     <span>商品实拍 · 试穿示意</span>
@@ -3086,18 +3596,18 @@ function renderKiosk() {
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
               <button class="btn-outline" onclick="notify('已在门店主机生成 1080×1350 海报 PNG')">下载海报 PNG</button>
-              <button class="btn-black" onclick="createKioskDemoOrder()">创建现场演示单</button>
+              ${g.sampleDataset ? `<button class="btn-soft" disabled aria-disabled="true">样衣不可下单</button>` : `<button class="btn-black" onclick="createKioskDemoOrder()">创建现场演示单</button>`}
             </div>
           `}
         </div>
 
         <div class="kiosk-panel-foot">
           <div>
-            <div style="font-size:11px;color:var(--muted)">当前演示报价</div>
-            <div style="font-size:21px;font-weight:600;letter-spacing:-0.02em">${fmtPrice(total)}</div>
+            <div style="font-size:11px;color:var(--muted)">${g.sampleDataset ? '当前素材' : '当前演示报价'}</div>
+            <div style="font-size:${g.sampleDataset ? '13px' : '21px'};font-weight:600;letter-spacing:-0.02em">${g.sampleDataset ? '数据集样衣 · 不含价格' : fmtPrice(total)}</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center">
-            ${state.kioskTab !== 'poster' ? `
+            ${state.kioskTab !== 'poster' && !g.sampleDataset ? `
               <button class="btn-black" onclick="state.kioskTab='poster';render()">生成海报</button>
             ` : ''}
             <button class="btn-clear-danger" onclick="clearKioskSession()">
@@ -3157,6 +3667,7 @@ function render() {
     const toastCls = state.kioskStandby ? 'toast kiosk-standby-toast' : 'toast kiosk-active-toast';
     document.getElementById('root').innerHTML = `
       ${renderKiosk()}
+      ${renderSampleCatalogModal()}
       ${state.toast ? `<div class="${toastCls}">${state.toast}</div>` : ''}
     `;
     return;
@@ -3165,6 +3676,7 @@ function render() {
     ${renderTopbar()}
     ${isMerchant ? renderMerchant() : `<main class="page-wrap ${isFeed ? 'flush-mobile' : ''}">${renderBody()}</main>`}
     ${renderDock()}
+    ${renderSampleCatalogModal()}
     ${state.toast ? `<div class="toast">${state.toast}</div>` : ''}
   `;
 }
@@ -3188,8 +3700,29 @@ function syncHashPage() {
 }
 window.addEventListener('popstate', syncHashPage);
 window.addEventListener('hashchange', syncHashPage);
+document.addEventListener('keydown', event => {
+  if (!state.sampleLibraryOpen) return;
+  if (event.key === 'Escape') {
+    closeSampleLibrary();
+    return;
+  }
+  if (event.key === 'Tab') {
+    const dialog = document.querySelector('.sample-dialog');
+    const controls = dialog ? [...dialog.querySelectorAll('button:not(:disabled), input, select')] : [];
+    if (!controls.length) return;
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
 
 render();
 </script>
 </body>
-</html>
+</html>\n
