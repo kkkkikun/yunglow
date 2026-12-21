@@ -15,6 +15,7 @@ export type Craft = {
   name: string
   position?: string
   overlay_url?: string
+  extra_fen?: number
   enabled: boolean
 }
 
@@ -28,7 +29,16 @@ export type Product = {
   crafts: Craft[]
 }
 
-export type Selection = { sku_id: string; craft_id: string | null; scene_id: null }
+export type EmbroideryPosition = 'left_chest' | 'sleeve'
+export type EmbroideryColor = 'warm_gold' | 'ivory' | 'dark_brown'
+export type Selection = {
+  sku_id: string
+  craft_id: string | null
+  scene_id: string | null
+  embroidery_text?: string | null
+  embroidery_position?: EmbroideryPosition | null
+  embroidery_color?: EmbroideryColor | null
+}
 export type SavedDesign = Selection & {
   design_id: string
   product_version: number
@@ -43,7 +53,15 @@ export type Quote = {
   expires_at: string
 }
 
-export type Preview = { product: Product; sku: Sku; craft: Craft | null }
+export type Preview = {
+  product: Product
+  sku: Sku
+  craft: Craft | null
+  scene_id: string | null
+  embroidery_text?: string | null
+  embroidery_position?: EmbroideryPosition | null
+  embroidery_color?: EmbroideryColor | null
+}
 
 export function sellableSkus(product: Product): Sku[] {
   if (!product.authorized) return []
@@ -64,28 +82,42 @@ export function choose(
   let first: Preview | null = null
   for (const product of products) {
     const skus = sellableSkus(product)
-    if (skus.length > 0 && !first) first = { product, sku: skus[0], craft: null }
+    if (skus.length > 0 && !first)
+      first = { product, sku: skus[0], craft: null, scene_id: null }
     const sku = skus.find((item) => item.sku_id === preferredSkuId)
     if (sku) {
       const craft = allowedCrafts(product, sku).find(
         (item) => item.craft_id === preferredCraftId,
       )
-      return { product, sku, craft: craft ?? null }
+      return { product, sku, craft: craft ?? null, scene_id: null }
     }
   }
   return first
 }
 
 export function selectionFor(preview: Preview): Selection {
-  return {
+  const selection: Selection = {
     sku_id: preview.sku.sku_id,
     craft_id: preview.craft?.craft_id ?? null,
-    scene_id: null,
+    scene_id: preview.scene_id,
   }
+  if (preview.embroidery_text) {
+    selection.embroidery_text = preview.embroidery_text
+    selection.embroidery_position = preview.embroidery_position
+    selection.embroidery_color = preview.embroidery_color
+  }
+  return selection
 }
 
 export function isSameSelection(a: Selection, b: Selection): boolean {
-  return a.sku_id === b.sku_id && a.craft_id === b.craft_id && a.scene_id === b.scene_id
+  return (
+    a.sku_id === b.sku_id &&
+    a.craft_id === b.craft_id &&
+    a.scene_id === b.scene_id &&
+    (a.embroidery_text ?? null) === (b.embroidery_text ?? null) &&
+    (a.embroidery_position ?? null) === (b.embroidery_position ?? null) &&
+    (a.embroidery_color ?? null) === (b.embroidery_color ?? null)
+  )
 }
 
 export function matchingSavedDesignId(

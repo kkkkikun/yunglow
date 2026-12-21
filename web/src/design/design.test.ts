@@ -3,6 +3,7 @@ import productsExample from '../../../contracts/examples/products.json'
 import {
   allowedCrafts,
   choose,
+  isSameSelection,
   matchingSavedDesignId,
   selectionFor,
   sellableSkus,
@@ -19,6 +20,30 @@ describe('直接选款', () => {
       craft_id: null,
       scene_id: null,
     })
+  })
+
+  it('将刺绣字段放入选择，并将文字变化纳入保存方案相等判断', () => {
+    const preview = {
+      ...choose([product])!,
+      embroidery_text: '暖绒',
+      embroidery_position: 'left_chest' as const,
+      embroidery_color: 'warm_gold' as const,
+    }
+    const selection = selectionFor(preview)
+    expect(selection).toMatchObject({
+      scene_id: null,
+      embroidery_text: '暖绒',
+      embroidery_position: 'left_chest',
+      embroidery_color: 'warm_gold',
+    })
+    const saved: SavedDesign = {
+      ...selection,
+      design_id: 'd_text',
+      product_version: product.version,
+      created_at: '2026-12-17T01:00:00Z',
+    }
+    expect(matchingSavedDesignId(saved, selection)).toBe('d_text')
+    expect(isSameSelection(selection, { ...selection, embroidery_text: '有光' })).toBe(false)
   })
 
   it('只显示当前商品实际可售的尺码和颜色', () => {

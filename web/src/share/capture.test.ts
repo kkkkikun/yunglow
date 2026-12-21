@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SnapshotRef } from '../CameraPreview'
+import type { SnapshotRef } from './capture'
 import { drawGarment } from '../tryon/garment'
 import { captureTryOn, requestSnapshot, visibleFrame } from './capture'
 

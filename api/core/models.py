@@ -1,6 +1,7 @@
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.database import Base
@@ -32,6 +33,9 @@ class DesignRecord(Base):
     sku_id: Mapped[str] = mapped_column(String(64), index=True)
     craft_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     scene_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    embroidery_text: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    embroidery_position: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    embroidery_color: Mapped[str | None] = mapped_column(String(16), nullable=True)
     product_version: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -74,4 +78,53 @@ class FeedEvent(Base):
     event_type: Mapped[str] = mapped_column(String(16), nullable=False)
     scene_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class MerchantSession(Base):
+    __tablename__ = "merchant_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    merchant_id: Mapped[str] = mapped_column(String(64), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class MerchantProduct(Base):
+    __tablename__ = "merchant_products"
+
+    product_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    merchant_id: Mapped[str] = mapped_column(String(64), index=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+
+
+class MerchantScene(Base):
+    __tablename__ = "merchant_scenes"
+
+    scene_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    merchant_id: Mapped[str] = mapped_column(String(64), index=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+
+
+class UserPreferenceRecord(Base):
+    __tablename__ = "user_preferences"
+
+    user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    colors: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    styles: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    occasions: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    budget_max_fen: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class FavoriteRecord(Base):
+    __tablename__ = "favorites"
+
+    user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16), primary_key=True)
+    target_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

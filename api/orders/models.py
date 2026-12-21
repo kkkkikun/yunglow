@@ -14,6 +14,7 @@ class OrderRecord(Base):
     order_no: Mapped[str] = mapped_column(String(64), unique=True)
     quote_id: Mapped[str] = mapped_column(ForeignKey("quotes.quote_id"), unique=True)
     user_id: Mapped[str] = mapped_column(String(64), index=True)
+    merchant_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
     snapshot: Mapped[dict[str, Any]] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

@@ -1,669 +1,1064 @@
+import Checkout from './fitting/Checkout'
+import { listFavorites, putFavorite, deleteFavorite } from './profile/api'
+import { shot, shoots } from './shoots'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import {
-  ArrowUpRight,
-  Check,
-  ChevronRight,
+  Search,
   Heart,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
+  House,
+  LayoutGrid,
+  Camera,
+  Shirt,
   UserRound,
+  ChevronLeft,
+  ChevronRight,
+  Maximize,
+  ArrowUpRight,
+  ShieldCheck,
+  Pencil,
+  SlidersHorizontal,
+  Image as PhotoIcon,
+  Share,
+  X,
 } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { loadExperience, productSkus, revokeExperience } from './api'
-import CameraPreview, { type SnapshotRef } from './CameraPreview'
-import { requestSnapshot } from './share/capture'
-import { TryOnPosterShare } from './share/TryOnPosterShare'
-import GarmentOverlay from './tryon/GarmentOverlay'
-import type { PoseFrame } from './tryon/garment'
-import { Stylist } from './stylist/Stylist'
-import { clearSavedAdvice } from './stylist/advice'
-import { DesignPanel } from './design/DesignPanel'
-import { matchingSavedDesignId, selectionFor } from './design/design'
-import type { Preview, SavedDesign } from './design/design'
-import type { Scene, Sku } from './types'
-import { Discover } from './discover/Discover'
-import { useDiscovery } from './discover/useDiscovery'
+import { loadExperience, revokeExperience } from './api'
+import { newReaction, sendReaction } from './discover/feed'
+import {
+  signature,
+  loadWardrobe,
+  storeWardrobe,
+  colorName,
+  styleName,
+  styles,
+  shapes,
+  type Look,
+} from './fitting/looks'
+import { catalog, groups, modes, photos, mock, types, supports, type Item } from './collection'
+import { Intro, Hero, ProductImage, Brand, Knit } from './Pieces'
+import Editor, { type DesignInput } from './fitting/Editor'
 
-type CatalogSku = Sku & { productName: string }
-type Tab = 'discover' | 'design' | 'tryon' | 'stylist' | 'saved' | 'profile'
+import Dialog from './fitting/Dialog'
+import Display from './Display'
+import Mirror from './Mirror'
 
-const tabs: { id: Tab; label: string; icon: typeof Sparkles }[] = [
-  { id: 'discover', label: '灵感', icon: Sparkles },
-  { id: 'tryon', label: '试穿', icon: RotateCcw },
-  { id: 'stylist', label: '搭配', icon: Sparkles },
-  { id: 'saved', label: '收藏', icon: Heart },
-  { id: 'profile', label: '我的', icon: UserRound },
+const nav = ['首页', '分类', '实时试穿', '衣橱', '我的']
+const icons = [House, LayoutGrid, Camera, Shirt, UserRound]
+const paths = [
+  '',
+  'category',
+  'try-on',
+  'wardrobe',
+  'profile',
+  'discover',
+  'shop',
+  'detail',
+  'design',
+  'display',
 ]
-
-const stageSessionKey = 'yunglow:stage-session'
-
+const tabs = ['首页', '虚拟试穿', '穿搭灵感', '我的衣橱']
+// 演示场景按 ID 选图，推荐重排时保留原有商品关联。
+const looksByScene: Record<string, [string, string]> = {
+  'test-scene-a-blue-casual': [photos[7], '湖蓝日常'],
+  'test-scene-b-camel-formal': [photos[6], '燕麦通勤'],
+  'test-scene-z-blue-formal': [photos[2], '丝巾轻搭'],
+  'test-scene-c-camel-casual': [photos[1], '咖色拼条'],
+  'test-scene-d-blue-studio': [photos[0], '奶白翻领'],
+  'test-scene-e-camel-studio': [photos[4], '浅杏午后'],
+}
+const stageKey = 'yunglow:stage-session'
+function page() {
+  return Math.max(0, paths.indexOf(location.hash.slice(1) || location.pathname.slice(1)))
+}
+function go(i: number) {
+  if (page() === i) {
+    window.scrollTo(0, 0)
+    return
+  }
+  location.hash = paths[i] || 'home'
+}
+function back(to = 0) {
+  if (history.state?.inside) history.back()
+  else go(to)
+}
 export default function App() {
-  const [activeTab, setActiveTab] = useState<Tab>('discover')
-  const [scenes, setScenes] = useState<Scene[]>([])
-  const [skus, setSkus] = useState<CatalogSku[]>([])
-  const [saved, setSaved] = useState<Scene[]>([])
-  const [selectedSku, setSelectedSku] = useState('')
-  const [tryOnSelection, setTryOnSelection] = useState<Preview | null>(null)
-  const [savedDesign, setSavedDesign] = useState<SavedDesign | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [toast, setToast] = useState('')
-  const mockMode = import.meta.env.VITE_USE_MOCK === 'true'
-
-  const [stageMode, setStageMode] = useState(false)
-  const [locked, setLocked] = useState(() => localStorage.getItem(stageSessionKey) !== null)
-  const [resetFailed, setResetFailed] = useState(false)
-  const readRequest = useRef<AbortController | null>(null)
-  const resetRequest = useRef<Promise<void> | null>(null)
-  const { resetFeed, ...discovery } = useDiscovery(scenes, setScenes, (scene, type) => {
-    if (type === 'like') {
-      setSaved((current) =>
-        current.some((item) => item.scene_id === scene.scene_id)
-          ? current
-          : [...current, scene],
-      )
-      setToast('已记下你的灵感偏好')
-    } else {
-      setToast('已为你跳过这组灵感')
+  const [p, jump] = useState(page),
+    [desktop, wide] = useState(innerWidth > 760)
+  const requestedStage = p === 9
+  const [data, load] = useState<Awaited<ReturnType<typeof loadExperience>>>({
+    products: [],
+    scenes: [],
+    nextCursor: null,
+  })
+  const [notice, notify] = useState(''),
+    [error, fail] = useState(''),
+    [attempt, reload] = useState(0)
+  const [locked, lock] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem(stageKey))
+    } catch {
+      return false
     }
   })
-
-  const applyExperience = useCallback(
-    (experience: Awaited<ReturnType<typeof loadExperience>>) => {
-      const availableSkus = productSkus(experience.products)
-      resetFeed(experience.nextCursor)
-      setScenes(experience.scenes)
-      const names = new Map(
-        experience.products.map((product) => [product.product_id, product.name]),
-      )
-      setSkus(
-        availableSkus.map((sku) => ({
-          ...sku,
-          productName: names.get(sku.product_id) ?? sku.product_id,
-        })),
-      )
-      setSelectedSku((current) =>
-        availableSkus.some((sku) => sku.sku_id === current)
-          ? current
-          : (availableSkus[0]?.sku_id ?? ''),
-      )
-    },
-    [resetFeed],
-  )
-
-  const refresh = useCallback(async () => {
-    readRequest.current?.abort()
-    const request = new AbortController()
-    readRequest.current = request
-    setLoading(true)
-    setError('')
-    try {
-      const experience = await loadExperience(request.signal)
-      if (!request.signal.aborted) applyExperience(experience)
-    } catch (reason) {
-      if (!request.signal.aborted) {
-        setError(reason instanceof Error ? reason.message : '内容加载失败，请重试。')
-      }
-    } finally {
-      if (!request.signal.aborted) setLoading(false)
-    }
-  }, [applyExperience])
-
-  const resetSession = useCallback(() => {
-    if (resetRequest.current) return
-    localStorage.setItem(stageSessionKey, 'pending')
-    resetFeed()
-    readRequest.current?.abort()
-    setLocked(true)
-    setResetFailed(false)
-    setStageMode(false)
-    setActiveTab('tryon')
-    setScenes([])
-    setSkus([])
-    setSaved([])
-    setSelectedSku('')
-    setTryOnSelection(null)
-    setSavedDesign(null)
-    clearSavedAdvice()
-    setError('')
-    setToast('')
-    resetRequest.current = (async () => {
-      try {
-        await revokeExperience()
-        applyExperience(await loadExperience())
-        localStorage.removeItem(stageSessionKey)
-        setLoading(false)
-        setLocked(false)
-        setToast('现场体验已清屏，会话已重置')
-      } catch {
-        setResetFailed(true)
-      } finally {
-        resetRequest.current = null
-      }
-    })()
-  }, [applyExperience, resetFeed])
-
+  const [stage, show] = useState(false)
+  const all = useMemo(() => catalog(data.products), [data])
+  const deep = useRef(new URLSearchParams(location.search).get('product'))
   useEffect(() => {
-    if (localStorage.getItem(stageSessionKey) !== null) resetSession()
-    else void refresh()
-
-    function restoreAfterBack(event: PageTransitionEvent) {
-      if (event.persisted) window.location.reload()
-    }
-    window.addEventListener('pageshow', restoreAfterBack)
-    return () => {
-      readRequest.current?.abort()
-      window.removeEventListener('pageshow', restoreAfterBack)
-    }
-  }, [refresh, resetSession])
-
-  function navigate(tab: Tab) {
-    if (stageMode && tab !== 'tryon') {
-      resetSession()
+    if (!deep.current || !all.length || p === 9) return
+    const a = all.find((i) => i.id === deep.current)
+    deep.current = null
+    if (!a) {
+      notify('商品暂不可用，请重新选款')
+      list()
       return
     }
-    setActiveTab(tab)
+    chooseSize(a.sizes[0] ?? '')
+    pick(a.id)
+    wear(a.look)
+    go(7)
+  }, [all, p])
+  const [look, wear] = useState<Look>(shoots[0].look),
+    [selected, pick] = useState(''),
+    [size, chooseSize] = useState('M')
+  const item = all.find((i) => i.id === selected)
+  const variants = item?.productId ? all.filter((i) => i.productId === item.productId) : []
+  const [saved, save] = useState(loadWardrobe),
+    [ids, mark] = useState<string[]>([])
+  const [ward, custom] = useState(false),
+    [manage, organize] = useState(false),
+    [checked, check] = useState<string[]>([])
+  const [edit, design] = useState(false),
+    [checkout, buy] = useState(false),
+    [query, q] = useState(''),
+    [search, find] = useState(false)
+  const [designInput, setDesignInput] = useState<DesignInput | null>(null)
+  const [group, category] = useState('新品'),
+    [filter, filterBy] = useState(''),
+    [type, kind] = useState(-1),
+    [tone, paint] = useState(''),
+    [shape, cut] = useState(''),
+    [order, sort] = useState(''),
+    [limit, more] = useState(12)
+  const [image, slide] = useState(0),
+    [zoom, enlarge] = useState(false),
+    [guide, help] = useState(false)
+  const [grid, view] = useState(false),
+    [hidden, hide] = useState<string[]>([])
+  const touch = useRef(0)
+  const kept = saved.some((l) => signature(l) === signature(look))
+  function keep(l: Look, remove = false) {
+    const rest = saved.filter((k) => signature(k) !== signature(l))
+    const next = remove ? rest : [l, ...rest]
+    save(next)
+    custom(true)
+    notify(storeWardrobe(next) ? (remove ? '已移除' : '已收藏到定制方案') : '仅本次有效')
   }
-
-  function toggleStageMode() {
-    if (stageMode) resetSession()
-    else {
-      localStorage.setItem(stageSessionKey, 'pending')
-      setStageMode(true)
+  const pendingLikes = useRef(new Set<string>())
+  async function toggle(i: Item) {
+    const id = i.productId ?? i.id
+    if (pendingLikes.current.has(id)) return
+    pendingLikes.current.add(id)
+    const has = ids.includes(id)
+    try {
+      if (has) await deleteFavorite('product', id)
+      else await putFavorite('product', id)
+      mark((current) => (has ? current.filter((v) => v !== id) : [...current, id]))
+      custom(false)
+      notify(has ? '已取消收藏' : '已收藏单品')
+    } catch {
+      notify('收藏未同步，请重试')
+    } finally {
+      pendingLikes.current.delete(id)
     }
   }
-
+  const [scene, setScene] = useState<string>()
   useEffect(() => {
-    if (!toast) return
-    const timeout = window.setTimeout(() => setToast(''), 2400)
-    return () => window.clearTimeout(timeout)
-  }, [toast])
-
-  const selected = useMemo(
-    () => skus.find((sku) => sku.sku_id === selectedSku),
-    [skus, selectedSku],
-  )
-  const selectedDesign = useMemo(() => {
-    if (!selectedSku) return null
-    if (tryOnSelection?.sku.sku_id === selectedSku) return selectionFor(tryOnSelection)
-    return { sku_id: selectedSku, craft_id: null, scene_id: null }
-  }, [selectedSku, tryOnSelection])
-  const activePreview = tryOnSelection?.sku.sku_id === selectedSku ? tryOnSelection : null
-  const matchingSavedId = matchingSavedDesignId(savedDesign, selectedDesign)
-
-  function selectSku(sku: Sku) {
-    setSelectedSku(sku.sku_id)
-    setTryOnSelection(null)
-    setActiveTab('tryon')
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) location.reload()
+    }
+    window.addEventListener('pageshow', restore)
+    const resize = () => wide(innerWidth > 760)
+    function sync() {
+      const index = page()
+      if (index !== 7 && location.search)
+        history.replaceState(history.state, '', location.pathname + location.hash)
+      jump(index)
+      history.replaceState({ inside: true }, '')
+      window.scrollTo(0, 0)
+      design(false)
+      buy(false)
+      find(false)
+      organize(false)
+      check([])
+      enlarge(false)
+      help(false)
+    }
+    window.addEventListener('resize', resize)
+    window.addEventListener('hashchange', sync)
+    return () => {
+      window.removeEventListener('pageshow', restore)
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('hashchange', sync)
+    }
+  }, [])
+  useEffect(() => {
+    if (!notice) return
+    const t = setTimeout(() => notify(''), 2400)
+    return () => clearTimeout(t)
+  }, [notice])
+  useEffect(() => {
+    if (locked || stage !== requestedStage) return
+    const abort = new AbortController()
+    fail('')
+    loadExperience(abort.signal)
+      .then((v) => {
+        if (abort.signal.aborted) return
+        load(v)
+        if (!stage)
+          void listFavorites('product')
+            .then((items) => {
+              if (!abort.signal.aborted) mark(items.map((f) => f.target_id))
+            })
+            .catch(() => {
+              if (!abort.signal.aborted) notify('暂时无法读取收藏')
+            })
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) fail('未连接商品服务')
+      })
+    return () => abort.abort()
+  }, [attempt, stage, locked, requestedStage])
+  useEffect(() => {
+    if (!locked && stage === (p === 9)) return
+    let alive = true
+    async function switchSession() {
+      try {
+        localStorage.setItem(stageKey, 'pending')
+        await revokeExperience()
+        if (!alive) return
+        if (p !== 9) localStorage.removeItem(stageKey)
+        show(p === 9)
+        lock(false)
+        wear(shoots[0].look)
+        pick('')
+        mark([])
+        setScene(undefined)
+        setDesignInput(null)
+        load({ products: [], scenes: [], nextCursor: null })
+        hide([])
+        fail('')
+      } catch {
+        if (alive) {
+          lock(true)
+          fail('会话清理失败，请检查连接')
+        }
+      }
+    }
+    // StrictMode 试挂载会立即清理，避免同时发起两次会话切换。
+    void Promise.resolve().then(() => {
+      if (alive) return switchSession()
+    })
+    return () => {
+      alive = false
+    }
+  }, [p, stage, locked, attempt])
+  function startStage() {
+    void document.documentElement.requestFullscreen?.().catch(() => {})
+    go(9)
   }
-
-  if (locked) {
+  function select(i: Item, live = false, source?: string) {
+    if (live && i.sku) {
+      // 商品尚无样衣映射，不能把试衣间默认款当成同款。
+      wear(shoots[0].look)
+      pick('')
+      chooseSize('M')
+      setScene(undefined)
+      notify('此商品暂未绑定样衣，以下为试穿参考款')
+      go(2)
+      return
+    }
+    if (!live && i.sku)
+      history.replaceState(
+        history.state,
+        '',
+        '/?product=' + encodeURIComponent(i.sku) + location.hash,
+      )
+    setScene(source)
+    pick(i.id)
+    wear(i.look)
+    chooseSize(i.sizes.includes('M') ? 'M' : i.sizes[0] || '')
+    slide(0)
+    go(live && supports(i) ? 2 : 7)
+  }
+  function list(g = '', n = -1, text = '') {
+    filterBy(g)
+    kind(n)
+    q(text)
+    find(false)
+    paint('')
+    cut('')
+    sort('')
+    more(12)
+    go(6)
+  }
+  function openWard(tab = false) {
+    custom(tab)
+    organize(false)
+    check([])
+    go(3)
+  }
+  function likeButton(i: Item) {
     return (
-      <main className="app-shell">
-        <section className="empty-state" role="status">
-          <h2>现场体验已暂停</h2>
-          <p>{resetFailed ? '会话清理未完成，请联网后重试。' : '正在清理现场会话…'}</p>
-          {resetFailed && (
-            <button className="button button-dark" onClick={resetSession}>
-              重试会话清理
-            </button>
-          )}
-        </section>
-      </main>
+      <button className="likeIt" aria-label="收藏单品" onClick={() => toggle(i)}>
+        <Heart fill={ids.includes(i.productId ?? i.id) ? '#06472c' : 'none'} />
+      </button>
     )
   }
-
-  return (
-    <main className="app-shell">
-      <header className="topbar">
-        <button className="wordmark" onClick={() => navigate('discover')} aria-label="暖绒首页">
-          <span className="brand-seal">Y</span>
-          <span>
-            暖绒<span className="brand-en">YUNGLOW</span>
-          </span>
-        </button>
-        <div className="topbar-note">
-          <span className="status-seed" /> 一点灵感，慢慢变成喜欢的样子
-        </div>
-        <button
-          className="avatar-button"
-          aria-label="个人中心"
-          onClick={() => navigate('profile')}
-        >
-          <UserRound size={19} />
-        </button>
-      </header>
-
-      {mockMode && (
-        <div className="mode-banner">
-          <span>演示环境</span> 当前展示隔离测试数据，不代表授权商品或真实报价
-        </div>
-      )}
-
-      <section className="welcome-row">
-        <div>
-          <p className="eyebrow">A SOFTER WAY TO FIND YOUR STYLE</p>
-          <h1>
-            {activeTab === 'discover' ? (
-              <>
-                今天，想穿得
-                <br className="mobile-break" />
-                松弛一点吗？
-              </>
-            ) : activeTab === 'design' ? (
-              '直接选款与定制'
-            ) : (
-              tabs.find((tab) => tab.id === activeTab)?.label
-            )}
-          </h1>
-          <p className="welcome-copy">从一抹颜色开始，找到适合此刻的自己。</p>
-        </div>
-        <div className="date-chip">
-          <span>今日灵感</span>
-          <strong>慢一点，也很好</strong>
-        </div>
-      </section>
-
-      <nav className="desktop-tabs" aria-label="主导航">
-        {tabs.map(({ id, label, icon: Icon }) => (
+  function selectMany(id: string) {
+    check(checked.includes(id) ? checked.filter((v) => v !== id) : [...checked, id])
+  }
+  function card(i: Item, batch = false) {
+    return (
+      <article key={i.id}>
+        <div className="tile">
           <button
-            key={id}
-            className={activeTab === id ? 'tab active' : 'tab'}
-            onClick={() => navigate(id)}
+            className="whole"
+            onClick={() => (batch ? selectMany(i.id) : select(i))}
+            aria-label={i.title}
           >
-            <Icon size={17} strokeWidth={1.8} />
-            {label}
+            <ProductImage item={i} />
           </button>
-        ))}
-      </nav>
-
-      {error && (
-        <div className="error-card" role="alert">
-          <span>{error}</span>
-          <button onClick={() => void refresh()}>
-            重试 <RotateCcw size={15} />
-          </button>
-        </div>
-      )}
-      {activeTab !== 'design' && loading ? (
-        <div className="loading-state">
-          <span className="loader" />
-          正在为你准备灵感
-        </div>
-      ) : (
-        <>
-          {activeTab === 'discover' && (
-            <Discover
-              {...discovery}
-              skus={skus}
-              onDesign={(skuId) => {
-                if (skuId) {
-                  setSelectedSku(skuId)
-                  setTryOnSelection(null)
-                }
-                setActiveTab('design')
-              }}
+          {batch ? (
+            <input
+              type="checkbox"
+              checked={checked.includes(i.id)}
+              onChange={() => selectMany(i.id)}
             />
+          ) : (
+            likeButton(i)
           )}
-          {activeTab === 'design' && (
-            <DesignPanel
-              initialSkuId={selectedSku || undefined}
-              savedDesignId={matchingSavedId}
-              onSaved={setSavedDesign}
-              onTryOn={(preview: Preview) => {
-                setSelectedSku(preview.sku.sku_id)
-                setTryOnSelection(preview)
-                setActiveTab('tryon')
-              }}
-            />
-          )}
-          {activeTab === 'tryon' && (
-            <TryOn
-              skus={skus}
-              selected={selected}
-              designSelection={tryOnSelection}
-              onSelect={(skuId) => {
-                setSelectedSku(skuId)
-                setTryOnSelection(null)
-              }}
-              onToast={setToast}
-              stageMode={stageMode}
-              onToggleStage={toggleStageMode}
-              onFinishStage={resetSession}
-            />
-          )}
-          {(activeTab === 'stylist' || (activeTab === 'tryon' && !stageMode)) && (
-            <Stylist
-              key={JSON.stringify(selectedDesign)}
-              selection={selectedDesign}
-              color={activePreview?.sku.color_name ?? selected?.color_name}
-              craft={activePreview?.craft?.name}
-              scenes={[...scenes, ...saved]}
-            >
-              {activeTab === 'stylist' && (
-                <button className="button" onClick={() => navigate('tryon')}>
-                  去试穿 <ArrowUpRight size={17} />
-                </button>
-              )}
-            </Stylist>
-          )}
-          {activeTab === 'saved' && <Saved saved={saved} skus={skus} onSelect={selectSku} />}
-          {activeTab === 'profile' && <Profile mockMode={mockMode} />}
-        </>
-      )}
-
-      <footer className="page-footer">
-        <span>YUNGLOW · 暖绒</span>
-        <span>把温柔，穿在日常里</span>
-      </footer>
-      <nav className="mobile-tabs" aria-label="主导航">
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={activeTab === id ? 'mobile-tab active' : 'mobile-tab'}
-            onClick={() => navigate(id)}
-          >
-            <Icon size={20} strokeWidth={1.8} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
-      {toast && (
-        <div className="toast" role="status">
-          {toast}
-        </div>
-      )}
-    </main>
-  )
-}
-
-function TryOn({
-  skus,
-  selected,
-  designSelection,
-  onSelect,
-  onToast,
-  stageMode,
-  onToggleStage,
-  onFinishStage,
-}: {
-  skus: Sku[]
-  selected?: CatalogSku
-  designSelection: Preview | null
-  onSelect: (id: string) => void
-  onToast: (message: string) => void
-  stageMode: boolean
-  onToggleStage: () => void
-  onFinishStage: () => void
-}) {
-  const [cameraRunning, setCameraRunning] = useState(false)
-  const [leafCraft, setLeafCraft] = useState(false)
-  const poseFrameRef = useRef<PoseFrame | null>(null)
-  const activeDesignSelection =
-    designSelection?.sku.sku_id === selected?.sku_id ? designSelection : null
-  const color = activeDesignSelection?.sku.swatch_hex ?? selected?.swatch_hex ?? '#a8a18d'
-  const craft = leafCraft ? 'leaf' : 'none'
-  const selectedCraft = activeDesignSelection?.craft?.name
-  const craftName =
-    (leafCraft ? '示意叶纹' : '无叠加') + (selectedCraft ? ` · 定制选择：${selectedCraft}` : '')
-  const [garmentVisible, setGarmentVisible] = useState(false)
-  const snapshotRef = useRef<SnapshotRef['current']>(null)
-  const capture = useCallback(
-    (signal: AbortSignal) => requestSnapshot(snapshotRef, { color, craft }, signal),
-    [color, craft],
-  )
-  const cameraState = useCallback((running: boolean) => setCameraRunning(running), [])
-  const capturePose = useCallback((frame: PoseFrame | null) => {
-    poseFrameRef.current = frame
-    if (!frame) setGarmentVisible(false)
-  }, [])
-  useLayoutEffect(() => {
-    poseFrameRef.current = null
-  }, [selected?.sku_id, activeDesignSelection, leafCraft])
-
-  return (
-    <section className={stageMode ? 'tryon-layout stage-mode' : 'tryon-layout'}>
-      <div className="tryon-intro">
-        <p className="eyebrow">YOUR MOMENT, YOUR MIRROR</p>
-        {stageMode ? (
-          <h2>
-            门店现场体验
-            <br />
-            已准备就绪。
-          </h2>
-        ) : (
-          <h2>
-            试着感受，
-            <br />
-            它是不是你的颜色。
-          </h2>
-        )}
-        <p>开启相机后，姿态识别在当前设备完成。结束体验时会关闭相机并清空画面。</p>
-        <button className="stage-toggle" onClick={onToggleStage}>
-          {stageMode ? '退出门店现场模式' : '开启门店大屏现场模式'}
-        </button>
-        <div className="privacy-card">
-          <ShieldCheck size={19} />
-          <div>
-            <strong>你的影像留在本机</strong>
-            <span>不上传、不保存，也不用于训练。</span>
-          </div>
-        </div>
-      </div>
-      <div className="tryon-stage">
-        <CameraPreview
-          key={stageMode ? 'stage' : 'personal'}
-          onRunningChange={cameraState}
-          onPoseFrame={capturePose}
-          snapshotRef={snapshotRef}
-          onFinish={stageMode ? onFinishStage : undefined}
-          overlay={
-            <GarmentOverlay
-              frameRef={poseFrameRef}
-              appearance={{ color, craft }}
-              onVisibleChange={setGarmentVisible}
-            />
-          }
-        />
-        <div className="poster-entry">
-          <p className="poster-entry-note">
-            保持肩部和上半身在镜头内，衣片出现后点击生成。海报不包含姿态点。
-          </p>
-          <TryOnPosterShare
-            key={`${stageMode}:${selected?.sku_id}`}
-            input={
-              cameraRunning && garmentVisible && selected
-                ? {
-                    frame: capture,
-                    productName: activeDesignSelection?.product.name ?? selected.productName,
-                    colorName: activeDesignSelection?.sku.color_name ?? selected.color_name,
-                    craftName,
-                    brandLabel: 'YUNGLOW 暖绒',
-                    testMaterial: true,
-                  }
-                : null
-            }
-          />
-        </div>
-      </div>
-      <div className="tryon-picker">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">TEST COLLECTION</p>
-            <h3>选择测试颜色</h3>
-          </div>
-          <span className="tiny-tag">隔离测试商品</span>
-        </div>
-        <div className="sku-list">
-          {skus.map((sku) => (
-            <button
-              key={sku.sku_id}
-              className={selected?.sku_id === sku.sku_id ? 'sku-card chosen' : 'sku-card'}
-              onClick={() => onSelect(sku.sku_id)}
-            >
-              <span
-                className="yarn-swatch"
-                style={{ backgroundColor: sku.swatch_hex || '#a8a18d' }}
-              />
-              <span className="sku-copy">
-                <strong>{sku.color_name}</strong>
-                <small>测试色 · {sku.size ?? 'M'}</small>
-              </span>
-              {selected?.sku_id === sku.sku_id && <Check size={17} />}
+          {!batch && supports(i) && (
+            <button className="tiny" onClick={() => select(i, true)}>
+              <Camera />
+              试穿
             </button>
+          )}
+        </div>
+        <p>{i.title}</p>
+        <div className="specks">
+          {i.colors.map((c) => (
+            <i key={c} style={{ background: c }} />
           ))}
         </div>
-        {activeDesignSelection ? (
-          <>
-            <p className="selected-note">
-              当前选择：{activeDesignSelection.product.name} ·{' '}
-              {activeDesignSelection.sku.color_name}
-              {' · '}
-              {activeDesignSelection.craft?.name ?? '不加工艺'}
-            </p>
-            <p className="selected-note">
-              定制选择已传入。当前叠加层使用隔离测试织纹，不代表真实商品纹理或工艺。
-            </p>
-          </>
-        ) : selected ? (
-          <p className="selected-note">
-            当前选择：{selected.color_name} · 演示价格 ¥{(selected.base_fen / 100).toFixed(2)}
-          </p>
-        ) : null}
-        <button
-          className="button button-dark"
-          type="button"
-          aria-pressed={leafCraft}
-          onClick={() => setLeafCraft((current) => !current)}
-          style={{ marginTop: 8 }}
-        >
-          {leafCraft ? '取消叶片刺绣' : '添加叶片刺绣'}
-          <span className="tiny-tag">测试工艺 · 测试织物纹理</span>
-        </button>
-      </div>
-      <div className="tryon-status">
-        <span className={cameraRunning ? 'status-indicator on' : 'status-indicator'} />
-        {cameraRunning ? '相机运行中 · CPU 姿态点基线' : '相机已关闭'}
-        <button className="share-probe" onClick={() => void probeFileShare(onToast)}>
-          测试手机文件分享
-        </button>
-        <span className="status-local">本地处理</span>
-      </div>
-    </section>
-  )
-}
-
-function Saved({
-  saved,
-  skus,
-  onSelect,
-}: {
-  saved: Scene[]
-  skus: Sku[]
-  onSelect: (sku: Sku) => void
-}) {
-  const savedScenes = saved
-  return savedScenes.length ? (
-    <section className="saved-grid">
-      {savedScenes.map((scene) => (
-        <article className="saved-card" key={scene.scene_id}>
-          <span className="tiny-tag">AI 搭配灵感图 · 测试素材</span>
-          <h2>{scene.tags.join(' / ')}</h2>
-          <p>{scene.reason}</p>
-          <button
-            className="link-action"
-            onClick={() => {
-              const sku = skus.find((item) => item.sku_id === scene.hotspots[0]?.sku_id)
-              if (sku) onSelect(sku)
-            }}
-          >
-            查看关联测试款 <ChevronRight size={15} />
-          </button>
-        </article>
-      ))}
-    </section>
-  ) : (
-    <Empty title="喜欢的灵感会留在这里" copy="回到灵感页，收藏一组你喜欢的颜色。" />
-  )
-}
-
-async function probeFileShare(onToast: (message: string) => void) {
-  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
-    onToast('当前浏览器不支持系统文件分享')
-    return
-  }
-  const canvas = document.createElement('canvas')
-  canvas.width = 480
-  canvas.height = 320
-  const context = canvas.getContext('2d')
-  if (!context) {
-    onToast('无法生成分享探测图片')
-    return
-  }
-  context.fillStyle = '#e9ede6'
-  context.fillRect(0, 0, canvas.width, canvas.height)
-  context.fillStyle = '#526953'
-  context.font = '24px sans-serif'
-  context.fillText('YUNGLOW 分享能力探测', 32, 150)
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  if (!blob) {
-    onToast('无法生成分享探测图片')
-    return
-  }
-  const file = new File([blob], 'yunglow-share-probe.png', { type: 'image/png' })
-  if (!navigator.canShare({ files: [file] })) {
-    onToast('当前设备不支持分享图片文件')
-    return
-  }
-  try {
-    await navigator.share({ files: [file], title: '暖绒分享能力探测' })
-    onToast('系统文件分享已打开')
-  } catch (error) {
-    onToast(
-      error instanceof DOMException && error.name === 'AbortError'
-        ? '已取消分享探测'
-        : '系统分享未完成',
+      </article>
     )
   }
-}
-
-function Profile({ mockMode }: { mockMode: boolean }) {
-  return (
-    <section className="profile-card">
-      <div className="profile-avatar">
-        <UserRound size={27} />
+  const wall = (items: Item[], batch = false) =>
+    items.length ? (
+      <div className="wall">{items.map((i) => card(i, batch))}</div>
+    ) : (
+      <div className="blank">
+        暂无匹配的商品
+        <button onClick={() => list()}>
+          查看全部 <ChevronRight />
+        </button>
       </div>
-      <div>
-        <p className="eyebrow">YOUR PRIVATE SPACE</p>
-        <h2>今天也辛苦了。</h2>
-        <p>当前为匿名体验，无需注册。</p>
-      </div>
-      <div className="profile-divider" />
-      <div className="profile-line">
-        <span>体验模式</span>
-        <strong>{mockMode ? '隔离测试样例' : '本地 API'}</strong>
-      </div>
-      <div className="profile-line">
-        <span>影像处理</span>
-        <strong>仅本机，不上传</strong>
-      </div>
-      <div className="profile-line">
-        <span>相机状态</span>
-        <strong>离开试穿页时关闭</strong>
-      </div>
-      <p className="profile-footnote">本页面未接入真实商品、订单或支付。</p>
-    </section>
+    )
+  const match = all.filter(
+    (i) =>
+      (!filter || filter === groups[0] || i.group === filter) &&
+      (type < 0 || i.type === type) &&
+      (!tone || i.colors.includes(tone)) &&
+      (!shape ||
+        (supports(i) &&
+          ([2781, 2769, 2796].includes(i.look.photoId ?? 0) ? 'polo' : i.look.shape) ===
+            shape)) &&
+      [i.title, i.group, types[i.type], ...i.colors.map(colorName)]
+        .join('')
+        .includes(query.trim()),
   )
-}
-
-function Empty({ title, copy }: { title: string; copy: string }) {
-  return (
-    <div className="empty-state">
-      <div className="empty-icon">
-        <Heart size={22} />
+  if (order === 'name') match.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'))
+  if (order === 'reverse') match.reverse()
+  const header = (
+    <header className="storeHead">
+      <button onClick={() => go(0)}>
+        <Brand />
+      </button>
+      <nav>
+        {tabs.map((s, i) => (
+          <button
+            key={s}
+            aria-current={p === [0, 2, 5, 3][i] ? 'page' : undefined}
+            onClick={() => go([0, 2, 5, 3][i])}
+          >
+            {s}
+          </button>
+        ))}
+      </nav>
+      <div>
+        <button
+          aria-label="搜索"
+          onClick={() => {
+            q('')
+            find(true)
+          }}
+        >
+          <Search />
+        </button>
+        <button aria-label="收藏" onClick={() => openWard()}>
+          <Heart />
+        </button>
+        <button onClick={startStage} className="desktop">
+          <Maximize />
+          大屏模式
+        </button>
       </div>
-      <h2>{title}</h2>
-      <p>{copy}</p>
+    </header>
+  )
+  const menu = (
+    <div className="menu">
+      {modes.map((s, i) => (
+        <button
+          key={s}
+          aria-current={(p === 5 ? i === 5 : i === 0) ? 'page' : undefined}
+          onClick={() => (i === 5 ? go(5) : i ? list(s) : go(0))}
+        >
+          {s}
+        </button>
+      ))}
     </div>
   )
+  const bar = (
+    <footer className="bar">
+      {nav.map((n, i) => {
+        const Icon = icons[i]
+        return (
+          <button
+            key={n}
+            aria-current={
+              i === ([1, 6, 7].includes(p) ? 1 : p === 5 ? 0 : p) ? 'page' : undefined
+            }
+            onClick={() => go(i)}
+          >
+            <Icon />
+            {n}
+          </button>
+        )
+      })}
+    </footer>
+  )
+  const shortcuts = ['当季新品', '经典系列', '人气单品', '穿搭灵感']
+  const featured = [1, 2, 0, 3]
+    .map((n) => all.find((i) => i.id === ['ivory', 'camel', 'blue', 'style8'][n]))
+    .filter((i): i is Item => !!i)
+  function hero(n: number, live = false) {
+    const a = featured[n] ?? all[n]
+    if (!mock) {
+      list()
+      return
+    }
+    if (a) select(a, live)
+    else list()
+  }
+  const stories = mock
+    ? [
+        { id: 'camel', title: '驼色通勤穿搭', sku: 'camel', url: photos[6] },
+        { id: 'blue', title: '雾蓝周末', sku: 'blue', url: photos[7] },
+        { id: 'ivory', title: '日光与奶白', sku: 'ivory', url: photos[0] },
+      ]
+    : data.scenes
+        .filter((s) => all.some((i) => i.id === s.hotspots[0]?.sku_id))
+        .map((s) => ({
+          id: s.scene_id,
+          title: looksByScene[s.scene_id]?.[1] ?? s.tags.join(' · '),
+          sku: s.hotspots[0].sku_id,
+          url: looksByScene[s.scene_id]?.[0] ?? s.image_url,
+        }))
+  async function react(id: string, like: boolean, i: Item) {
+    const s = data.scenes.find((s) => s.scene_id === id)
+    if (!mock && s)
+      try {
+        await sendReaction(newReaction(s, like ? 'like' : 'skip'), new AbortController().signal)
+        if (like) await putFavorite('scene', s.scene_id)
+      } catch {
+        notify('未能保存偏好，请重试')
+        return
+      }
+    if (like) {
+      if (!ids.includes(i.productId ?? i.id)) await toggle(i)
+      else notify('已收藏单品')
+    } else hide((a) => [...a, id])
+  }
+  const favorites = ids
+    .map((id) => all.find((i) => (i.productId ?? i.id) === id))
+    .filter((i): i is Item => !!i)
+  const designModal = (
+    <Editor
+      close={() => (p === 8 ? back() : design(false))}
+      initialValue={designInput}
+      submit={(request) => {
+        setDesignInput(request)
+        notify(
+          request.mode === 'image'
+            ? `参考图片「${request.fileName}」已保存在当前页面内存中`
+            : '文字描述已保存在当前页面内存中',
+        )
+        design(false)
+        if (p === 8) go(2)
+      }}
+    />
+  )
+  const visible = stories.filter((s) => !hidden.includes(s.id))
+  const home = p === 0 || p === 8
+  if (locked || stage !== (p === 9))
+    return (
+      <div className="blank">
+        {error || '切换展示模式…'}
+        {error && <button onClick={() => reload(attempt + 1)}>重试清理</button>}
+      </div>
+    )
+  return (
+    <div className="edition">
+      {stage ? (
+        <Display
+          items={all}
+          finish={() => lock(true)}
+          notify={notify}
+          exit={() => {
+            if (document.fullscreenElement) void document.exitFullscreen()
+            go(0)
+          }}
+        />
+      ) : (
+        <>
+          {(p !== 2 || desktop) && p !== 7 && header}
+          {error && (
+            <button className="errorLine" onClick={() => reload(attempt + 1)}>
+              {error} · 重试
+            </button>
+          )}
+          {home && desktop ? (
+            <Intro start={() => go(2)} />
+          ) : home ? (
+            <>
+              {menu}
+              <Hero demo={mock} open={hero} tryIt={(n) => hero(n, true)} />
+              <div className="lineTitle">
+                <h2>人气单品</h2>
+                <button onClick={() => list()}>
+                  查看全部 <ChevronRight />
+                </button>
+              </div>
+              {wall(all.slice(0, 8))}
+            </>
+          ) : null}
+          {p === 1 && (
+            <>
+              <div className="shortcuts">
+                {shortcuts.map((s, i) => (
+                  <button key={s} onClick={() => (i === 3 ? go(5) : list(i ? '' : '新品'))}>
+                    <img src={photos[[0, 1, 4, 3][i]]} />
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <h2 className="pageTitle">商品分类</h2>
+              <section className="sorts">
+                <aside>
+                  {groups.map((g, i) => (
+                    <button key={g} aria-pressed={group === g} onClick={() => category(g)}>
+                      <img src={photos[[2, 0, 1, 4, 3][i]]} />
+                      {g}
+                    </button>
+                  ))}
+                </aside>
+                <div>
+                  <div className="lineTitle">
+                    <h2>{group}</h2>
+                    <button onClick={() => list(group)}>
+                      查看全部 <ChevronRight />
+                    </button>
+                  </div>
+                  {types.map((n, i) =>
+                    group === '配饰'
+                      ? i === 8 && (
+                          <button key={n} onClick={() => list(group, i)}>
+                            <img src={photos[2]} />
+                            {n}
+                            <ChevronRight />
+                          </button>
+                        )
+                      : i < 8 && (
+                          <button key={n} onClick={() => list(group, i)}>
+                            <img
+                              src={shot([2757, 2801, 2839, 2826, 2761, 2774, 2786, 2854][i])}
+                              alt=""
+                            />
+                            {n}
+                            <ChevronRight />
+                          </button>
+                        ),
+                  )}
+                </div>
+              </section>
+            </>
+          )}
+          {p === 6 && (
+            <>
+              <div className="listTitle">
+                <button onClick={() => back(1)}>
+                  <ChevronLeft />
+                </button>
+                <div>
+                  <small>{filter || '精选'} /</small>
+                  <h2>{query || types[type] || '全部商品'}</h2>
+                </div>
+              </div>
+              <div className="filters">
+                <select aria-label="排序" value={order} onChange={(e) => sort(e.target.value)}>
+                  <option value="">综合排序</option>
+                  <option value="name">名称排序</option>
+                  <option value="reverse">倒序</option>
+                </select>
+                <select aria-label="版型" value={shape} onChange={(e) => cut(e.target.value)}>
+                  <option value="">版型</option>
+                  {mock && <option value="polo">翻领</option>}
+                  {shapes.map((s) => (
+                    <option key={s} value={s}>
+                      {styles[s].short}
+                    </option>
+                  ))}
+                </select>
+                <select aria-label="颜色" value={tone} onChange={(e) => paint(e.target.value)}>
+                  <option value="">颜色</option>
+                  {Array.from(new Set(all.flatMap((i) => i.colors))).map((c) => (
+                    <option key={c} value={c}>
+                      {colorName(c)}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => {
+                    paint('')
+                    cut('')
+                    sort('')
+                  }}
+                >
+                  重置
+                  <SlidersHorizontal />
+                </button>
+              </div>
+              {wall(match.slice(0, limit))}
+              {match.length > limit && (
+                <button className="more" onClick={() => more(limit + 12)}>
+                  加载更多
+                </button>
+              )}
+            </>
+          )}
+          {p === 7 && !item && (
+            <div className="blank">
+              商品暂不可用<button onClick={() => list()}>浏览商品</button>
+            </div>
+          )}
+          {p === 7 && item && (
+            <>
+              <div className="lineTitle">
+                <button onClick={() => back(6)}>
+                  <ChevronLeft />
+                  <Brand />
+                </button>
+                <button
+                  aria-label="分享"
+                  onClick={async () => {
+                    try {
+                      const url = location.origin + '/?product=' + encodeURIComponent(item.id)
+                      if (navigator.share) await navigator.share({ title: item.title, url })
+                      else {
+                        await navigator.clipboard.writeText(url)
+                        notify('已复制商品链接')
+                      }
+                    } catch {
+                      notify('未完成分享')
+                    }
+                  }}
+                >
+                  <Share />
+                </button>
+              </div>
+              <section className="details">
+                <div
+                  className="gallery"
+                  onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+                  onTouchEnd={(e) => {
+                    if (
+                      item.photo !== item.detail &&
+                      Math.abs(touch.current - e.changedTouches[0].clientX) > 40
+                    )
+                      slide(1 - image)
+                  }}
+                >
+                  <button className="whole" onClick={() => enlarge(true)}>
+                    {image ? (
+                      <img className="fillArt" src={item.detail} />
+                    ) : (
+                      <ProductImage item={item} look={look} />
+                    )}
+                  </button>
+                  {item.photo !== item.detail && (
+                    <button className="count" onClick={() => slide(1 - image)}>
+                      0{image + 1} / 02 <ChevronRight />
+                    </button>
+                  )}
+                </div>
+                <div className="info">
+                  <small>CASHMERE COLLECTION</small>
+                  <h2>{item.title}</h2>
+                  <p>
+                    颜色{' '}
+                    {item.colorName ??
+                      (item.colors.length ? colorName(look.color) : '以实拍为准')}
+                  </p>
+                  <div className="dots">
+                    {variants.length > 1
+                      ? variants.map((v) => (
+                          <button
+                            key={v.id}
+                            aria-label={v.colorName}
+                            aria-pressed={v.id === item.id}
+                            style={{ background: v.look.color }}
+                            onClick={() => select(v)}
+                          />
+                        ))
+                      : item.colors.map((c) => (
+                          <button
+                            key={c}
+                            aria-label={colorName(c)}
+                            aria-pressed={look.color === c}
+                            onClick={() => {
+                              wear({ ...look, color: c })
+                              slide(0)
+                            }}
+                            style={{ background: c }}
+                          />
+                        ))}
+                  </div>
+                  {item.sizes.length > 0 && (
+                    <>
+                      <div className="lineTitle">
+                        尺码
+                        <button onClick={() => help(true)}>
+                          尺码指南 <ChevronRight />
+                        </button>
+                      </div>
+                      <div className="sizes">
+                        {item.sizes.map((s) => (
+                          <button
+                            key={s}
+                            onClick={() => chooseSize(s)}
+                            aria-pressed={size === s}
+                          >
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {supports(item) && (
+                    <button className="openRow" onClick={() => design(true)}>
+                      <SlidersHorizontal />
+                      自定义款式
+                      <ChevronRight />
+                    </button>
+                  )}
+                  <details>
+                    <summary>商品详情 ＋</summary>
+                    <p>
+                      {item.title} · {item.group}{' '}
+                      {mock ? ' · 样衣示意，颜色与尺码以实物为准' : ''}
+                    </p>
+                    <img src={item.detail} />
+                  </details>
+                </div>
+              </section>
+              <div className="purchase">
+                {likeButton(item)}
+                {supports(item) && (
+                  <button className="outline" onClick={() => select(item, true)}>
+                    <Camera />
+                    实时试穿
+                  </button>
+                )}
+                <button className="forest" onClick={() => buy(true)}>
+                  直接购买
+                </button>
+              </div>
+              {zoom && (
+                <button className="zoomArt" onClick={() => enlarge(false)}>
+                  <X />
+                  {image ? <img src={item.detail} /> : <ProductImage item={item} look={look} />}
+                </button>
+              )}
+            </>
+          )}
+          {p === 2 && (
+            <Mirror
+              look={look}
+              wear={(v) => {
+                wear(v)
+                pick(shoots.find((s) => s.main === v.photoId)?.id ?? '')
+                chooseSize('M')
+              }}
+              notify={notify}
+              leave={() => back()}
+              edit={() => design(true)}
+              save={() => keep(look, kept)}
+              kept={kept}
+              buy={() => buy(true)}
+            />
+          )}
+          {p === 3 && (
+            <>
+              <div className="lineTitle">
+                <h2>我的衣橱</h2>
+
+                <button
+                  onClick={() => {
+                    organize(!manage)
+                    check([])
+                  }}
+                >
+                  {manage ? '完成' : '管理'}
+                </button>
+              </div>
+              <div className="menu">
+                {['收藏单品', '定制方案'].map((n, i) => (
+                  <button key={n} aria-current={customState(i)} onClick={() => openWard(!!i)}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+              {manage && (
+                <button
+                  className="more"
+                  disabled={!checked.length}
+                  onClick={() => {
+                    if (!confirm('移除选中的 ' + checked.length + ' 项？')) return
+                    if (ward) {
+                      const a = saved.filter((l) => !checked.includes(signature(l)))
+                      save(a)
+                      storeWardrobe(a)
+                    } else
+                      favorites
+                        .filter((i) => checked.includes(i.id))
+                        .forEach((i) => void toggle(i))
+                    check([])
+                  }}
+                >
+                  移除所选（{checked.length}）
+                </button>
+              )}
+              {!ward ? (
+                wall(favorites, manage)
+              ) : !saved.length ? (
+                <div className="blank">
+                  还没有定制方案<button onClick={() => design(true)}>去定制</button>
+                </div>
+              ) : (
+                <div className="wall">
+                  {saved.map((l) => (
+                    <article key={signature(l)}>
+                      <div className="tile">
+                        <Knit look={l} />
+                        {manage ? (
+                          <input
+                            type="checkbox"
+                            checked={checked.includes(signature(l))}
+                            onChange={() => selectMany(signature(l))}
+                          />
+                        ) : (
+                          <button
+                            className="tiny"
+                            onClick={() => {
+                              wear(l)
+                              go(2)
+                            }}
+                          >
+                            <Camera />
+                            再次试穿
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        className="openRow"
+                        onClick={() => {
+                          wear(l)
+                          design(true)
+                        }}
+                      >
+                        {styleName(l)}
+                        <Pencil />
+                      </button>
+                      <small>
+                        {colorName(l.color)} · {l.knit}
+                      </small>
+                    </article>
+                  ))}
+                </div>
+              )}
+              <p className="privacy">方案保存在本机，不含照片和视频</p>
+            </>
+          )}
+          {p === 4 && (
+            <>
+              <div className="profilePhoto">
+                <h2>我的</h2>匿名体验
+              </div>
+              <div className="lineTitle">
+                <h2>我的衣橱</h2>
+                <button onClick={() => openWard(true)}>
+                  {saved.length} 个方案 <ChevronRight />
+                </button>
+              </div>
+              <div className="recent">
+                {saved.slice(0, 4).map((l) => (
+                  <button
+                    key={signature(l)}
+                    onClick={() => {
+                      wear(l)
+                      go(2)
+                    }}
+                  >
+                    <Knit look={l} />
+                  </button>
+                ))}
+                {!saved.length && (
+                  <button onClick={() => openWard()}>
+                    收藏单品 · {favorites.length} 件 <ChevronRight />
+                  </button>
+                )}
+              </div>
+              <button className="openRow inspireLink" onClick={() => go(5)}>
+                <span className="editorialPic" />
+                <h2>穿搭灵感</h2>
+                <ChevronRight />
+              </button>
+              <div className="privacy">
+                <ShieldCheck />
+                隐私说明<p>试穿照片和视频仅在本机处理。关闭相机或离开试穿页面后停止采集。</p>
+              </div>
+            </>
+          )}
+          {p === 5 && (
+            <>
+              {menu}
+              <div className="lineTitle edit-toolbar">
+                <em>The Edit</em>
+                <div>
+                  <button onClick={() => view(false)} aria-pressed={!grid} aria-label="大图">
+                    <PhotoIcon />
+                  </button>
+                  <button onClick={() => view(true)} aria-pressed={grid} aria-label="双列">
+                    <LayoutGrid />
+                  </button>
+                </div>
+              </div>
+              <section className={grid ? 'stories duo' : 'stories'}>
+                {visible.map((s) => {
+                  const i = all.find((v) => v.id === s.sku)
+                  if (!i) return null
+                  return (
+                    <article key={s.id}>
+                      <button
+                        className="editorialPic"
+                        aria-label={s.title + '，查看关联商品'}
+                        onClick={() => select(i, false, s.id)}
+                      >
+                        <img src={s.url} alt={s.title} loading="lazy" />
+                        <small>
+                          {mock || looksByScene[s.id] ? '穿搭参考' : 'AI 搭配灵感图'}
+                        </small>
+                      </button>
+                      <div className="lineTitle">
+                        <h2>{s.title}</h2>
+                        <button aria-label="喜欢" onClick={() => react(s.id, true, i)}>
+                          <Heart
+                            fill={ids.includes(i.productId ?? i.id) ? '#06472c' : 'none'}
+                          />
+                        </button>
+                        <button onClick={() => react(s.id, false, i)}>跳过</button>
+                      </div>
+
+                      <button className="openRow" onClick={() => select(i, !i.sku, s.id)}>
+                        <img src={i.detail} alt="" />
+                        <strong>{i.colorName ?? i.title}</strong>
+                        <span>
+                          {i.sku ? '查看单品' : supports(i) ? '试穿同款' : '查看单品'}{' '}
+                          <ArrowUpRight />
+                        </span>
+                      </button>
+                    </article>
+                  )
+                })}
+              </section>
+              {!visible.length && (
+                <button className="more" onClick={() => (hidden.length ? hide([]) : list())}>
+                  {hidden.length ? '重新浏览' : '浏览商品'}
+                </button>
+              )}
+            </>
+          )}
+          {![2, 7].includes(p) && bar}
+          {(edit || p === 8) && designModal}
+          {checkout && (
+            <Checkout
+              look={look}
+              size={size}
+              products={data.products}
+              item={p === 7 ? item : undefined}
+              scene={p === 7 ? scene : undefined}
+              mock={mock}
+              close={() => buy(false)}
+              apiError={error}
+              retry={() => reload(attempt + 1)}
+            />
+          )}
+          {guide && (
+            <Dialog title="尺码指南" close={() => help(false)}>
+              当前可选尺码为 {item?.sizes.join(' / ')}。暂无实测尺寸表，请以商品吊牌为准。
+            </Dialog>
+          )}
+          {search && (
+            <Dialog title="搜索商品" close={() => find(false)}>
+              <form
+                className="searchForm"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  list('', -1, query)
+                }}
+              >
+                <input
+                  autoFocus
+                  value={query}
+                  onChange={(e) => q(e.target.value)}
+                  placeholder="款式、颜色或品类"
+                />
+                <button>
+                  <Search />
+                </button>
+              </form>
+            </Dialog>
+          )}
+        </>
+      )}
+      {!stage && <small className="demo-note">演示环境 · 样衣与价格仅供体验</small>}
+      {notice && (
+        <div className="toast" role="status">
+          {notice}
+        </div>
+      )}
+    </div>
+  )
+  function customState(i: number) {
+    return !!i === ward ? 'page' : undefined
+  }
 }

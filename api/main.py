@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from profile.routes import router as profile_router
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -11,7 +12,10 @@ from core.database import build_session_factory
 from core.sessions import COOKIE_NAME, create_or_reuse_session, revoke_session
 from design.routes import router as design_router
 from discovery.routes import router as discovery_router
+from merchant.routes import router as merchant_router
+from merchant.service import seed_catalog
 from orders.routes import router as orders_router
+from stylist.outfits import router as outfits_router
 from stylist.routes import router as stylist_router
 
 
@@ -21,6 +25,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        seed_catalog(session_factory)
         yield
 
     app = FastAPI(title="YUNGLOW API", version="0.1.0", lifespan=lifespan)
@@ -29,7 +34,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(design_router, prefix="/api/v1")
     app.include_router(discovery_router, prefix="/api/v1")
     app.include_router(orders_router, prefix="/api/v1")
+    app.include_router(profile_router, prefix="/api/v1")
     app.include_router(stylist_router, prefix="/api/v1")
+    app.include_router(outfits_router, prefix="/api/v1")
+    app.include_router(merchant_router, prefix="/api/v1")
 
     @app.middleware("http")
     async def request_contract(request: Request, call_next):

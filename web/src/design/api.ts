@@ -65,6 +65,13 @@ export async function saveDesign(
     sku_id: selection.sku_id,
     craft_id: selection.craft_id,
     scene_id: selection.scene_id,
+    ...(selection.embroidery_text
+      ? {
+          embroidery_text: selection.embroidery_text,
+          embroidery_position: selection.embroidery_position,
+          embroidery_color: selection.embroidery_color,
+        }
+      : {}),
   })
   if (!saved.design_id || !isSameSelection(saved, selection)) {
     throw new DesignApiError('BAD_RESPONSE')

@@ -244,3 +244,72 @@ def test_invalid_selection_is_rejected_without_saving_design(tmp_path):
         )
         assert unknown_sku.status_code == 422
         assert unknown_sku.json()["code"] == "INVALID_INPUT"
+
+
+@pytest.mark.parametrize(
+    ("scene_id", "sku_id", "expected"),
+    [
+        ("test-scene-a-blue-casual", "test-crewneck-blue-m", 201),
+        ("missing-scene", "test-crewneck-blue-m", 422),
+        ("test-scene-a-blue-casual", "test-crewneck-camel-m", 422),
+    ],
+)
+def test_design_accepts_only_published_scenes_bound_to_selected_sku(
+    tmp_path, scene_id, sku_id, expected
+):
+    app = create_app(f"sqlite:///{tmp_path / 'scene-design.db'}")
+    Base.metadata.create_all(app.state.session_factory.kw["bind"])
+    with TestClient(app) as client:
+        client.post("/api/v1/sessions", headers={"Origin": "http://testserver"})
+        response = client.post(
+            "/api/v1/designs",
+            headers={"Origin": "http://testserver"},
+            json={"sku_id": sku_id, "scene_id": scene_id},
+        )
+
+    assert response.status_code == expected
+
+
+def test_design_rejects_unpublished_scene(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "design.routes.load_scenes",
+        lambda db=None: [
+            {
+                "scene_id": "test-scene-a-blue-casual",
+                "status": "draft",
+                "hotspots": [{"sku_id": "test-crewneck-blue-m"}],
+            }
+        ],
+    )
+    app = create_app(f"sqlite:///{tmp_path / 'draft-scene-design.db'}")
+    Base.metadata.create_all(app.state.session_factory.kw["bind"])
+    with TestClient(app) as client:
+        client.post("/api/v1/sessions", headers={"Origin": "http://testserver"})
+        response = client.post(
+            "/api/v1/designs",
+            headers={"Origin": "http://testserver"},
+            json={"sku_id": "test-crewneck-blue-m", "scene_id": "test-scene-a-blue-casual"},
+        )
+
+    assert response.status_code == 422
+
+
+def test_concurrent_stage_cleanup_is_idempotent(db):
+    """大屏重复清场时，两个请求都应成功且原会话不可复用。"""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from core.sessions import active_user_id
+
+    token, _, _ = create_or_reuse_session(db, None, 24)
+    engine = db.get_bind()
+    ready = Barrier(6)
+
+    def finish(_):
+        with Session(engine) as session:
+            ready.wait(timeout=5)
+            revoke_session(session, token)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(finish, range(6)))
+    assert active_user_id(db, token) is None

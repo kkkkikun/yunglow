@@ -1,0 +1,142 @@
+.design-input {
+  display: grid;
+  gap: 1rem;
+}
+
+.design-input-lead,
+.design-input-note {
+  margin: 0;
+  color: #70736c;
+  font-size: 0.9rem;
+}
+
+.design-input-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding: 0.3rem;
+  border-radius: 0.75rem;
+  background: #f0efe9;
+}
+
+.design-input-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 46px;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: #5f665e;
+}
+
+.design-input-tabs button[aria-selected='true'] {
+  background: #fffefa;
+  color: #124a36;
+  box-shadow: 0 1px 4px #00000012;
+}
+
+.design-upload {
+  position: relative;
+  min-height: 300px;
+  overflow: hidden;
+  border: 1px dashed #b8b8ad;
+  border-radius: 0.85rem;
+  background: #f7f6f0;
+}
+
+.design-upload-button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 300px;
+  border: 0;
+  background: transparent;
+  color: #28523f;
+}
+
+.design-upload-button span,
+.design-upload-preview span,
+.design-description small {
+  color: #777970;
+  font-size: 0.82rem;
+}
+
+.design-upload-preview {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem 1rem 2.5rem;
+}
+
+.design-upload-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.design-upload-preview .tool {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+}
+
+.design-upload-preview span {
+  position: absolute;
+  bottom: 0.7rem;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-description {
+  display: grid;
+  gap: 0.55rem;
+  color: #35443a;
+  font-size: 0.9rem;
+}
+
+.design-description textarea {
+  width: 100%;
+  min-height: 210px;
+  resize: vertical;
+  padding: 0.85rem;
+  border: 1px solid #deddd5;
+  border-radius: 0.65rem;
+  background: #fffefa;
+  color: inherit;
+  font: inherit;
+  line-height: 1.65;
+}
+
+.design-description small {
+  justify-self: end;
+}
+
+.design-input-note {
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.55rem;
+  background: #f4f2eb;
+  line-height: 1.6;
+}
+
+.design-input-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.design-input-actions button {
+  min-height: 44px;
+  padding-inline: 1rem;
+}
+
+.design-input-actions button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}

@@ -10,3 +10,11 @@
 - 核对日期：2026-12-17。
 
 模型文件较大，运行时只从本仓库静态资源加载，不请求外部 CDN。
+
+## 本地手部定位
+
+2026-12-18 引入 Google MediaPipe Hand Landmarker float16 v1，仅相机启动后加载。用于托腮等近景的腕点校正和手部遮挡。不可用时继续使用姿态模型。
+
+- [原始模型](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task)
+- SHA-256 fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+- [第三方模型卡](https://huggingface.co/fastforks/mediapipe-hand) 对同一哈希前缀标注 Apache-2.0。公开分发前须复核上游权重许可。
