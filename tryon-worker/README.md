@@ -29,10 +29,28 @@ uv run python vendor/fashn-vton-1.5/scripts/download_weights.py --weights-dir ..
 uv run --project tryon-worker uvicorn app:app --app-dir tryon-worker --host 127.0.0.1 --port 8765
 ```
 
-本地开发时，Vite 将 `/tryon-worker/*` 代理到该端口。HTTPS 演示反向代理需增加：
+本地开发时，Vite 将 `/tryon-worker/*` 代理到该端口。推理端点
+`POST /tryon-worker/v1/try-on` 要求访问令牌：进程环境变量
+`YUNGLOW_TRYON_WORKER_TOKEN` 未设置时工作进程拒绝推理（503），
+令牌不匹配时返回 401。浏览器不持有令牌；仅 CORS 不能阻止无凭据请求。
+
+本地开发时在两个进程使用同一个随机长令牌（仅本机环境变量，勿写进仓库）：
+
+```bash
+export YUNGLOW_TRYON_WORKER_TOKEN=<随机长令牌>
+uv run --project tryon-worker uvicorn app:app --app-dir tryon-worker --host 127.0.0.1 --port 8765
+# 另一个终端启动前端，Vite 代理会注入该令牌并剥离浏览器自带的同名头
+YUNGLOW_TRYON_WORKER_TOKEN=<同一令牌> pnpm --dir web dev
+```
+
+HTTPS 演示反向代理需先剥离客户端传入的令牌头，再由反代注入服务端环境变量：
 
 ```caddyfile
-reverse_proxy /tryon-worker/* 127.0.0.1:8765
+@tryonWorker path /tryon-worker/*
+reverse_proxy @tryonWorker 127.0.0.1:8765 {
+	header_up -X-Yunglow-Worker-Token
+	header_up X-Yunglow-Worker-Token {$YUNGLOW_TRYON_WORKER_TOKEN}
+}
 ```
 
 状态接口为 `/tryon-worker/health`。停止工作进程会释放 GPU 显存。停止门店体验会销毁页面中的照片和结果 URL。

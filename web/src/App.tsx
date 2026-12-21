@@ -648,14 +648,16 @@ function TryOn({
             }
           />
         </div>
-        {stageMode && selected?.product_id === 'demo-top-charcoal' && (
-          <StorePhotoTryOn
-            key={selectionKey}
-            cameraRef={stillCaptureRef}
-            selectionKey={selectionKey}
-            cameraRunning={cameraRunning}
-          />
-        )}
+        {stageMode &&
+          selected?.product_id === 'demo-top-charcoal' &&
+          import.meta.env.VITE_ENABLE_PHOTO_TRYON === 'true' && (
+            <StorePhotoTryOn
+              key={selectionKey}
+              cameraRef={stillCaptureRef}
+              selectionKey={selectionKey}
+              cameraRunning={cameraRunning}
+            />
+          )}
       </div>
       <div className="tryon-picker">
         <div className="section-heading">
