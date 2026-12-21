@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { StillCaptureRef } from '../CameraPreview'
+export type StillCaptureRef = {
+  current: { capture: () => Promise<Blob>; stop: () => void } | null
+}
 import { canSelectPhoto, canSubmitPhotoTryOn } from './photoTryOnGate'
 
 type Props = {

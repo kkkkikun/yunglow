@@ -1,0 +1,38 @@
+{
+  "request": {
+    "description": "通勤女款燕麦开衫配同色长裤",
+    "limit": 3
+  },
+  "response": {
+    "source": "rules",
+    "fallback": "disabled",
+    "sample_only": true,
+    "filters": {
+      "gender": "女款",
+      "top": "开衫",
+      "bottom": "裤装",
+      "top_color": "燕麦",
+      "bottom_color": "燕麦",
+      "occasion": "通勤"
+    },
+    "items": [
+      {
+        "top": {
+          "sample_id": "W02-A-C03-S",
+          "category": "羊绒开衫",
+          "gender": "女款",
+          "color": "燕麦",
+          "preview_url": "/garments/preview/W02-A-C03-S.webp"
+        },
+        "bottom": {
+          "sample_id": "W06-A-C03-S",
+          "category": "羊绒裤装",
+          "gender": "女款",
+          "color": "燕麦",
+          "preview_url": "/garments/preview/W06-A-C03-S.webp"
+        },
+        "reason": "燕麦羊绒开衫搭配燕麦羊绒裤装，适合通勤场景。"
+      }
+    ]
+  }
+}

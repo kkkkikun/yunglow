@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+:root {
+  font-family:
+    'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui,
+    sans-serif;
+  color: #514c43;
+  background: #fbf8f2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+  --ink: #514c43;
+  --ink-2: #383b32;
+  --muted: #82796e;
+  --line: #e5ded3;
+  --line-strong: #cfc5b7;
+  --paper: #fbf8f2;
+  --surface: #f1ebe1;
+  --surface-2: #e8dfd2;
+  --glass: rgba(251, 248, 242, 0.9);
+  --green: #5d705a;
+  --forest: #5d705a;
+  --deep: #344735;
+  --gold: #a47f5d;
+  --clay: #a47f5d;
+  --serif: 'Bodoni 72', 'Didot', 'Baskerville', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 3px;
+}

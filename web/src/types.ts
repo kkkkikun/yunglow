@@ -7,6 +7,7 @@ export type Sku = {
   image_kind: 'real_photo'
   size?: string
   swatch_hex?: string
+  texture_url?: string
 }
 
 export type Scene = {

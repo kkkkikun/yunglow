@@ -15,6 +15,7 @@ from discovery.routes import router as discovery_router
 from merchant.routes import router as merchant_router
 from merchant.service import seed_catalog
 from orders.routes import router as orders_router
+from stylist.outfits import router as outfits_router
 from stylist.routes import router as stylist_router
 
 
@@ -35,6 +36,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(orders_router, prefix="/api/v1")
     app.include_router(profile_router, prefix="/api/v1")
     app.include_router(stylist_router, prefix="/api/v1")
+    app.include_router(outfits_router, prefix="/api/v1")
     app.include_router(merchant_router, prefix="/api/v1")
 
     @app.middleware("http")
